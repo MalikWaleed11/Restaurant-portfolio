@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { CloseIcon, MenuIcon } from "@/components/icons";
 import { Logo } from "@/components/ui";
-import { navLinks } from "@/data/site";
+import { navLinks, site } from "@/data/site";
 
 function subscribeToScroll(callback: () => void) {
   window.addEventListener("scroll", callback, { passive: true });
@@ -67,7 +67,7 @@ export function SiteHeader() {
       }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 lg:px-10">
-        <a href="#top" aria-label="Ember & Thyme — back to top">
+        <a href="#top" aria-label={`${site.name} — back to top`}>
           <Logo />
         </a>
 

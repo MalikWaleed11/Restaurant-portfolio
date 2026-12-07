@@ -1,6 +1,6 @@
-# Ember & Thyme — Restaurant Website
+# Cinder & Sorrel — Restaurant Website
 
-A responsive, accessible one-page website for **Ember & Thyme**, a fictional
+A responsive, accessible one-page website for **Cinder & Sorrel**, a fictional
 wood-fired restaurant. I built it as a portfolio project to show modern
 front-end work: React Server Components, a server-validated booking form,
 interactive UI built from scratch, and careful attention to performance and
@@ -8,7 +8,7 @@ accessibility.
 
 **Live site: [malik-waleed-portfolio.vercel.app](https://malik-waleed-portfolio.vercel.app)**
 
-![Ember & Thyme hero section](docs/hero.jpg)
+![Cinder & Sorrel hero section](docs/hero.jpg)
 
 | Interactive menu | Mobile |
 | --- | --- |
@@ -112,4 +112,4 @@ send a confirmation email from there.
 
 - Photography from [Unsplash](https://unsplash.com), used under the
   [Unsplash License](https://unsplash.com/license).
-- Ember & Thyme, its staff and its reviews are fictional.
+- Cinder & Sorrel, its staff and its reviews are fictional.

@@ -52,6 +52,6 @@ export async function requestReservation(
     };
   }
 
-  const confirmation = `ET-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
+  const confirmation = `CS-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
   return { status: "success", confirmation, reservation: result.data };
 }

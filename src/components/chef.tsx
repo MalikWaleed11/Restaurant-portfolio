@@ -1,11 +1,12 @@
 import Image from "next/image";
 import chefImage from "@/assets/images/chef.jpg";
 import { QuoteIcon } from "@/components/icons";
+import { site } from "@/data/site";
 
 const milestones = [
   { year: "2009", text: "Trained in classic French technique in Lyon" },
   { year: "2014", text: "Cooked live-fire in the Basque Country" },
-  { year: "2019", text: "Lit the first fire at Ember & Thyme" },
+  { year: "2019", text: `Lit the first fire at ${site.name}` },
 ];
 
 export function Chef() {
@@ -23,7 +24,7 @@ export function Chef() {
         <figure className="grain reveal relative aspect-[3/4] overflow-hidden rounded-[2rem]">
           <Image
             src={chefImage}
-            alt="Head chef plating a dish under copper heat lamps"
+            alt="The head chef's tattooed hands plating greens with fine tweezers"
             fill
             placeholder="blur"
             sizes="(min-width: 1024px) 40vw, 90vw"

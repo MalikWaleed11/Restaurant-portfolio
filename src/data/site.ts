@@ -23,10 +23,10 @@ const hours: Record<DayKey, readonly Service[]> = {
 };
 
 export const site = {
-  name: "Ember & Thyme",
+  name: "Cinder & Sorrel",
   tagline: "Wood-fired kitchen & natural wine bar",
   description:
-    "Ember & Thyme is a wood-fired neighbourhood restaurant serving seasonal plates, live-fire cooking and natural wines. Book a table online.",
+    "Cinder & Sorrel is a wood-fired neighbourhood restaurant serving seasonal plates, live-fire cooking and natural wines. Book a table online.",
   timeZone: "America/Los_Angeles",
   founded: 2019,
   address: {
@@ -37,7 +37,7 @@ export const site = {
     country: "US",
   },
   phone: "(503) 555-0142",
-  email: "hello@emberandthyme.example",
+  email: "hello@cinderandsorrel.example",
   hours,
   /** Portfolio credit shown in the footer. */
   author: {
