@@ -1,0 +1,200 @@
+"use client";
+
+import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { CheckIcon, FlameIcon } from "@/components/icons";
+import { SectionHeading } from "@/components/ui";
+import {
+  DIETARY_LABELS,
+  formatPrice,
+  menu,
+  type Dietary,
+} from "@/data/menu";
+import { filterMenuItems } from "@/lib/menu-filter";
+
+const dietaryOptions = Object.keys(DIETARY_LABELS) as Dietary[];
+
+export function MenuSection() {
+  const [activeId, setActiveId] = useState(menu[0].id);
+  const [filters, setFilters] = useState<Dietary[]>([]);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const baseId = useId();
+
+  const active = menu.find((c) => c.id === activeId) ?? menu[0];
+  const items = filterMenuItems(active.items, filters);
+
+  function toggleFilter(tag: Dietary) {
+    setFilters((current) =>
+      current.includes(tag) ? current.filter((t) => t !== tag) : [...current, tag],
+    );
+  }
+
+  // Arrow-key navigation between tabs, following the WAI-ARIA tabs pattern.
+  function onTabKeyDown(e: KeyboardEvent<HTMLButtonElement>) {
+    const index = menu.findIndex((c) => c.id === activeId);
+    const next = {
+      ArrowRight: (index + 1) % menu.length,
+      ArrowLeft: (index - 1 + menu.length) % menu.length,
+      Home: 0,
+      End: menu.length - 1,
+    }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    setActiveId(menu[next].id);
+    tabRefs.current[menu[next].id]?.focus();
+  }
+
+  return (
+    <section id="menu" aria-labelledby="menu-title" className="py-24 lg:py-36">
+      <div className="mx-auto max-w-5xl px-6 lg:px-10">
+        <SectionHeading
+          id="menu-title"
+          eyebrow="The menu"
+          title="Simple ingredients, honest fire"
+          align="center"
+        >
+          Our menu follows the seasons and changes often. Everything is
+          cooked to order, and most dishes can be adapted — just ask.
+        </SectionHeading>
+
+        <div className="reveal mt-14 flex flex-col items-center gap-6">
+          <div
+            role="tablist"
+            aria-label="Menu sections"
+            className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-coal p-1.5"
+          >
+            {menu.map((category) => {
+              const selected = category.id === activeId;
+              const count = filterMenuItems(category.items, filters).length;
+              return (
+                <button
+                  key={category.id}
+                  ref={(el) => {
+                    tabRefs.current[category.id] = el;
+                  }}
+                  role="tab"
+                  type="button"
+                  id={`${baseId}-tab-${category.id}`}
+                  aria-selected={selected}
+                  aria-controls={`${baseId}-panel`}
+                  tabIndex={selected ? 0 : -1}
+                  onClick={() => setActiveId(category.id)}
+                  onKeyDown={onTabKeyDown}
+                  className={`flex shrink-0 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors ${
+                    selected ? "bg-ember text-ink" : "text-cream/70 hover:text-cream"
+                  }`}
+                >
+                  {category.title}
+                  <span
+                    className={`rounded-full px-1.5 text-xs tabular-nums ${
+                      selected ? "bg-ink/15" : "bg-cream/10"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <fieldset className="flex flex-wrap items-center justify-center gap-2">
+            <legend className="sr-only">Dietary filters</legend>
+            <span aria-hidden="true" className="mr-1 text-sm text-stone">
+              Show only:
+            </span>
+            {dietaryOptions.map((tag) => {
+              const on = filters.includes(tag);
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => toggleFilter(tag)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm transition ${
+                    on
+                      ? "border-thyme bg-thyme/15 text-thyme"
+                      : "border-line text-stone hover:border-cream/40 hover:text-cream"
+                  }`}
+                >
+                  {on && <CheckIcon />}
+                  {DIETARY_LABELS[tag].long}
+                </button>
+              );
+            })}
+          </fieldset>
+        </div>
+
+        <div
+          role="tabpanel"
+          id={`${baseId}-panel`}
+          aria-labelledby={`${baseId}-tab-${active.id}`}
+          className="mt-14"
+        >
+          {active.note && (
+            <p className="mb-8 text-center font-display text-lg text-stone italic">
+              {active.note}
+            </p>
+          )}
+
+          {items.length > 0 ? (
+            <ul key={`${active.id}-${filters.join()}`} className="grid gap-x-16 gap-y-10 md:grid-cols-2">
+              {items.map((item, i) => (
+                <li
+                  key={item.name}
+                  className="animate-[reveal_0.5s_ease-out_both] motion-reduce:animate-none"
+                  style={{ animationDelay: `${i * 50}ms` }}
+                >
+                  <div className="flex items-baseline gap-3">
+                    <h3 className="font-display text-xl">{item.name}</h3>
+                    <span aria-hidden="true" className="flex-1 translate-y-[-4px] border-b border-dotted border-cream/25" />
+                    <span className="font-display text-xl text-ember tabular-nums">
+                      {formatPrice(item.price)}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-stone">{item.description}</p>
+                  {(item.signature || item.dietary?.length) && (
+                    <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Dish notes">
+                      {item.signature && (
+                        <li className="inline-flex items-center gap-1 rounded-full bg-ember/15 px-2.5 py-0.5 text-xs font-medium text-ember">
+                          <FlameIcon /> Signature
+                        </li>
+                      )}
+                      {item.dietary?.map((tag) => (
+                        <li
+                          key={tag}
+                          title={DIETARY_LABELS[tag].long}
+                          className="rounded-full border border-thyme/40 px-2 py-0.5 text-xs font-medium text-thyme"
+                        >
+                          <span aria-hidden="true">{DIETARY_LABELS[tag].short}</span>
+                          <span className="sr-only">{DIETARY_LABELS[tag].long}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="rounded-3xl border border-dashed border-line px-6 py-14 text-center">
+              <p className="font-display text-2xl">Nothing matches just yet.</p>
+              <p className="mt-2 text-stone">
+                Our kitchen can adapt many dishes — try fewer filters or ask your server.
+              </p>
+              <button
+                type="button"
+                onClick={() => setFilters([])}
+                className="btn btn-ghost mt-6"
+              >
+                Clear filters
+              </button>
+            </div>
+          )}
+        </div>
+
+        <p className="mt-16 text-center text-sm text-stone">
+          V vegetarian · VG vegan · GF gluten-free. Please tell us about any
+          allergies — our kitchen handles nuts, dairy and gluten.
+        </p>
+      </div>
+    </section>
+  );
+}

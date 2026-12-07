@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0f0d0b;
+  --color-coal: #171411;
+  --color-ash: #221d18;
+  --color-line: rgb(244 236 221 / 0.12);
+  --color-cream: #f4ecdd;
+  --color-stone: #b8ac99;
+  --color-ember: #e8873a;
+  --color-ember-deep: #c4651f;
+  --color-thyme: #9db387;
+
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), ui-serif, Georgia, serif;
+
+  --animate-marquee: marquee 45s linear infinite;
+  --animate-flicker: flicker 3s ease-in-out infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes flicker {
+    0%,
+    100% {
+      transform: scale(1) rotate(0deg);
+    }
+    50% {
+      transform: scale(1.06) rotate(-2deg);
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+    color-scheme: dark;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    @apply bg-ink font-sans text-cream antialiased;
+  }
+
+  ::selection {
+    @apply bg-ember text-ink;
+  }
+
+  :focus-visible {
+    @apply rounded-sm outline-2 outline-offset-4 outline-ember;
+  }
+
+  /* Native form controls pick up the dark palette. */
+  input,
+  select,
+  textarea {
+    color-scheme: dark;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    @apply text-xs font-semibold tracking-[0.3em] text-ember uppercase;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold tracking-wide transition duration-300 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply bg-ember text-ink hover:bg-cream;
+  }
+
+  .btn-ghost {
+    @apply border border-cream/30 text-cream hover:border-cream hover:bg-cream/10;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-line bg-ink/60 px-4 py-3 text-cream placeholder:text-stone/60 transition outline-none focus:border-ember focus:ring-2 focus:ring-ember/30 aria-invalid:border-red-400/80;
+  }
+
+  .lightbox-btn {
+    @apply grid size-11 place-items-center rounded-full bg-ink/70 text-xl text-cream backdrop-blur transition hover:bg-ember hover:text-ink;
+  }
+
+  /* Film-grain texture laid over photos for a warmer, less "stock" feel. */
+  .grain {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.18;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/*
+ * Scroll-reveal using CSS scroll-driven animations: no JavaScript, and in
+ * browsers without support the content is simply visible from the start.
+ */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-flicker {
+    animation: none;
+  }
+}
