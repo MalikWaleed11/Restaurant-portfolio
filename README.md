@@ -6,6 +6,8 @@ front-end work: React Server Components, a server-validated booking form,
 interactive UI built from scratch, and careful attention to performance and
 accessibility.
 
+**Live site: [malik-waleed-portfolio.vercel.app](https://malik-waleed-portfolio.vercel.app)**
+
 ![Ember & Thyme hero section](docs/hero.jpg)
 
 | Interactive menu | Mobile |
