@@ -101,3 +101,20 @@ describe("sendContactMessage", () => {
     expect(send).not.toHaveBeenCalled();
   });
 });
+
+describe("sendContactMessage with the key in a variable's name", () => {
+  const secret = "re_AbCdEf123456_7890XyZaBcDeF";
+  beforeEach(() => {
+    vi.stubEnv("RESEND_API_KEY", "");
+    vi.stubEnv(secret, "RESEND_API_KEY");
+    send.mockReset();
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("still sends", async () => {
+    send.mockResolvedValue({ data: { id: "email_1" }, error: null });
+    const state = await sendContactMessage(idle, form(good));
+    expect(state).toMatchObject({ status: "success" });
+    expect(send).toHaveBeenCalledOnce();
+  });
+});

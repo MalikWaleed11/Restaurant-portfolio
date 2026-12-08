@@ -7,6 +7,7 @@ import { site } from "@/data/site";
 import {
   composeContactEmail,
   describeContactSetup,
+  findResendKey,
   readContactForm,
   validateContactMessage,
   type ContactErrors,
@@ -139,7 +140,7 @@ export async function sendContactMessage(
     values,
   };
 
-  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const apiKey = findResendKey(process.env);
   if (!apiKey) {
     const { problems } = describeContactSetup(process.env);
     console.error(`Contact form: the message wasn't sent. ${problems.join(" ")}`);

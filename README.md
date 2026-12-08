@@ -140,6 +140,10 @@ form locally, pull it with `vercel env pull` or put your own key in
 `.env.local`. Without a key the form still works, but shows visitors a
 "couldn't be sent, email me instead" message.
 
+To check the setup, open `/api/contact-status` on the deployment. It says
+whether the form can send and, if not, why (the variable is missing from
+that environment, misnamed, or empty). It never shows the key.
+
 | Variable | What it does |
 | --- | --- |
 | `RESEND_API_KEY` | Lets the site send email through Resend. Required for the form to send. |

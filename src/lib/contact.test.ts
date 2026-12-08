@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   composeContactEmail,
   describeContactSetup,
+  findResendKey,
   MESSAGE_MAX,
   NAME_MAX,
   readContactForm,
@@ -115,20 +116,26 @@ describe("describeContactSetup", () => {
   });
 
   it("spots a misnamed variable", () => {
-    const setup = describeContactSetup({ resend_api_key: "re_abc123" });
+    const setup = describeContactSetup({ resend_api_key: "re_abc123", RESEND_BASE_URL: "https://api.resend.com" });
     expect(setup.environment).toBe("local");
     expect(setup.problems).toContain(
       "Found a similar variable name: resend_api_key. It must be exactly RESEND_API_KEY.",
     );
+    expect(JSON.stringify(setup)).not.toContain("RESEND_BASE_URL");
   });
 
-  it("spots a key typed into the name box, without repeating it", () => {
+  it("still works when the key was typed into the name box, without repeating it", () => {
     const secret = "re_AbCdEf123456_7890XyZaBcDeF";
-    const setup = describeContactSetup({ [secret]: "RESEND_API_KEY" });
-    expect(setup.problems).toContain(
-      "A variable's name looks like a Resend key: the name and value boxes are probably swapped.",
-    );
+    const env = { VERCEL_ENV: "production", [secret]: "RESEND_API_KEY" };
+    expect(findResendKey(env)).toBe(secret);
+    const setup = describeContactSetup(env);
+    expect(setup.ready).toBe(true);
+    expect(setup.problems[0]).toContain("in a variable's name instead of its value");
     expect(JSON.stringify(setup)).not.toContain(secret);
+  });
+
+  it("prefers RESEND_API_KEY when both exist", () => {
+    expect(findResendKey({ RESEND_API_KEY: "re_right", re_AbCdEf123456_7890XyZaBcDeF: "x" })).toBe("re_right");
   });
 
   it("flags a value that isn't a Resend key", () => {
