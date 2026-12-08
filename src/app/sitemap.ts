@@ -1,8 +1,14 @@
 import type { MetadataRoute } from "next";
+import { projects } from "@/data/portfolio";
+import { siteUrl } from "@/lib/site-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "http://localhost:3000";
-  return [{ url: base, changeFrequency: "monthly", priority: 1 }];
+  return [
+    { url: siteUrl, changeFrequency: "monthly", priority: 1 },
+    ...projects.map((p) => ({
+      url: `${siteUrl}${p.href}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
+  ];
 }

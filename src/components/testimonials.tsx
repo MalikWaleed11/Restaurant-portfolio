@@ -1,24 +1,11 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { ChevronLeftIcon, ChevronRightIcon, QuoteIcon } from "@/components/icons";
 import { testimonials } from "@/data/content";
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 
 const AUTOPLAY_MS = 7000;
-
-function subscribeToMotionPreference(callback: () => void) {
-  const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-  query.addEventListener("change", callback);
-  return () => query.removeEventListener("change", callback);
-}
-
-function usePrefersReducedMotion() {
-  return useSyncExternalStore(
-    subscribeToMotionPreference,
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    () => true,
-  );
-}
 
 export function Testimonials() {
   const [index, setIndex] = useState(0);

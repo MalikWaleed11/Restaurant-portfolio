@@ -1,0 +1,108 @@
+import type { StaticImageData } from "next/image";
+import cinderSorrelDesktop from "@/assets/portfolio/cinder-sorrel-desktop.jpg";
+
+/**
+ * Everything on the portfolio homepage that's about me or my work. Edit here;
+ * the components only lay it out.
+ */
+export const me = {
+  name: "Malik Waleed",
+  role: "Web designer & developer",
+  email: "malikmahxfv@gmail.com",
+  github: "https://github.com/malikwaleed11",
+  repo: "https://github.com/malikwaleed11/restaurant-portfolio",
+  description:
+    "Malik Waleed designs and builds fast, animated websites for businesses that want to stand out. See his work and start a project.",
+} as const;
+
+/** Opens the visitor's email app with a subject line already filled in. */
+export const hireHref = `mailto:${me.email}?subject=${encodeURIComponent("New website project")}`;
+
+export const portfolioNav = [
+  { href: "#work", label: "Work" },
+  { href: "#services", label: "Services" },
+  { href: "#about", label: "About" },
+  { href: "#contact", label: "Contact" },
+] as const;
+
+export const skills = [
+  "Web design",
+  "Development",
+  "Scroll animation",
+  "Mobile-first",
+  "Fast loading",
+  "Set up for Google",
+  "Accessible",
+] as const;
+
+export const services = [
+  {
+    title: "Custom design",
+    text: "No templates. Every site is designed from scratch around your brand, your photos and your customers.",
+  },
+  {
+    title: "Built to be fast",
+    text: "Modern code (Next.js and React) that loads in a blink and is set up for Google from day one.",
+  },
+  {
+    title: "Motion that stops the scroll",
+    text: "Smooth, tasteful animation that brings the page to life, and switches off for anyone who prefers less motion.",
+  },
+  {
+    title: "Made for phones",
+    text: "Most of your customers are on their phone, so every layout is designed for small screens first.",
+  },
+] as const;
+
+export const steps = [
+  { title: "Tell me about your business", text: "What you do, who your customers are and what the site needs to do." },
+  { title: "I design and build it", text: "You see it take shape and give feedback along the way." },
+  { title: "Launch", text: "Your site goes live, fast and ready for customers." },
+] as const;
+
+export type Project = {
+  slug: string;
+  kind: string;
+  name: string;
+  summary: string;
+  features: readonly string[];
+  stack: readonly string[];
+  href: string;
+  source: string;
+  /** A desktop screenshot, and a phone screen recording (files in /public). */
+  media: {
+    desktop: StaticImageData;
+    desktopAlt: string;
+    video: string;
+    poster: string;
+    videoLabel: string;
+  };
+};
+
+export const projects: readonly Project[] = [
+  {
+    slug: "cinder-sorrel",
+    kind: "Restaurant website",
+    name: "Cinder & Sorrel",
+    summary:
+      "A one-page site for a wood-fired restaurant: an interactive menu, online table booking, a photo gallery and smooth scroll animation throughout.",
+    features: [
+      "Interactive menu with dietary filters",
+      "Table booking that checks every field",
+      "Scroll animation with GSAP",
+      "Fast, accessible and great on phones",
+    ],
+    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "GSAP"],
+    href: "/work/cinder-sorrel",
+    source: "https://github.com/malikwaleed11/restaurant-portfolio",
+    media: {
+      desktop: cinderSorrelDesktop,
+      desktopAlt:
+        "The Cinder & Sorrel homepage on a laptop: a candlelit plate and the headline “Cooked over fire, served with heart.”",
+      video: "/work/cinder-sorrel/tour.mp4",
+      poster: "/work/cinder-sorrel/tour-poster.jpg",
+      videoLabel:
+        "Screen recording of the Cinder & Sorrel site on a phone: scrolling, filtering the menu and booking a table",
+    },
+  },
+];

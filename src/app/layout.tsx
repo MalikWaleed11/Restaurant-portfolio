@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist } from "next/font/google";
-import { site } from "@/data/site";
-import { DAY_KEYS, DAY_NAMES } from "@/lib/hours";
+import { me } from "@/data/portfolio";
+import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 const heading = Fraunces({
@@ -15,58 +15,25 @@ const body = Geist({
   subsets: ["latin"],
 });
 
-const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : "http://localhost:3000";
-
+// The portfolio's details. Project pages under /work set their own.
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${site.name} — ${site.tagline}`,
-    template: `%s · ${site.name}`,
+    default: `${me.name} — ${me.role}`,
+    template: `%s · ${me.name}`,
   },
-  description: site.description,
+  description: me.description,
   openGraph: {
     type: "website",
-    siteName: site.name,
-    title: `${site.name} — ${site.tagline}`,
-    description: site.description,
+    siteName: me.name,
+    title: `${me.name} — ${me.role}`,
+    description: me.description,
   },
   twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
   themeColor: "#0f0d0b",
-};
-
-/** Structured data so search engines understand this is a restaurant. */
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Restaurant",
-  name: site.name,
-  description: site.description,
-  url: siteUrl,
-  telephone: site.phone,
-  email: site.email,
-  servesCuisine: ["Modern American", "Wood-fired"],
-  priceRange: "$$$",
-  acceptsReservations: true,
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: site.address.street,
-    addressLocality: site.address.city,
-    addressRegion: site.address.region,
-    postalCode: site.address.postalCode,
-    addressCountry: site.address.country,
-  },
-  openingHoursSpecification: DAY_KEYS.flatMap((day) =>
-    site.hours[day].map((s) => ({
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: `https://schema.org/${DAY_NAMES[day]}`,
-      opens: s.open,
-      closes: s.close,
-    })),
-  ),
 };
 
 /**
@@ -91,12 +58,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         {children}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-          }}
-        />
       </body>
     </html>
   );

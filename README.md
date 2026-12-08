@@ -1,12 +1,40 @@
-# Cinder & Sorrel — Restaurant Website
+# Malik Waleed — Portfolio
 
-A responsive, accessible one-page website for **Cinder & Sorrel**, a fictional
-wood-fired restaurant. I built it as a portfolio project to show modern
-front-end work: React Server Components, server-validated forms, GSAP scroll
-animation, interactive UI built from scratch, and careful attention to
-performance and accessibility.
+My portfolio site: a homepage about me and what I build, with each project
+as a full, working website you can click through. I design and build fast,
+animated websites for businesses.
 
 **Live site: [malik-waleed-portfolio.vercel.app](https://malik-waleed-portfolio.vercel.app)**
+
+![Portfolio homepage](docs/portfolio.jpg)
+
+| Page | What it is |
+| --- | --- |
+| [`/`](https://malik-waleed-portfolio.vercel.app) | The homepage: about me, my work, what I offer and how to hire me |
+| [`/work/cinder-sorrel`](https://malik-waleed-portfolio.vercel.app/work/cinder-sorrel) | Project 1: a complete restaurant website |
+
+## The homepage
+
+- **Project cards** pair a desktop screenshot with a phone screen recording.
+  The video plays muted while it's on screen and only downloads once it's
+  near. Visitors who prefer reduced motion get the poster and play controls
+  instead.
+- **"Hire me" everywhere**: the header, hero, project list and contact
+  section all open an email with the subject already filled in.
+- **The same motion system** as the projects: the headline rises line by line,
+  sections fade up as you scroll, and the skills strip reacts to your
+  scrolling.
+- **Each project page has its own** title, icon and share image, plus a
+  "Made by Malik Waleed" badge that leads back to the homepage.
+
+## Project 1: Cinder & Sorrel
+
+A responsive, accessible one-page website for **Cinder & Sorrel**, a fictional
+wood-fired restaurant: React Server Components, server-validated forms, GSAP
+scroll animation, interactive UI built from scratch, and careful attention to
+performance and accessibility.
+
+**[View it live](https://malik-waleed-portfolio.vercel.app/work/cinder-sorrel)**
 
 ![Cinder & Sorrel hero section](docs/hero.jpg)
 
@@ -14,7 +42,7 @@ performance and accessibility.
 | --- | --- |
 | ![Menu with category tabs and dietary filters](docs/menu.jpg) | ![Mobile layout](docs/mobile.jpg) |
 
-## Features
+### Features
 
 - **Interactive menu**: category tabs that follow the WAI-ARIA tabs pattern
   (arrow keys, Home and End), dietary filters (vegetarian, vegan,
@@ -103,23 +131,44 @@ npm run dev        # http://localhost:3000
 ```
 src/
 ├── app/
-│   ├── actions.ts        # Server Actions for booking and the newsletter
-│   ├── layout.tsx        # Fonts, metadata, JSON-LD
-│   ├── page.tsx          # Puts the page sections together
-│   ├── globals.css       # Tailwind theme, design tokens, animations
+│   ├── page.tsx           # The portfolio homepage
+│   ├── layout.tsx         # Fonts, shared metadata, the pre-paint motion script
+│   ├── work/
+│   │   └── cinder-sorrel/ # Project 1: its page, metadata, icon and share image
+│   ├── actions.ts         # Server Actions for booking and the newsletter
+│   ├── globals.css        # Tailwind theme, design tokens, animations
 │   └── not-found.tsx, robots.ts, sitemap.ts, icon.svg, opengraph-image.jpg
-├── components/           # One file per section, shared UI, icons and page-motion.tsx (GSAP)
-├── data/                 # Restaurant details, menu, reviews, gallery
-├── lib/                  # Pure logic (hours, validation, filters), tests and the GSAP setup
-└── assets/images/        # Photos, imported statically for blur placeholders
+├── components/
+│   ├── portfolio/         # Homepage sections and the phone video player
+│   ├── page-motion.tsx    # GSAP scroll animation, shared by every page
+│   └── …                  # One file per restaurant section, shared UI and icons
+├── data/
+│   ├── portfolio.ts       # My details, services and the list of projects
+│   └── site.ts, menu.ts, content.ts  # The restaurant's details and content
+├── lib/                   # Pure logic (hours, validation, filters), tests and the GSAP setup
+└── assets/                # Photos and screenshots, imported statically for blur placeholders
+public/work/               # Each project's phone screen recording and its poster
 ```
+
+## Adding a project
+
+1. Build the site in `src/app/work/<name>/page.tsx`. Its metadata goes in the
+   page, and its own `icon.svg` and `opengraph-image.jpg` sit beside it.
+2. Add a desktop screenshot to `src/assets/portfolio/`, and a phone screen
+   recording with a poster frame to `public/work/<name>/`.
+3. Add an entry to `projects` in
+   [`src/data/portfolio.ts`](src/data/portfolio.ts). The homepage and the
+   sitemap pick it up from there.
 
 ## Making it your own
 
-All of the restaurant's details (name, address, phone, opening hours and
-time zone) are in [`src/data/site.ts`](src/data/site.ts). Menu items and
-dietary tags are in [`src/data/menu.ts`](src/data/menu.ts). The colour
-palette is set by the `@theme` tokens at the top of
+My name, email, services and the "How it works" steps are in
+[`src/data/portfolio.ts`](src/data/portfolio.ts).
+
+For the restaurant, its details (name, address, phone, opening hours and time
+zone) are in [`src/data/site.ts`](src/data/site.ts). Menu items and dietary
+tags are in [`src/data/menu.ts`](src/data/menu.ts). The colour palette is set
+by the `@theme` tokens at the top of
 [`src/app/globals.css`](src/app/globals.css).
 
 The booking form is a demo and doesn't store anything. To take real bookings,

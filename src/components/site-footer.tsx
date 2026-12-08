@@ -83,7 +83,7 @@ export function SiteFooter() {
           <p>
             {site.name} is a fictional restaurant, designed and built as a
             portfolio project. Photography from Unsplash, animation by GSAP.{" "}
-            <a href="third-party-notices.txt" className="underline underline-offset-4 hover:text-cream">
+            <a href="/third-party-notices.txt" className="underline underline-offset-4 hover:text-cream">
               Credits
             </a>
           </p>
