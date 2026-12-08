@@ -1,3 +1,4 @@
+import { isValidEmail } from "@/lib/email";
 import {
   addDays,
   dayKeyFromISODate,
@@ -34,7 +35,6 @@ export const OCCASIONS = [
   "Celebration",
 ] as const;
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RE = /^[+()\d\s.-]{7,20}$/;
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -69,7 +69,7 @@ export function validateReservation(
   if (input.name.length < 2) errors.name = "Please tell us your name.";
   else if (input.name.length > 80) errors.name = "That name is a little long.";
 
-  if (!EMAIL_RE.test(input.email))
+  if (!isValidEmail(input.email))
     errors.email = "Enter a valid email so we can confirm.";
 
   if (input.phone && !PHONE_RE.test(input.phone))

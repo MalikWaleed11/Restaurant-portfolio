@@ -65,6 +65,7 @@ function StylisedMap() {
       className="absolute inset-0 size-full"
       role="img"
       aria-label="Map showing the restaurant near the river, between Cinder Lane and Alder Street"
+      data-map
     >
       <defs>
         <pattern id="blocks" width="80" height="80" patternUnits="userSpaceOnUse">
@@ -81,18 +82,26 @@ function StylisedMap() {
       <path
         d="M560 -10 C 520 120, 640 200, 600 320 S 640 460, 700 520 L 820 520 L 820 -10 Z"
         fill="#1d2a2c"
+        data-map-fade
       />
       {/* Park */}
-      <rect x="168" y="88" width="144" height="144" rx="10" fill="#1f2a1c" />
+      <rect x="168" y="88" width="144" height="144" rx="10" fill="#1f2a1c" data-map-fade />
       {/* Main streets */}
       <g stroke="#2c2620" strokeWidth="14" fill="none">
-        <path d="M0 240 H 620" />
-        <path d="M400 0 V 500" />
-        <path d="M0 400 C 200 380, 380 420, 560 380" />
+        <path d="M0 240 H 620" data-draw />
+        <path d="M400 0 V 500" data-draw />
+        <path d="M0 400 C 200 380, 380 420, 560 380" data-draw />
       </g>
       {/* Streetcar line */}
-      <path d="M0 320 H 590" stroke="#e8873a" strokeOpacity="0.35" strokeWidth="3" strokeDasharray="10 8" />
-      <g fill="#b8ac99" fontSize="13" fontFamily="system-ui, sans-serif" letterSpacing="2">
+      <path
+        d="M0 320 H 590"
+        stroke="#e8873a"
+        strokeOpacity="0.35"
+        strokeWidth="3"
+        strokeDasharray="10 8"
+        data-map-fade
+      />
+      <g data-map-fade fill="#b8ac99" fontSize="13" fontFamily="system-ui, sans-serif" letterSpacing="2">
         <text x="40" y="232">CINDER LANE</text>
         <text x="440" y="312" fill="#c4651f">STREETCAR</text>
         <text x="412" y="70" transform="rotate(90 412 70)">ALDER ST</text>
@@ -100,8 +109,8 @@ function StylisedMap() {
         <text x="640" y="120" fill="#6f8f93">RIVER</text>
       </g>
       {/* Pin */}
-      <circle cx="400" cy="240" r="90" fill="url(#glow)" />
-      <circle cx="400" cy="240" r="12" fill="#e8873a" stroke="#0f0d0b" strokeWidth="4" />
+      <circle cx="400" cy="240" r="90" fill="url(#glow)" data-map-glow />
+      <circle cx="400" cy="240" r="12" fill="#e8873a" stroke="#0f0d0b" strokeWidth="4" data-map-pin />
     </svg>
   );
 }

@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useActionState, useEffect, useId, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import terrace from "@/assets/images/terrace.jpg";
 import { requestReservation, type ReservationState } from "@/app/actions";
 import { CheckIcon, ClockIcon, PhoneIcon } from "@/components/icons";
 import { site } from "@/data/site";
+import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import {
   addDays,
   DAY_NAMES,
@@ -35,7 +36,11 @@ export function Reservation() {
       className="relative py-24 lg:py-36"
     >
       <div className="mx-auto grid max-w-7xl gap-10 px-6 lg:grid-cols-[5fr_7fr] lg:px-10">
-        <div className="grain reveal relative flex min-h-[28rem] flex-col justify-end overflow-hidden rounded-[2rem] p-8 sm:p-10">
+        <div
+          data-clip
+          data-parallax
+          className="grain relative flex min-h-[28rem] flex-col justify-end overflow-hidden rounded-[2rem] p-8 sm:p-10"
+        >
           <Image
             src={terrace}
             alt="The covered terrace set for dinner beside the water"
@@ -309,6 +314,24 @@ function Confirmation({
   onReset: () => void;
 }) {
   const { reservation: r, confirmation } = state;
+  const ref = useRef<HTMLDivElement>(null);
+
+  // A small celebration: the tick pops in, then the details follow.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        gsap
+          .timeline({ defaults: { ease: "power3.out" } })
+          .from("[data-tick]", { scale: 0, rotate: -90, duration: 0.7, ease: "back.out(2.2)" })
+          .from("[data-tick] svg", { scale: 0, duration: 0.4 }, "-=0.25")
+          .from("[data-confirm-line]", { autoAlpha: 0, y: 16, duration: 0.6, stagger: 0.08 }, "-=0.2");
+      });
+      return () => mm.revert();
+    },
+    { scope: ref },
+  );
+
   const dayName = DAY_NAMES[dayKeyFromISODate(r.date)];
   const [, month, day] = r.date.split("-").map(Number);
   const monthName = new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" }).format(
@@ -316,12 +339,16 @@ function Confirmation({
   );
 
   return (
-    <div role="status" className="flex h-full flex-col items-center justify-center py-10 text-center">
-      <span className="grid size-16 place-items-center rounded-full bg-thyme/15 text-3xl text-thyme">
+    <div
+      ref={ref}
+      role="status"
+      className="flex h-full flex-col items-center justify-center py-10 text-center"
+    >
+      <span data-tick className="grid size-16 place-items-center rounded-full bg-thyme/15 text-3xl text-thyme">
         <CheckIcon />
       </span>
-      <h3 className="mt-6 font-display text-3xl">You&apos;re on the list, {r.name.split(" ")[0]}!</h3>
-      <p className="mt-3 max-w-md text-stone">
+      <h3 data-confirm-line className="mt-6 font-display text-3xl">You&apos;re on the list, {r.name.split(" ")[0]}!</h3>
+      <p data-confirm-line className="mt-3 max-w-md text-stone">
         We&apos;ve received your request for{" "}
         <strong className="text-cream">
           {r.guests} {r.guests === 1 ? "guest" : "guests"}
@@ -332,12 +359,14 @@ function Confirmation({
         </strong>
         . A confirmation will be sent to {r.email}.
       </p>
-      <p className="mt-6 rounded-full border border-line px-5 py-2 font-mono text-sm tracking-widest">
+      <p data-confirm-line className="mt-6 rounded-full border border-line px-5 py-2 font-mono text-sm tracking-widest">
         Ref&nbsp;<span className="text-ember">{confirmation}</span>
       </p>
-      <button type="button" onClick={onReset} className="btn btn-ghost mt-8">
-        Make another booking
-      </button>
+      <div data-confirm-line>
+        <button type="button" onClick={onReset} className="btn btn-ghost mt-8">
+          Make another booking
+        </button>
+      </div>
     </div>
   );
 }

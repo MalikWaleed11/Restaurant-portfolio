@@ -5,9 +5,9 @@ import { SectionHeading } from "@/components/ui";
 import { site } from "@/data/site";
 
 const stats = [
-  { value: "14", label: "Partner farms within 100 miles" },
-  { value: "60+", label: "Natural wines on the list" },
-  { value: "1", label: "Open hearth, lit every night" },
+  { value: 14, suffix: "", label: "Partner farms within 100 miles" },
+  { value: 60, suffix: "+", label: "Natural wines on the list" },
+  { value: 1, suffix: "", label: "Open hearth, lit every night" },
 ];
 
 export function Story() {
@@ -15,7 +15,11 @@ export function Story() {
     <section id="story" aria-labelledby="story-title" className="py-24 lg:py-36">
       <div className="mx-auto grid max-w-7xl items-center gap-16 px-6 lg:grid-cols-2 lg:gap-24 lg:px-10">
         <div className="relative order-last lg:order-first">
-          <div className="grain reveal relative aspect-[4/5] overflow-hidden rounded-[2rem]">
+          <div
+            data-clip
+            data-parallax
+            className="grain relative aspect-[4/5] overflow-hidden rounded-[2rem]"
+          >
             <Image
               src={interior}
               alt="The dining room at night, warm light over dark wooden tables"
@@ -25,7 +29,11 @@ export function Story() {
               className="object-cover"
             />
           </div>
-          <div className="reveal absolute -right-4 -bottom-10 w-1/2 overflow-hidden rounded-3xl border-8 border-ink shadow-2xl sm:-right-8">
+          <div
+            data-clip
+            data-speed="50"
+            className="absolute -right-4 -bottom-10 w-1/2 overflow-hidden rounded-3xl border-8 border-ink shadow-2xl sm:-right-8"
+          >
             <Image
               src={sharedPlates}
               alt="Shared plates of grilled meat and vegetables, seen from above"
@@ -34,7 +42,7 @@ export function Story() {
               className="aspect-square object-cover"
             />
           </div>
-          <p className="absolute top-8 -left-3 rounded-full bg-ember px-5 py-2 text-sm font-semibold text-ink shadow-lg sm:-left-6">
+          <p data-speed="-30" className="absolute top-8 -left-3 rounded-full bg-ember px-5 py-2 text-sm font-semibold text-ink shadow-lg sm:-left-6">
             Since {site.founded}
           </p>
         </div>
@@ -66,8 +74,15 @@ export function Story() {
             {stats.map((stat) => (
               <div key={stat.label} className="flex flex-col-reverse">
                 <dt className="mt-2 text-sm leading-snug text-stone">{stat.label}</dt>
-                <dd className="font-display text-4xl text-ember sm:text-5xl">
-                  {stat.value}
+                <dd className="font-display text-4xl text-ember tabular-nums sm:text-5xl">
+                  <span className="sr-only">
+                    {stat.value}
+                    {stat.suffix}
+                  </span>
+                  <span aria-hidden="true" data-count={stat.value} data-suffix={stat.suffix}>
+                    {stat.value}
+                    {stat.suffix}
+                  </span>
                 </dd>
               </div>
             ))}
