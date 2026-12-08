@@ -85,7 +85,7 @@ function heroIntro() {
     split = SplitText.create(title, { type: "lines", mask: "lines", linesClass: "split-line" });
     tl.from("[data-hero-image]", { scale: 1.18, duration: 2.4, ease: "power2.out" }, 0)
       .from(split.lines, { yPercent: 105, duration: 1.1, stagger: 0.12, ease: "power4.out" }, 0.25)
-      .from(pieces, { autoAlpha: 0, y: 24, duration: 0.9, stagger: 0.08 }, 0.45)
+      .from(pieces, { opacity: 0, y: 24, duration: 0.9, stagger: 0.08 }, 0.45)
       // Put the heading back to plain text so it rewraps on resize.
       .add(() => split?.revert());
     unhideIntro();
@@ -179,23 +179,33 @@ function splitHeadings() {
   }
 }
 
+/**
+ * Waiting blocks are transparent, not hidden, so keyboard and screen reader
+ * users can still reach everything. If focus lands in one before it has
+ * scrolled far enough to appear, it's shown straight away.
+ */
 function reveals() {
   const items = all(".reveal");
   if (!items.length) return;
-  gsap.set(items, { autoAlpha: 0, y: 40 });
-  ScrollTrigger.batch(items, {
-    start: "top 90%",
-    once: true,
-    onEnter: (batch) =>
-      gsap.to(batch, {
-        autoAlpha: 1,
-        y: 0,
-        duration: 0.9,
-        stagger: 0.1,
-        ease: "power3.out",
-        overwrite: true,
-      }),
-  });
+  const show = (targets: Element[]) =>
+    gsap.to(targets, {
+      opacity: 1,
+      y: 0,
+      duration: 0.9,
+      stagger: 0.1,
+      ease: "power3.out",
+      overwrite: true,
+    });
+
+  gsap.set(items, { opacity: 0, y: 40 });
+  ScrollTrigger.batch(items, { start: "top 90%", once: true, onEnter: show });
+
+  const onFocus = (e: FocusEvent) => {
+    const block = (e.target as Element).closest?.(".reveal");
+    if (block && Number(getComputedStyle(block).opacity) < 1) show([block]);
+  };
+  document.addEventListener("focusin", onFocus);
+  return () => document.removeEventListener("focusin", onFocus);
 }
 
 function parallax() {

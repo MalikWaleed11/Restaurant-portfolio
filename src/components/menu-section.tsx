@@ -62,7 +62,7 @@ export function MenuSection() {
           });
         }
         gsap.from("[data-menu-item]", {
-          autoAlpha: 0,
+          opacity: 0,
           y: 18,
           duration: 0.5,
           stagger: 0.05,

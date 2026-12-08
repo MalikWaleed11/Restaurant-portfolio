@@ -325,7 +325,7 @@ function Confirmation({
           .timeline({ defaults: { ease: "power3.out" } })
           .from("[data-tick]", { scale: 0, rotate: -90, duration: 0.7, ease: "back.out(2.2)" })
           .from("[data-tick] svg", { scale: 0, duration: 0.4 }, "-=0.25")
-          .from("[data-confirm-line]", { autoAlpha: 0, y: 16, duration: 0.6, stagger: 0.08 }, "-=0.2");
+          .from("[data-confirm-line]", { opacity: 0, y: 16, duration: 0.6, stagger: 0.08 }, "-=0.2");
       });
       return () => mm.revert();
     },
