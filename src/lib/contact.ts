@@ -69,8 +69,22 @@ export function composeContactEmail({ name, email, message }: ContactInput) {
   return { subject, text, html };
 }
 
+/** Resend API keys are "re_" followed by letters, digits and underscores. */
+const RESEND_KEY = /^re_[A-Za-z0-9_]{16,}$/;
+
+/**
+ * Finds the Resend API key: RESEND_API_KEY, or else a variable whose *name*
+ * is the key. Vercel labels the name box "Key", so it's easy to paste the
+ * API key there; the site still works when that happens.
+ */
+export function findResendKey(env: Record<string, string | undefined>): string | undefined {
+  const named = env.RESEND_API_KEY?.trim();
+  if (named) return named;
+  return Object.keys(env).find((name) => RESEND_KEY.test(name));
+}
+
 export type ContactSetup = {
-  /** True when the form can send: RESEND_API_KEY is set to something. */
+  /** True when the form can send: a Resend key was found. */
   ready: boolean;
   /** Which Vercel environment this deployment runs in ("local" off Vercel). */
   environment: string;
@@ -84,30 +98,30 @@ export type ContactSetup = {
  */
 export function describeContactSetup(env: Record<string, string | undefined>): ContactSetup {
   const environment = env.VERCEL_ENV ?? "local";
-  const key = env.RESEND_API_KEY?.trim() ?? "";
+  const named = env.RESEND_API_KEY?.trim() ?? "";
   const names = Object.keys(env);
+  const swapped = named === "" && names.some((name) => RESEND_KEY.test(name));
   const problems: string[] = [];
 
-  if ("RESEND_API_KEY" in env && key === "") {
+  if (swapped) {
+    problems.push(
+      "The key is in a variable's name instead of its value. The form still sends, but for a tidy setup name the variable RESEND_API_KEY and put the key in its value.",
+    );
+  } else if ("RESEND_API_KEY" in env && named === "") {
     problems.push("RESEND_API_KEY is set but empty.");
-  } else if (key === "") {
+  } else if (named === "") {
     problems.push(`RESEND_API_KEY isn't available in the ${environment} environment.`);
-  } else if (!key.startsWith("re_")) {
+  } else if (!named.startsWith("re_")) {
     problems.push("RESEND_API_KEY doesn't start with re_, so it isn't a Resend API key.");
   }
 
-  // A variable named like the key, under a slightly different name.
+  // The variable under a slightly different name.
   const lookalikes = names.filter(
-    (name) => name !== "RESEND_API_KEY" && /resend/i.test(name) && !/^re_/i.test(name),
+    (name) => name !== "RESEND_API_KEY" && /resend/i.test(name) && /key/i.test(name) && !/^re_/i.test(name),
   );
   if (lookalikes.length > 0) {
     problems.push(`Found a similar variable name: ${lookalikes.join(", ")}. It must be exactly RESEND_API_KEY.`);
   }
 
-  // The key typed into the name box: report it, but never repeat it.
-  if (names.some((name) => /^re_[A-Za-z0-9_]{16,}$/.test(name))) {
-    problems.push("A variable's name looks like a Resend key: the name and value boxes are probably swapped.");
-  }
-
-  return { ready: key !== "", environment, problems };
+  return { ready: findResendKey(env) !== undefined, environment, problems };
 }
