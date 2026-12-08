@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRightIcon, CheckIcon, GithubIcon } from "@/components/icons";
 import { PhoneVideo } from "@/components/portfolio/phone-video";
 import { SectionHeading } from "@/components/ui";
-import { hireHref, projects, type Project } from "@/data/portfolio";
+import { projects, type Project } from "@/data/portfolio";
 
 export function Work() {
   return (
@@ -43,7 +43,7 @@ export function Work() {
               I&apos;ll design a site around it.
             </p>
           </div>
-          <a href={hireHref} className="btn btn-primary group shrink-0">
+          <a href="#contact-form" className="btn btn-primary group shrink-0">
             Start a project
             <ArrowRightIcon className="transition-transform group-hover:translate-x-1" />
           </a>

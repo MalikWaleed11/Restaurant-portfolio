@@ -19,8 +19,12 @@ animated websites for businesses.
   The video plays muted while it's on screen and only downloads once it's
   near. Visitors who prefer reduced motion get the poster and play controls
   instead.
-- **"Hire me" everywhere**: the header, hero, project list and contact
-  section all open an email with the subject already filled in.
+- **A contact form that emails me.** Every "Hire me" button jumps straight to
+  it. Messages arrive in my inbox through [Resend](https://resend.com), with
+  Reply-To set to the visitor, so I can answer in one tap. It works in in-app
+  browsers like TikTok's, where `mailto:` links often go nowhere. Fields are
+  checked on the server, a hidden field catches bots, and if sending ever
+  fails the visitor is shown my email address instead.
 - **The same motion system** as the projects: the headline rises line by line,
   sections fade up as you scroll, and the skills strip reacts to your
   scrolling.
@@ -94,7 +98,7 @@ performance and accessibility.
 | **Performance** | The page is prerendered as static HTML. Only interactive pieces are Client Components. Sections stay Server Components and opt in to animation with `data-` attributes, which one small client component (`page-motion.tsx`) picks up. Images go through `next/image` with blur placeholders and responsive `sizes`. Fonts are self-hosted with `next/font`. |
 | **Accessibility** | Semantic landmarks, a skip link, labelled form controls with `aria-invalid` and `aria-describedby`, keyboard support for every widget, visible focus styles and `prefers-reduced-motion` support. |
 | **SEO** | Metadata API, an Open Graph image, `sitemap.xml`, `robots.txt` and `Restaurant` JSON-LD structured data with opening hours. |
-| **Testing** | Unit tests in Vitest for the opening-hours logic, booking and newsletter validation, and menu filtering. |
+| **Testing** | Unit tests in Vitest for the opening-hours logic, booking, newsletter and contact validation, menu filtering, and the contact form's server action (with Resend mocked). |
 | **Maintainability** | Content is kept apart from the UI. Restaurant details live in `src/data/site.ts` and menu items in `src/data/menu.ts`. Business rules are pure functions in `src/lib`, shared by the server action and the tests. |
 
 ## Tech stack
@@ -104,6 +108,7 @@ performance and accessibility.
 - TypeScript
 - Tailwind CSS v4
 - [GSAP](https://gsap.com) with ScrollTrigger, SplitText, Flip and DrawSVG
+- [Resend](https://resend.com) for the contact form's email
 - Vitest
 
 No UI libraries: every component and icon is written by hand.
@@ -126,6 +131,20 @@ npm run dev        # http://localhost:3000
 | `npm run lint` | Lint with ESLint |
 | `npm run typecheck` | Type-check with TypeScript |
 
+### Contact form email
+
+The contact form sends email through Resend. On Vercel, install the
+[Resend integration](https://vercel.com/marketplace/resend) and connect it to
+the project: it adds the `RESEND_API_KEY` environment variable. To run the
+form locally, pull it with `vercel env pull` or put your own key in
+`.env.local`. Without a key the form still works, but shows visitors a
+"couldn't be sent, email me instead" message.
+
+| Variable | What it does |
+| --- | --- |
+| `RESEND_API_KEY` | Lets the site send email through Resend. Required for the form to send. |
+| `CONTACT_FROM_EMAIL` | Optional. The address the emails come from. Until you verify a domain in Resend, leave it unset: mail comes from `onboarding@resend.dev`, which Resend only delivers to the email on your Resend account. |
+
 ## Project structure
 
 ```
@@ -135,11 +154,11 @@ src/
 │   ├── layout.tsx         # Fonts, shared metadata, the pre-paint motion script
 │   ├── work/
 │   │   └── cinder-sorrel/ # Project 1: its page, metadata, icon and share image
-│   ├── actions.ts         # Server Actions for booking and the newsletter
+│   ├── actions.ts         # Server Actions: the contact form, booking and the newsletter
 │   ├── globals.css        # Tailwind theme, design tokens, animations
 │   └── not-found.tsx, robots.ts, sitemap.ts, icon.svg, opengraph-image.jpg
 ├── components/
-│   ├── portfolio/         # Homepage sections and the phone video player
+│   ├── portfolio/         # Homepage sections, the contact form and the phone video player
 │   ├── page-motion.tsx    # GSAP scroll animation, shared by every page
 │   └── …                  # One file per restaurant section, shared UI and icons
 ├── data/
@@ -163,7 +182,8 @@ public/work/               # Each project's phone screen recording and its poste
 ## Making it your own
 
 My name, email, services and the "How it works" steps are in
-[`src/data/portfolio.ts`](src/data/portfolio.ts).
+[`src/data/portfolio.ts`](src/data/portfolio.ts). Contact form messages go to
+the email set there.
 
 For the restaurant, its details (name, address, phone, opening hours and time
 zone) are in [`src/data/site.ts`](src/data/site.ts). Menu items and dietary

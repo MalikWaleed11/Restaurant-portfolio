@@ -1,6 +1,7 @@
-import { ArrowRightIcon, GithubIcon, MailIcon } from "@/components/icons";
+import { GithubIcon } from "@/components/icons";
+import { ContactForm } from "@/components/portfolio/contact-form";
 import { SectionHeading } from "@/components/ui";
-import { hireHref, me, services, steps } from "@/data/portfolio";
+import { me, services, steps } from "@/data/portfolio";
 
 export function Services() {
   return (
@@ -89,34 +90,34 @@ export function Contact() {
     <section
       id="contact"
       aria-labelledby="contact-title"
-      className="relative isolate overflow-hidden border-t border-line py-28 text-center lg:py-40"
+      className="relative isolate overflow-hidden border-t border-line py-24 lg:py-36"
     >
       <div
         aria-hidden="true"
         className="absolute top-1/2 left-1/2 -z-10 size-[40rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-ember/15 blur-[130px]"
       />
-      <div className="mx-auto max-w-3xl px-6">
-        <p className="eyebrow reveal">Contact</p>
-        <h2
-          id="contact-title"
-          data-split
-          className="mt-4 font-display text-5xl leading-[1.02] font-light text-balance sm:text-7xl"
-        >
-          Have a project <em className="text-ember">in mind?</em>
-        </h2>
-        <p className="reveal mx-auto mt-6 max-w-xl text-lg leading-relaxed text-pretty text-stone">
-          Tell me a little about your business and what you need, and I&apos;ll
-          get back to you with ideas and a quote.
-        </p>
-        <div className="reveal mt-10 flex flex-col items-center gap-5">
-          <a href={hireHref} className="btn btn-primary group px-8 py-4 text-base">
-            <MailIcon className="text-lg" />
-            Email me
-            <ArrowRightIcon className="transition-transform group-hover:translate-x-1" />
-          </a>
-          <a href={hireHref} className="text-stone underline-offset-4 transition hover:text-cream hover:underline">
-            {me.email}
-          </a>
+      <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 lg:grid-cols-[1fr_1.2fr] lg:gap-16 lg:px-10">
+        <div className="text-center lg:text-left">
+          <p className="eyebrow reveal">Contact</p>
+          <h2
+            id="contact-title"
+            data-split
+            className="mt-4 font-display text-5xl leading-[1.02] font-light text-balance sm:text-6xl"
+          >
+            Have a project <em className="text-ember">in mind?</em>
+          </h2>
+          <p className="reveal mx-auto mt-6 max-w-xl text-lg leading-relaxed text-pretty text-stone lg:mx-0">
+            Tell me a little about your business and what you need, and I&apos;ll
+            get back to you with ideas and a quote.
+          </p>
+        </div>
+        {/* "Hire me" buttons land here, so the form is on screen straight away.
+            The jump target sits outside the card, which slides in as it
+            appears, so the slide can't throw off where the page stops. */}
+        <div id="contact-form" className="scroll-mt-4">
+          <div className="reveal rounded-[2rem] border border-line bg-coal/90 p-6 sm:p-10">
+            <ContactForm />
+          </div>
         </div>
       </div>
     </section>

@@ -1,4 +1,4 @@
-import { hireHref, me, portfolioNav } from "@/data/portfolio";
+import { me, portfolioNav } from "@/data/portfolio";
 
 export function PortfolioHeader() {
   return (
@@ -19,7 +19,7 @@ export function PortfolioHeader() {
             ))}
           </ul>
         </nav>
-        <a href={hireHref} className="btn btn-primary px-5 py-2.5">
+        <a href="#contact-form" className="btn btn-primary px-5 py-2.5">
           Hire me
         </a>
       </div>
