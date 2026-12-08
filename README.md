@@ -131,5 +131,7 @@ send a confirmation email from there.
 - Photography from [Unsplash](https://unsplash.com), used under the
   [Unsplash License](https://unsplash.com/license).
 - Animation by [GSAP](https://gsap.com), used under its free
-  [Standard License](https://gsap.com/standard-license).
+  [Standard License](https://gsap.com/standard-license). The production build
+  strips comments, so GSAP's copyright notice (and the other libraries') is
+  kept in [`public/third-party-notices.txt`](public/third-party-notices.txt).
 - Cinder & Sorrel, its staff and its reviews are fictional.
