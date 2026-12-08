@@ -1,35 +1,22 @@
-import { Chef } from "@/components/chef";
-import { Gallery } from "@/components/gallery";
-import { Hero, Marquee } from "@/components/hero";
-import { MenuSection } from "@/components/menu-section";
 import { PageMotion } from "@/components/page-motion";
-import { PrivateDining } from "@/components/private-dining";
-import { Reservation } from "@/components/reservation";
-import { SignatureDishes } from "@/components/signature-dishes";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
-import { Story } from "@/components/story";
-import { Testimonials } from "@/components/testimonials";
-import { Visit } from "@/components/visit";
+import { PortfolioHeader } from "@/components/portfolio/header";
+import { PortfolioHero, SkillsMarquee } from "@/components/portfolio/hero";
+import { About, Contact, PortfolioFooter, Services } from "@/components/portfolio/sections";
+import { Work } from "@/components/portfolio/work";
 
-export default function Home() {
+export default function Portfolio() {
   return (
     <>
-      <SiteHeader />
+      <PortfolioHeader />
       <main id="main">
-        <Hero />
-        <Marquee />
-        <Story />
-        <SignatureDishes />
-        <MenuSection />
-        <Chef />
-        <Gallery />
-        <PrivateDining />
-        <Testimonials />
-        <Reservation />
-        <Visit />
+        <PortfolioHero />
+        <SkillsMarquee />
+        <Work />
+        <Services />
+        <About />
+        <Contact />
       </main>
-      <SiteFooter />
+      <PortfolioFooter />
       <PageMotion />
     </>
   );

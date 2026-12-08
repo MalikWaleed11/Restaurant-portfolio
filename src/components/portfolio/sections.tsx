@@ -1,0 +1,148 @@
+import { ArrowRightIcon, GithubIcon, MailIcon } from "@/components/icons";
+import { SectionHeading } from "@/components/ui";
+import { hireHref, me, services, steps } from "@/data/portfolio";
+
+export function Services() {
+  return (
+    <section id="services" aria-labelledby="services-title" className="border-y border-line bg-coal py-24 lg:py-36">
+      <div className="mx-auto max-w-7xl px-6 lg:px-10">
+        <SectionHeading
+          id="services-title"
+          eyebrow="What I do"
+          title={
+            <>
+              Everything your site <em className="text-ember">needs.</em>
+            </>
+          }
+        >
+          From the first sketch to the live site, so you deal with one person
+          the whole way.
+        </SectionHeading>
+
+        <ul className="mt-16 grid gap-px overflow-hidden rounded-[2rem] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          {services.map((service, i) => (
+            <li key={service.title} className="reveal bg-coal p-8 lg:p-10">
+              <p className="font-display text-lg text-ember tabular-nums" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
+              </p>
+              <h3 className="mt-8 font-display text-2xl leading-tight">{service.title}</h3>
+              <p className="mt-3 leading-relaxed text-pretty text-stone">{service.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+export function About() {
+  return (
+    <section id="about" aria-labelledby="about-title" className="py-24 lg:py-36">
+      <div className="mx-auto grid max-w-7xl gap-16 px-6 lg:grid-cols-2 lg:px-10">
+        <div>
+          <p className="eyebrow reveal">About</p>
+          <h2
+            id="about-title"
+            data-split
+            className="mt-4 font-display text-4xl leading-[1.05] font-light text-balance sm:text-5xl"
+          >
+            Hi, I&apos;m Malik. I sweat the <em className="text-ember">details.</em>
+          </h2>
+          <div className="reveal mt-6 space-y-4 text-lg leading-relaxed text-pretty text-stone">
+            <p>
+              I care about the things that make a website feel premium: the
+              type, the motion, and how it feels under your thumb on a phone.
+            </p>
+            <p>
+              A good site should make people want to visit, book or buy. That&apos;s
+              what I design for.
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <p className="eyebrow reveal">How it works</p>
+          <ol className="mt-6 space-y-4">
+            {steps.map((step, i) => (
+              <li key={step.title} className="reveal flex gap-5 rounded-2xl border border-line bg-coal p-6">
+                <span
+                  aria-hidden="true"
+                  className="grid size-10 shrink-0 place-items-center rounded-full bg-ember/15 font-display text-lg text-ember"
+                >
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 className="font-display text-xl">{step.title}</h3>
+                  <p className="mt-1 text-pretty text-stone">{step.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Contact() {
+  return (
+    <section
+      id="contact"
+      aria-labelledby="contact-title"
+      className="relative isolate overflow-hidden border-t border-line py-28 text-center lg:py-40"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute top-1/2 left-1/2 -z-10 size-[40rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-ember/15 blur-[130px]"
+      />
+      <div className="mx-auto max-w-3xl px-6">
+        <p className="eyebrow reveal">Contact</p>
+        <h2
+          id="contact-title"
+          data-split
+          className="mt-4 font-display text-5xl leading-[1.02] font-light text-balance sm:text-7xl"
+        >
+          Have a project <em className="text-ember">in mind?</em>
+        </h2>
+        <p className="reveal mx-auto mt-6 max-w-xl text-lg leading-relaxed text-pretty text-stone">
+          Tell me a little about your business and what you need, and I&apos;ll
+          get back to you with ideas and a quote.
+        </p>
+        <div className="reveal mt-10 flex flex-col items-center gap-5">
+          <a href={hireHref} className="btn btn-primary group px-8 py-4 text-base">
+            <MailIcon className="text-lg" />
+            Email me
+            <ArrowRightIcon className="transition-transform group-hover:translate-x-1" />
+          </a>
+          <a href={hireHref} className="text-stone underline-offset-4 transition hover:text-cream hover:underline">
+            {me.email}
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function PortfolioFooter() {
+  return (
+    <footer className="overflow-hidden border-t border-line">
+      <div className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-10 text-sm text-stone md:flex-row md:items-center md:justify-between lg:px-10">
+        <p>
+          {me.name} · {me.role}
+        </p>
+        <a href={me.repo} className="inline-flex items-center gap-2 transition hover:text-cream">
+          <GithubIcon className="text-lg" />
+          View the source on GitHub
+        </a>
+      </div>
+      {/* A big, quiet sign-off. Decorative, so screen readers skip it. */}
+      <p
+        aria-hidden="true"
+        data-wordmark
+        className="-mb-[2.4vw] text-center font-display text-[15vw] leading-none font-light tracking-tight whitespace-nowrap text-cream/[0.07] select-none"
+      >
+        {me.name}
+      </p>
+    </footer>
+  );
+}
