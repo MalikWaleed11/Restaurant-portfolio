@@ -49,7 +49,7 @@ export function Reservation() {
             sizes="(min-width: 1024px) 40vw, 90vw"
             className="-z-20 object-cover"
           />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/60 to-ink/10" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink from-25% via-ink/80 to-ink/20" />
           <div className="relative z-10">
             <p className="eyebrow">Reservations</p>
             <h2
