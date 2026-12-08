@@ -1,6 +1,16 @@
 "use server";
 
+import { createHash } from "node:crypto";
+import { Resend } from "resend";
+import { me } from "@/data/portfolio";
 import { site } from "@/data/site";
+import {
+  composeContactEmail,
+  readContactForm,
+  validateContactMessage,
+  type ContactErrors,
+  type ContactInput,
+} from "@/lib/contact";
 import { validateNewsletterSignup } from "@/lib/newsletter";
 import {
   readReservationForm,
@@ -84,4 +94,74 @@ export async function subscribeToNewsletter(
     };
   }
   return { status: "success", email: result.email };
+}
+
+export type ContactState =
+  | { status: "idle" }
+  | { status: "error"; message: string; errors: ContactErrors; values: ContactInput }
+  | { status: "success"; name: string; email: string };
+
+/**
+ * Handles the portfolio's contact form: checks the message, then emails it to
+ * me through Resend, with Reply-To set to the visitor so I can answer
+ * straight from my inbox.
+ *
+ * RESEND_API_KEY is added to the Vercel project by the Resend integration.
+ * Until a domain is verified in Resend, mail goes out from Resend's own
+ * onboarding address, which can only deliver to the Resend account's email.
+ * After verifying one, set CONTACT_FROM_EMAIL to an address on it.
+ */
+export async function sendContactMessage(
+  _previous: ContactState,
+  formData: FormData,
+): Promise<ContactState> {
+  // Honeypot: real people never see or fill this field, bots usually do.
+  if (String(formData.get("website") ?? "") !== "") {
+    return { status: "idle" };
+  }
+
+  const values = readContactForm(formData);
+  const result = validateContactMessage(values);
+  if (!result.ok) {
+    return {
+      status: "error",
+      message: "Please check the highlighted fields and try again.",
+      errors: result.errors,
+      values,
+    };
+  }
+
+  const failed: ContactState = {
+    status: "error",
+    message: `Sorry, your message couldn't be sent. Please email me directly at ${me.email}.`,
+    errors: {},
+    values,
+  };
+
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    console.error("Contact form: RESEND_API_KEY isn't set, so the message wasn't sent.");
+    return failed;
+  }
+
+  const { name, email, message } = result.data;
+  const from = process.env.CONTACT_FROM_EMAIL || "onboarding@resend.dev";
+  // The same message sent twice (a double click, a retry) is only emailed once.
+  const fingerprint = createHash("sha256").update(`${email}\n${message}`).digest("hex").slice(0, 32);
+
+  const { error } = await new Resend(apiKey).emails.send(
+    {
+      from: `Portfolio contact form <${from}>`,
+      to: [me.email],
+      replyTo: email,
+      ...composeContactEmail(result.data),
+    },
+    { idempotencyKey: `contact-form/${fingerprint}` },
+  );
+
+  if (error) {
+    console.error(`Contact form: Resend didn't send the message (${error.name}): ${error.message}`);
+    return failed;
+  }
+  return { status: "success", name: name.split(" ")[0], email };
 }

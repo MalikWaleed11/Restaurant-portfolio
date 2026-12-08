@@ -21,6 +21,10 @@ Next.js 16 (MIT License)
 React and React DOM 19 (MIT License)
   Copyright (c) Meta Platforms, Inc. and affiliates.
 
+Resend Node.js SDK 6.43.0 (MIT License), used on the server for the contact form
+  https://github.com/resend/resend-node
+  Copyright (c) 2023 Plus Five Five, Inc.
+
 Fonts: Fraunces and Geist, both under the SIL Open Font License 1.1.
 
 Photography from Unsplash (https://unsplash.com), under the Unsplash License

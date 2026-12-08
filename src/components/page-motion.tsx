@@ -78,7 +78,15 @@ const all = <T extends Element = HTMLElement>(selector: string) =>
  */
 function remeasureOnResize() {
   let height = document.body.offsetHeight;
-  const refresh = gsap.delayedCall(0.2, () => ScrollTrigger.refresh()).pause();
+  const refresh = gsap
+    .delayedCall(0.2, () => {
+      // Measuring resets the scroll position, which would cut short a scroll
+      // under way (like the smooth scroll after tapping "Hire me"), so wait
+      // until the page is still.
+      if (ScrollTrigger.isScrolling()) refresh.restart(true);
+      else ScrollTrigger.refresh();
+    })
+    .pause();
   const observer = new ResizeObserver(() => {
     if (document.body.offsetHeight === height) return;
     height = document.body.offsetHeight;

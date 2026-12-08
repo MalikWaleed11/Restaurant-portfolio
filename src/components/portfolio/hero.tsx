@@ -1,5 +1,5 @@
 import { ArrowRightIcon } from "@/components/icons";
-import { hireHref, me, skills } from "@/data/portfolio";
+import { me, skills } from "@/data/portfolio";
 
 export function PortfolioHero() {
   return (
@@ -47,7 +47,7 @@ export function PortfolioHero() {
             See my work
             <ArrowRightIcon className="transition-transform group-hover:translate-x-1" />
           </a>
-          <a href={hireHref} className="btn btn-ghost">
+          <a href="#contact-form" className="btn btn-ghost">
             Hire me
           </a>
         </div>

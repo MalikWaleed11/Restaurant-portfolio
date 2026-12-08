@@ -1,0 +1,99 @@
+import { describe, expect, it } from "vitest";
+import {
+  composeContactEmail,
+  MESSAGE_MAX,
+  NAME_MAX,
+  readContactForm,
+  validateContactMessage,
+} from "@/lib/contact";
+
+const good = {
+  name: "Jamie Rivera",
+  email: "jamie@example.com",
+  message: "I run a small bakery and need a new website.",
+};
+
+describe("validateContactMessage", () => {
+  it("accepts a normal message and tidies it", () => {
+    const result = validateContactMessage({
+      name: "  Jamie \n Rivera ",
+      email: " Jamie@Example.com ",
+      message: "  Hello there,\r\nI need a website.  ",
+    });
+    expect(result).toEqual({
+      ok: true,
+      data: {
+        name: "Jamie Rivera",
+        email: "jamie@example.com",
+        message: "Hello there,\nI need a website.",
+      },
+    });
+  });
+
+  it("flags every empty field at once", () => {
+    const result = validateContactMessage({ name: " ", email: "", message: "  " });
+    expect(result).toEqual({
+      ok: false,
+      errors: {
+        name: "Please tell me your name.",
+        email: "Please enter your email so I can reply.",
+        message: "Please write a message.",
+      },
+    });
+  });
+
+  it("rejects an invalid email", () => {
+    const result = validateContactMessage({ ...good, email: "jamie@example" });
+    expect(result).toEqual({
+      ok: false,
+      errors: { email: "That doesn't look like an email address." },
+    });
+  });
+
+  it("asks for more than a few words", () => {
+    const result = validateContactMessage({ ...good, message: "Hi!" });
+    expect(result).toMatchObject({ ok: false, errors: { message: expect.stringContaining("a little more") } });
+  });
+
+  it("caps the name and message length", () => {
+    expect(validateContactMessage({ ...good, name: "a".repeat(NAME_MAX + 1) })).toMatchObject({
+      ok: false,
+      errors: { name: "That name is too long." },
+    });
+    expect(validateContactMessage({ ...good, message: "a".repeat(MESSAGE_MAX + 1) })).toMatchObject({
+      ok: false,
+      errors: { message: expect.stringContaining("5,000 characters") },
+    });
+    expect(validateContactMessage({ ...good, message: "a".repeat(MESSAGE_MAX) }).ok).toBe(true);
+  });
+});
+
+describe("readContactForm", () => {
+  it("reads the three fields, treating missing ones as empty", () => {
+    const form = new FormData();
+    form.set("name", "Jamie");
+    form.set("email", "jamie@example.com");
+    expect(readContactForm(form)).toEqual({ name: "Jamie", email: "jamie@example.com", message: "" });
+  });
+});
+
+describe("composeContactEmail", () => {
+  it("puts the sender in the subject and the message in both versions", () => {
+    const email = composeContactEmail(good);
+    expect(email.subject).toBe("New project enquiry from Jamie Rivera");
+    expect(email.text).toContain("Jamie Rivera <jamie@example.com>");
+    expect(email.text).toContain(good.message);
+    expect(email.html).toContain(good.message);
+  });
+
+  it("escapes anything that looks like HTML", () => {
+    const email = composeContactEmail({
+      name: "<b>Eve</b>",
+      email: "eve@example.com",
+      message: `<script>alert("hi")</script> & <a href='x'>link</a>`,
+    });
+    expect(email.html).not.toContain("<script>");
+    expect(email.html).not.toContain("<b>Eve</b>");
+    expect(email.html).toContain("&lt;script&gt;alert(&quot;hi&quot;)&lt;/script&gt; &amp; &lt;a href=&#39;x&#39;&gt;");
+  });
+});
