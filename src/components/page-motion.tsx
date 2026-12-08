@@ -42,6 +42,7 @@ export function PageMotion() {
         stackedCards(),
         mapDrawing(),
         wordmark(),
+        remeasureOnResize(),
       ];
       return () => cleanups.forEach((cleanup) => cleanup?.());
     });
@@ -67,6 +68,28 @@ export function PageMotion() {
 
 const all = <T extends Element = HTMLElement>(selector: string) =>
   gsap.utils.toArray<T>(selector);
+
+/**
+ * ScrollTrigger measures where everything sits once, and again only when the
+ * window resizes. The page can also change height on its own: the booking
+ * confirmation is much shorter than the form it replaces, and the menu
+ * filters change the list's length. Measure again when that happens, or the
+ * sections below would wait for a scroll position that has moved.
+ */
+function remeasureOnResize() {
+  let height = document.body.offsetHeight;
+  const refresh = gsap.delayedCall(0.2, () => ScrollTrigger.refresh()).pause();
+  const observer = new ResizeObserver(() => {
+    if (document.body.offsetHeight === height) return;
+    height = document.body.offsetHeight;
+    refresh.restart(true);
+  });
+  observer.observe(document.body);
+  return () => {
+    observer.disconnect();
+    refresh.kill();
+  };
+}
 
 /** Called once the intro has set its start states, to undo the pre-paint hide. */
 function unhideIntro() {
