@@ -34,7 +34,7 @@ export function Gallery() {
 
         <ul className="mt-16 columns-1 gap-5 sm:columns-2 lg:columns-3">
           {gallery.map((image, i) => (
-            <li key={image.caption} className="reveal mb-5 break-inside-avoid">
+            <li key={image.caption} data-clip="wipe" className="mb-5 break-inside-avoid">
               <button
                 type="button"
                 onClick={() => setIndex(i)}

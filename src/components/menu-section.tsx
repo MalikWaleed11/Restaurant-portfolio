@@ -9,6 +9,7 @@ import {
   menu,
   type Dietary,
 } from "@/data/menu";
+import { Flip, gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { filterMenuItems } from "@/lib/menu-filter";
 
 const dietaryOptions = Object.keys(DIETARY_LABELS) as Dietary[];
@@ -19,14 +20,60 @@ export function MenuSection() {
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const baseId = useId();
 
+  // Animation bookkeeping: where the tab highlight was before a change, and
+  // whether anything has changed yet (nothing animates on first load).
+  const panelRef = useRef<HTMLDivElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
+  const pillState = useRef<Flip.FlipState | null>(null);
+  const changed = useRef(false);
+
   const active = menu.find((c) => c.id === activeId) ?? menu[0];
   const items = filterMenuItems(active.items, filters);
 
+  function selectTab(id: string) {
+    if (id === activeId) return;
+    if (pillRef.current) pillState.current = Flip.getState(pillRef.current);
+    changed.current = true;
+    setActiveId(id);
+  }
+
+  function updateFilters(update: (current: Dietary[]) => Dietary[]) {
+    changed.current = true;
+    setFilters(update);
+  }
+
   function toggleFilter(tag: Dietary) {
-    setFilters((current) =>
+    updateFilters((current) =>
       current.includes(tag) ? current.filter((t) => t !== tag) : [...current, tag],
     );
   }
+
+  // Slide the highlight to the new tab and bring the dishes in one by one.
+  useGSAP(
+    () => {
+      if (!changed.current) return;
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        if (pillState.current && pillRef.current) {
+          Flip.from(pillState.current, {
+            targets: pillRef.current,
+            duration: 0.5,
+            ease: "power3.inOut",
+          });
+        }
+        gsap.from("[data-menu-item]", {
+          opacity: 0,
+          y: 18,
+          duration: 0.5,
+          stagger: 0.05,
+          ease: "power2.out",
+        });
+      });
+      pillState.current = null;
+      return () => mm.revert();
+    },
+    { dependencies: [activeId, filters], scope: panelRef, revertOnUpdate: true },
+  );
 
   // Arrow-key navigation between tabs, following the WAI-ARIA tabs pattern.
   function onTabKeyDown(e: KeyboardEvent<HTMLButtonElement>) {
@@ -39,7 +86,7 @@ export function MenuSection() {
     }[e.key];
     if (next === undefined) return;
     e.preventDefault();
-    setActiveId(menu[next].id);
+    selectTab(menu[next].id);
     tabRefs.current[menu[next].id]?.focus();
   }
 
@@ -77,12 +124,20 @@ export function MenuSection() {
                   aria-selected={selected}
                   aria-controls={`${baseId}-panel`}
                   tabIndex={selected ? 0 : -1}
-                  onClick={() => setActiveId(category.id)}
+                  onClick={() => selectTab(category.id)}
                   onKeyDown={onTabKeyDown}
-                  className={`flex shrink-0 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors ${
-                    selected ? "bg-ember text-ink" : "text-cream/70 hover:text-cream"
+                  className={`relative isolate flex shrink-0 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors duration-500 ${
+                    selected ? "text-ink" : "text-cream/70 hover:text-cream"
                   }`}
                 >
+                  {selected && (
+                    <span
+                      ref={pillRef}
+                      data-flip-id="menu-pill"
+                      aria-hidden="true"
+                      className="absolute inset-0 -z-10 rounded-full bg-ember"
+                    />
+                  )}
                   {category.title}
                   <span
                     className={`rounded-full px-1.5 text-xs tabular-nums ${
@@ -124,6 +179,7 @@ export function MenuSection() {
         </div>
 
         <div
+          ref={panelRef}
           role="tabpanel"
           id={`${baseId}-panel`}
           aria-labelledby={`${baseId}-tab-${active.id}`}
@@ -137,12 +193,8 @@ export function MenuSection() {
 
           {items.length > 0 ? (
             <ul key={`${active.id}-${filters.join()}`} className="grid gap-x-16 gap-y-10 md:grid-cols-2">
-              {items.map((item, i) => (
-                <li
-                  key={item.name}
-                  className="animate-[reveal_0.5s_ease-out_both] motion-reduce:animate-none"
-                  style={{ animationDelay: `${i * 50}ms` }}
-                >
+              {items.map((item) => (
+                <li key={item.name} data-menu-item>
                   <div className="flex items-baseline gap-3">
                     <h3 className="font-display text-xl">{item.name}</h3>
                     <span aria-hidden="true" className="flex-1 translate-y-[-4px] border-b border-dotted border-cream/25" />
@@ -181,7 +233,7 @@ export function MenuSection() {
               </p>
               <button
                 type="button"
-                onClick={() => setFilters([])}
+                onClick={() => updateFilters(() => [])}
                 className="btn btn-ghost mt-6"
               >
                 Clear filters

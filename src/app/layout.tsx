@@ -69,9 +69,20 @@ const jsonLd = {
   ),
 };
 
+/**
+ * Runs before the first paint. If the visitor is happy with motion, hide the
+ * hero text until GSAP plays the intro, so it doesn't flash in and then
+ * vanish. If the intro never starts, the text is shown after a few seconds.
+ */
+const motionScript = `(function(){try{var d=document.documentElement;if(matchMedia("(prefers-reduced-motion: no-preference)").matches){d.classList.add("motion");setTimeout(function(){d.classList.remove("motion")},4000)}}catch(e){}})()`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${heading.variable} ${body.variable}`}>
+    // The pre-paint script changes the class list, so React mustn't fuss.
+    <html lang="en" className={`${heading.variable} ${body.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: motionScript }} />
+      </head>
       <body>
         <a
           href="#main"

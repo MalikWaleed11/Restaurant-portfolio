@@ -14,27 +14,33 @@ export function SignatureDishes() {
           >
             The dishes our regulars order before they&apos;ve even sat down.
           </SectionHeading>
-          <a href="#menu" className="btn btn-ghost reveal">
-            See the full menu
-          </a>
+          <div className="reveal">
+            <a href="#menu" className="btn btn-ghost">
+              See the full menu
+            </a>
+          </div>
         </div>
 
         <ul className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {signatureDishes.map((dish, i) => (
             <li
               key={dish.name}
+              data-parallax
               className={`reveal group grain relative aspect-[3/4] overflow-hidden rounded-3xl ${
                 i % 2 === 1 ? "lg:translate-y-12" : ""
               }`}
             >
-              <Image
-                src={dish.image}
-                alt={dish.alt}
-                fill
-                placeholder="blur"
-                sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              />
+              {/* The hover zoom lives on a wrapper so it doesn't fight the scroll parallax on the image. */}
+              <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-105">
+                <Image
+                  src={dish.image}
+                  alt={dish.alt}
+                  fill
+                  placeholder="blur"
+                  sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
               <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 z-10 p-6">
                 <p className="text-xs font-semibold tracking-[0.25em] text-ember uppercase">

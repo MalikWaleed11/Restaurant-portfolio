@@ -110,24 +110,19 @@
 }
 
 /*
- * Scroll-reveal using CSS scroll-driven animations: no JavaScript, and in
- * browsers without support the content is simply visible from the start.
+ * Motion is driven by GSAP (src/components/page-motion.tsx). Before the intro
+ * runs, the hero text is hidden so it can't flash. The "motion" class is only
+ * added for visitors who are happy with animation; see app/layout.tsx.
  */
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: translateY(2.5rem);
-  }
+html.motion [data-intro] {
+  visibility: hidden;
 }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 70%;
-    }
-  }
+/* Room for ascenders and descenders inside SplitText's clipping masks. */
+.split-line-mask,
+.split-char-mask {
+  padding-block: 0.12em;
+  margin-block: -0.12em;
 }
 
 @media (prefers-reduced-motion: reduce) {

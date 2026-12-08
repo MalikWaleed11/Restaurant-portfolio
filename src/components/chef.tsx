@@ -21,7 +21,11 @@ export function Chef() {
         className="absolute top-1/2 -right-40 size-[40rem] -translate-y-1/2 rounded-full bg-ember/10 blur-3xl"
       />
       <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-6 lg:grid-cols-[5fr_6fr] lg:gap-24 lg:px-10">
-        <figure className="grain reveal relative aspect-[3/4] overflow-hidden rounded-[2rem]">
+        <figure
+          data-clip
+          data-parallax
+          className="grain relative aspect-[3/4] overflow-hidden rounded-[2rem]"
+        >
           <Image
             src={chefImage}
             alt="The head chef's tattooed hands plating greens with fine tweezers"
@@ -40,7 +44,8 @@ export function Chef() {
           <p className="eyebrow reveal">Meet the chef</p>
           <h2
             id="chef-title"
-            className="reveal mt-4 font-display text-4xl leading-[1.05] font-light text-balance sm:text-5xl"
+            data-split
+            className="mt-4 font-display text-4xl leading-[1.05] font-light text-balance sm:text-5xl"
           >
             &ldquo;Fire is the oldest ingredient we have.&rdquo;
           </h2>
@@ -54,9 +59,9 @@ export function Chef() {
             </p>
           </blockquote>
 
-          <ol className="reveal mt-12 space-y-6">
+          <ol className="mt-12 space-y-6">
             {milestones.map((m) => (
-              <li key={m.year} className="flex gap-6">
+              <li key={m.year} className="reveal flex gap-6">
                 <span className="w-14 shrink-0 font-display text-2xl text-ember">
                   {m.year}
                 </span>

@@ -2,6 +2,8 @@ import { Chef } from "@/components/chef";
 import { Gallery } from "@/components/gallery";
 import { Hero, Marquee } from "@/components/hero";
 import { MenuSection } from "@/components/menu-section";
+import { PageMotion } from "@/components/page-motion";
+import { PrivateDining } from "@/components/private-dining";
 import { Reservation } from "@/components/reservation";
 import { SignatureDishes } from "@/components/signature-dishes";
 import { SiteFooter } from "@/components/site-footer";
@@ -22,11 +24,13 @@ export default function Home() {
         <MenuSection />
         <Chef />
         <Gallery />
+        <PrivateDining />
         <Testimonials />
         <Reservation />
         <Visit />
       </main>
       <SiteFooter />
+      <PageMotion />
     </>
   );
 }

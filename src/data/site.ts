@@ -52,5 +52,6 @@ export const navLinks = [
   { href: "#menu", label: "Menu" },
   { href: "#chef", label: "Chef" },
   { href: "#gallery", label: "Gallery" },
+  { href: "#private-dining", label: "Events" },
   { href: "#visit", label: "Visit" },
 ] as const;

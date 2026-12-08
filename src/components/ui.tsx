@@ -30,16 +30,17 @@ export function SectionHeading({
 }) {
   const centered = align === "center";
   return (
-    <div className={`reveal max-w-2xl ${centered ? "mx-auto text-center" : ""}`}>
-      <p className="eyebrow">{eyebrow}</p>
+    <div className={`max-w-2xl ${centered ? "mx-auto text-center" : ""}`}>
+      <p className="eyebrow reveal">{eyebrow}</p>
       <h2
         id={id}
+        data-split
         className="mt-4 font-display text-4xl leading-[1.05] font-light text-balance sm:text-5xl"
       >
         {title}
       </h2>
       {children && (
-        <p className="mt-5 text-lg leading-relaxed text-pretty text-stone">
+        <p className="reveal mt-5 text-lg leading-relaxed text-pretty text-stone">
           {children}
         </p>
       )}

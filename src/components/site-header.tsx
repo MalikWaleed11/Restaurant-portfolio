@@ -66,7 +66,7 @@ export function SiteHeader() {
           : "border-b border-transparent py-6"
       }`}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 lg:px-10">
+      <div data-intro className="mx-auto flex max-w-7xl items-center justify-between px-6 lg:px-10">
         <a href="#top" aria-label={`${site.name} — back to top`}>
           <Logo />
         </a>

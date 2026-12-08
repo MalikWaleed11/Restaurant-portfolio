@@ -1,6 +1,7 @@
 "use server";
 
 import { site } from "@/data/site";
+import { validateNewsletterSignup } from "@/lib/newsletter";
 import {
   readReservationForm,
   validateReservation,
@@ -54,4 +55,33 @@ export async function requestReservation(
 
   const confirmation = `CS-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
   return { status: "success", confirmation, reservation: result.data };
+}
+
+export type NewsletterState =
+  | { status: "idle" }
+  | { status: "error"; message: string; email: string }
+  | { status: "success"; email: string };
+
+/**
+ * Handles the newsletter sign-up in the footer. Like the booking form, this
+ * is a demo: a real site would add the address to its mailing list here.
+ */
+export async function subscribeToNewsletter(
+  _previous: NewsletterState,
+  formData: FormData,
+): Promise<NewsletterState> {
+  // Honeypot, as on the booking form.
+  if (String(formData.get("website") ?? "") !== "") {
+    return { status: "idle" };
+  }
+
+  const result = validateNewsletterSignup(formData.get("email"));
+  if (!result.ok) {
+    return {
+      status: "error",
+      message: result.error,
+      email: String(formData.get("email") ?? ""),
+    };
+  }
+  return { status: "success", email: result.email };
 }
