@@ -68,20 +68,34 @@ export function GymTimetable() {
   }
 
   // Slide the day highlight across and bring the classes in one by one.
+  // Nothing is reverted between updates: reverting a finished Flip would put
+  // the highlight back under the previous day.
   useGSAP(
     () => {
       if (!changed.current) return;
-      const mm = gsap.matchMedia();
-      mm.add(MOTION_OK, () => {
-        if (pillState.current && pillRef.current) {
-          Flip.from(pillState.current, { targets: pillRef.current, duration: 0.45, ease: "power3.inOut" });
-        }
-        gsap.from("[data-session]", { opacity: 0, x: -16, duration: 0.45, stagger: 0.05, ease: "power2.out" });
-      });
+      const from = pillState.current;
       pillState.current = null;
-      return () => mm.revert();
+      if (!window.matchMedia(MOTION_OK).matches) return;
+      if (from && pillRef.current) {
+        Flip.from(from, { targets: pillRef.current, duration: 0.45, ease: "power3.inOut" });
+      }
+      // fromTo, not from, so a class still fading in from the last change
+      // ends fully visible.
+      gsap.fromTo(
+        "[data-session]",
+        { opacity: 0, x: -16 },
+        {
+          opacity: 1,
+          x: 0,
+          duration: 0.45,
+          stagger: 0.05,
+          ease: "power2.out",
+          overwrite: true,
+          clearProps: "opacity,transform",
+        },
+      );
     },
-    { dependencies: [day, filter], scope: panelRef, revertOnUpdate: true },
+    { dependencies: [day, filter], scope: panelRef },
   );
 
   // Arrow keys move between days, following the WAI-ARIA tabs pattern.

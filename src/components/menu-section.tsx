@@ -49,30 +49,38 @@ export function MenuSection() {
   }
 
   // Slide the highlight to the new tab and bring the dishes in one by one.
+  // Nothing is reverted between updates: reverting a finished Flip would put
+  // the highlight back under the previous tab.
   useGSAP(
     () => {
       if (!changed.current) return;
-      const mm = gsap.matchMedia();
-      mm.add(MOTION_OK, () => {
-        if (pillState.current && pillRef.current) {
-          Flip.from(pillState.current, {
-            targets: pillRef.current,
-            duration: 0.5,
-            ease: "power3.inOut",
-          });
-        }
-        gsap.from("[data-menu-item]", {
-          opacity: 0,
-          y: 18,
+      const from = pillState.current;
+      pillState.current = null;
+      if (!window.matchMedia(MOTION_OK).matches) return;
+      if (from && pillRef.current) {
+        Flip.from(from, {
+          targets: pillRef.current,
+          duration: 0.5,
+          ease: "power3.inOut",
+        });
+      }
+      // fromTo, not from, so a dish still fading in from the last change
+      // ends fully visible.
+      gsap.fromTo(
+        "[data-menu-item]",
+        { opacity: 0, y: 18 },
+        {
+          opacity: 1,
+          y: 0,
           duration: 0.5,
           stagger: 0.05,
           ease: "power2.out",
-        });
-      });
-      pillState.current = null;
-      return () => mm.revert();
+          overwrite: true,
+          clearProps: "opacity,transform",
+        },
+      );
     },
-    { dependencies: [activeId, filters], scope: panelRef, revertOnUpdate: true },
+    { dependencies: [activeId, filters], scope: panelRef },
   );
 
   // Arrow-key navigation between tabs, following the WAI-ARIA tabs pattern.
