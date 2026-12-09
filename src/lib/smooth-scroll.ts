@@ -12,8 +12,15 @@ export function setLenis(instance: Lenis | null) {
 
 /** Scrolls an element to the top of the screen: smoothly with Lenis, or the browser's way. */
 export function scrollToElement(el: HTMLElement) {
-  if (lenis) lenis.scrollTo(el);
-  else el.scrollIntoView({ block: "start" });
+  if (!lenis) return el.scrollIntoView({ block: "start" });
+  // The page can jump natively a moment before (the browser bringing a
+  // tapped button or focused field into view), and Lenis only hears about it
+  // on the next scroll event. Catch up first, so the glide is measured from
+  // where the page really is.
+  if (!lenis.isScrolling && Math.abs(lenis.animatedScroll - lenis.actualScroll) > 1) {
+    lenis.scrollTo(lenis.actualScroll, { immediate: true });
+  }
+  lenis.scrollTo(el);
 }
 
 /** Freezes the page behind a full-screen menu. */

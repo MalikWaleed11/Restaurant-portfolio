@@ -147,6 +147,13 @@ export function GymPricing() {
             );
           })}
         </ul>
+
+        <p className="reveal mt-10 text-center text-stone">
+          Not sure which fits?{" "}
+          <a href="#plan-finder" className="font-semibold text-cream underline decoration-volt underline-offset-4 hover:text-volt">
+            Take the 30-second quiz
+          </a>
+        </p>
       </div>
     </section>
   );

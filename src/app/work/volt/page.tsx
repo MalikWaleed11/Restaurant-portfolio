@@ -4,6 +4,7 @@ import { GymCoaching, GymTestimonials } from "@/components/gym/coaching";
 import { GymHeader } from "@/components/gym/header";
 import { GymHero, GymMarquee } from "@/components/gym/hero";
 import { GymPricing } from "@/components/gym/pricing";
+import { GymPlanFinder } from "@/components/gym/plan-finder";
 import { GymTimetable } from "@/components/gym/timetable";
 import { GymTrial } from "@/components/gym/trial";
 import { GymFooter, GymVisit } from "@/components/gym/visit";
@@ -71,6 +72,7 @@ export default function Volt() {
         <GymCoaching />
         <GymTestimonials />
         <GymPricing />
+        <GymPlanFinder />
         <GymTrial />
         <GymVisit />
       </main>
