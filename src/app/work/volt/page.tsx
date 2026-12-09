@@ -1,0 +1,88 @@
+import type { Metadata } from "next";
+import { GymClasses } from "@/components/gym/classes";
+import { GymCoaching, GymTestimonials } from "@/components/gym/coaching";
+import { GymHeader } from "@/components/gym/header";
+import { GymHero, GymMarquee } from "@/components/gym/hero";
+import { GymPricing } from "@/components/gym/pricing";
+import { GymTimetable } from "@/components/gym/timetable";
+import { GymTrial } from "@/components/gym/trial";
+import { GymFooter, GymVisit } from "@/components/gym/visit";
+import { MadeBy } from "@/components/made-by";
+import { PageMotion } from "@/components/page-motion";
+import { gym, plans } from "@/data/gym";
+import { DAY_KEYS, DAY_NAMES } from "@/lib/hours";
+import { siteUrl } from "@/lib/site-url";
+
+const path = "/work/volt";
+const title = `${gym.fullName} — ${gym.tagline} in ${gym.address.city}`;
+
+// The gym is its own brand, so it doesn't use the portfolio's title
+// template. Its icon and preview image sit beside this file.
+export const metadata: Metadata = {
+  title: { absolute: title },
+  description: gym.description,
+  alternates: { canonical: path },
+  openGraph: {
+    type: "website",
+    siteName: gym.fullName,
+    title,
+    description: gym.description,
+    url: path,
+  },
+};
+
+/** Structured data so search engines understand this is a gym. */
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ExerciseGym",
+  name: gym.fullName,
+  description: gym.description,
+  url: `${siteUrl}${path}`,
+  telephone: gym.phone,
+  email: gym.email,
+  priceRange: `$${Math.min(...plans.map((p) => p.monthly))}–$${Math.max(...plans.map((p) => p.monthly))} a month`,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: gym.address.street,
+    addressLocality: gym.address.city,
+    addressRegion: gym.address.region,
+    postalCode: gym.address.postalCode,
+    addressCountry: gym.address.country,
+  },
+  openingHoursSpecification: DAY_KEYS.flatMap((day) =>
+    gym.hours[day].map((s) => ({
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: `https://schema.org/${DAY_NAMES[day]}`,
+      opens: s.open,
+      closes: s.close,
+    })),
+  ),
+};
+
+export default function Volt() {
+  return (
+    <>
+      <GymHeader />
+      <main id="main">
+        <GymHero />
+        <GymMarquee />
+        <GymClasses />
+        <GymTimetable />
+        <GymCoaching />
+        <GymTestimonials />
+        <GymPricing />
+        <GymTrial />
+        <GymVisit />
+      </main>
+      <GymFooter />
+      <MadeBy />
+      <PageMotion />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+    </>
+  );
+}

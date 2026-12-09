@@ -10,31 +10,38 @@ import {
   getOpenStatus,
   zonedParts,
   type OpenStatus,
+  type WeeklyHours,
 } from "@/lib/hours";
+
+/** Whose hours to show. The restaurant's, unless a page passes its own. */
+type Schedule = { hours?: WeeklyHours; timeZone?: string };
 
 /**
  * "Open now" depends on the visitor's clock, so it can't be part of the
  * static HTML. It renders a neutral placeholder on the server and fills in
  * after hydration, re-checking every minute.
  */
-export function useOpenStatus() {
+export function useOpenStatus({ hours = site.hours, timeZone = site.timeZone }: Schedule = {}) {
   const [status, setStatus] = useState<OpenStatus | null>(null);
 
   useEffect(() => {
-    const update = () => setStatus(getOpenStatus(new Date(), site.hours, site.timeZone));
+    const update = () => setStatus(getOpenStatus(new Date(), hours, timeZone));
     const first = setTimeout(update, 0);
     const timer = setInterval(update, 60_000);
     return () => {
       clearTimeout(first);
       clearInterval(timer);
     };
-  }, []);
+  }, [hours, timeZone]);
 
   return status;
 }
 
-export function OpenStatusBadge({ className = "" }: { className?: string }) {
-  const status = useOpenStatus();
+export function OpenStatusBadge({
+  className = "",
+  ...schedule
+}: { className?: string } & Schedule) {
+  const status = useOpenStatus(schedule);
 
   return (
     <p
@@ -58,24 +65,24 @@ export function OpenStatusBadge({ className = "" }: { className?: string }) {
   );
 }
 
-// Monday-first reads more naturally on a restaurant's hours table.
+// Monday-first reads more naturally on an hours table.
 const weekOrder = [...DAY_KEYS.slice(1), DAY_KEYS[0]];
 
 /** Weekly hours, with today's row highlighted once we know the visitor's time. */
-export function HoursTable() {
+export function HoursTable({ hours = site.hours, timeZone = site.timeZone }: Schedule = {}) {
   const [today, setToday] = useState<string | null>(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => setToday(zonedParts(new Date(), site.timeZone).day), 0);
+    const timer = setTimeout(() => setToday(zonedParts(new Date(), timeZone).day), 0);
     return () => clearTimeout(timer);
-  }, []);
+  }, [timeZone]);
 
   return (
     <table className="mt-6 w-full text-sm">
       <caption className="sr-only">Opening hours</caption>
       <tbody>
         {weekOrder.map((day) => {
-          const services = site.hours[day];
+          const services = hours[day];
           const isToday = day === today;
           return (
             <tr
