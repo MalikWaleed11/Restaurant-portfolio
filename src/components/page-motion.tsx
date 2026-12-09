@@ -15,6 +15,7 @@ import { gsap, MOTION_OK, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
  * - `data-parallax`  image containers whose photo drifts while scrolling
  * - `data-speed`     elements that move at a different speed (in px)
  * - `data-count`     numbers that count up from zero
+ * - `data-ring`      SVG score rings that fill up to their value
  * - `data-clip`      blocks revealed with a wipe
  * - `data-stack`     cards that shrink as the next one slides over them
  * - `data-draw`      SVG paths that draw themselves
@@ -48,6 +49,7 @@ export function PageMotion() {
         ...each("[data-parallax]", parallax),
         ...each("[data-speed]", speed),
         ...each("[data-count]", counter),
+        ...each<SVGElement>("[data-ring]", ring),
         ...each("[data-clip]", clip),
         stackedCards,
         mapDrawing,
@@ -106,8 +108,8 @@ const all = <T extends Element = HTMLElement>(selector: string) =>
   gsap.utils.toArray<T>(selector);
 
 /** One setup step per matching element. */
-const each = (selector: string, setup: (el: HTMLElement) => Cleanup) =>
-  all(selector).map((el) => () => setup(el));
+const each = <T extends Element = HTMLElement>(selector: string, setup: (el: T) => Cleanup) =>
+  all<T>(selector).map((el) => () => setup(el));
 
 /**
  * ScrollTrigger measures where everything sits once, and again only when the
@@ -348,6 +350,16 @@ function counter(el: HTMLElement) {
       const text = `${Math.round(value.n)}${suffix}`;
       if (text !== shown) el.textContent = shown = text;
     },
+  });
+}
+
+/** A score ring fills from empty up to its value (its dash length, out of 100). */
+function ring(el: SVGElement) {
+  gsap.from(el, {
+    attr: { "stroke-dasharray": "0 100" },
+    duration: 1.8,
+    ease: "power2.out",
+    scrollTrigger: { trigger: el, start: "top 92%", once: true },
   });
 }
 

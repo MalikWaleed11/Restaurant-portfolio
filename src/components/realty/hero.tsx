@@ -14,7 +14,7 @@ export function RealtyHero() {
           src={heroImage}
           alt="A modern home with tall glass walls glowing at dusk, under a spreading tree"
           fill
-          priority
+          preload
           placeholder="blur"
           sizes="100vw"
           className="object-cover object-[50%_40%]"

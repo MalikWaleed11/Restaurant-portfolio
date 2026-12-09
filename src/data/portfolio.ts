@@ -183,12 +183,12 @@ export const projects: readonly Project[] = [
     kind: "Restaurant website",
     name: "Cinder & Sorrel",
     summary:
-      "A one-page site for a wood-fired restaurant: an interactive menu, online table booking, a photo gallery and smooth scroll animation throughout.",
+      "A one-page site for a wood-fired restaurant: an interactive menu, online table booking, ordering for pickup, a photo gallery and smooth scroll animation throughout.",
     features: [
       "Interactive menu with dietary filters",
+      "Pickup ordering with a live total",
       "Table booking that checks every field",
       "Scroll animation with GSAP",
-      "Fast, accessible and great on phones",
     ],
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "GSAP"],
     href: "/work/cinder-sorrel",
@@ -209,12 +209,12 @@ export const projects: readonly Project[] = [
     kind: "Gym website",
     name: "VOLT Strength Club",
     summary:
-      "A bold site for a strength and conditioning gym: a live class timetable you can book from, pricing with a monthly or yearly switch, coach profiles and a free-week sign-up.",
+      "A bold site for a strength and conditioning gym: a live class timetable you can book from, a quiz that suggests a plan, pricing with a monthly or yearly switch, coach profiles and a free-week sign-up.",
     features: [
       "Class timetable with day tabs, filters and booking",
+      "A quiz that suggests the right plan",
       "Monthly / yearly pricing switch",
       "Free-week sign-up that checks every field",
-      "Bold type and scroll animation with GSAP",
     ],
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "GSAP"],
     href: "/work/volt",
@@ -235,11 +235,11 @@ export const projects: readonly Project[] = [
     kind: "Real estate website",
     name: "Marlow & Reed",
     summary:
-      "A calm, light site for a San Diego real estate agency: home search with filters, a photo gallery for every home, a mortgage calculator, neighborhood guides and viewing requests.",
+      "A calm, light site for a San Diego real estate agency: home search with filters and a map, a photo gallery for every home, a mortgage calculator, a home value estimate and viewing requests.",
     features: [
-      "Home search with filters, sorting and saved homes",
-      "Photo gallery and details for every home",
+      "Home search with filters, a map and saved homes",
       "Mortgage calculator that any home can feed",
+      "“What's my home worth?” estimate",
       "Viewing requests that check every field",
     ],
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "GSAP"],

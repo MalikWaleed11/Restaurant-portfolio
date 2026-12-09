@@ -44,11 +44,9 @@
     --scrub-dim: 0.5;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
-  }
+  /* No CSS smooth scrolling: Lenis glides to sections (smooth-scroll.tsx).
+     With it on, Next.js and GSAP's own instant scrolls turn into glides too,
+     so a page opened from halfway down another could land mid-page. */
 
   body {
     @apply bg-ink font-sans text-cream antialiased;

@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRightIcon, CheckIcon, GithubIcon } from "@/components/icons";
+import { BrowserShot } from "@/components/portfolio/browser-shot";
 import { PhoneVideo } from "@/components/portfolio/phone-video";
 import { SectionHeading } from "@/components/ui";
 import { projects, type Project } from "@/data/portfolio";
@@ -67,20 +67,11 @@ function ProjectCard({ project, number }: { project: Project; number: number }) 
         className="relative px-5 pt-8 pb-20 sm:px-10 sm:pt-12 sm:pb-24 lg:py-16 lg:pr-24"
       >
         {/* A browser window with the desktop site. */}
-        <div data-clip className="overflow-hidden rounded-xl border border-line bg-ink shadow-2xl shadow-black/60">
-          <div className="flex items-center gap-1.5 border-b border-line bg-ash px-3 py-2 sm:px-4 sm:py-2.5" aria-hidden="true">
-            <span className="size-2 rounded-full bg-cream/20 sm:size-2.5" />
-            <span className="size-2 rounded-full bg-cream/20 sm:size-2.5" />
-            <span className="size-2 rounded-full bg-cream/20 sm:size-2.5" />
-          </div>
-          <Image
-            src={shots.desktop}
-            alt={shots.desktopAlt}
-            placeholder="blur"
-            sizes="(min-width: 1280px) 640px, (min-width: 1024px) 50vw, 92vw"
-            className="block h-auto w-full"
-          />
-        </div>
+        <BrowserShot
+          image={shots.desktop}
+          alt={shots.desktopAlt}
+          sizes="(min-width: 1280px) 640px, (min-width: 1024px) 50vw, 92vw"
+        />
 
         {/* And the phone version, playing. */}
         <div
@@ -119,9 +110,11 @@ function ProjectCard({ project, number }: { project: Project; number: number }) 
             View live site
             <ArrowRightIcon className="transition-transform group-hover:translate-x-1" />
           </Link>
-          <a href={project.source} className="btn btn-ghost">
+          <Link href={`/case-studies/${project.slug}`} className="btn btn-ghost">
+            Read the case study
+          </Link>
+          <a href={project.source} className="btn btn-ghost px-4" aria-label={`Code for ${project.name} on GitHub`}>
             <GithubIcon className="text-base" />
-            Code
           </a>
         </div>
       </div>
