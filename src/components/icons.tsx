@@ -28,6 +28,12 @@ export const FlameIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const BoltIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M13 2 4.5 13.2a.5.5 0 0 0 .4.8H11l-1 8 8.5-11.2a.5.5 0 0 0-.4-.8H12l1-8Z" />
+  </Icon>
+);
+
 export const ArrowRightIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M5 12h14M13 6l6 6-6 6" />

@@ -39,7 +39,7 @@ export function Work() {
               Your website could be next.
             </h3>
             <p className="mt-2 max-w-xl text-pretty text-stone">
-              Restaurants, shops, salons, studios: tell me what you do and
+              Restaurants, gyms, shops, salons: tell me what you do and
               I&apos;ll design a site around it.
             </p>
           </div>
@@ -62,7 +62,10 @@ function ProjectCard({ project, number }: { project: Project; number: number }) 
       aria-labelledby={titleId}
       className="overflow-hidden rounded-[2rem] border border-line bg-coal lg:grid lg:grid-cols-[1.3fr_1fr]"
     >
-      <div className="relative bg-[radial-gradient(ellipse_at_30%_40%,rgb(232_135_58/0.18),transparent_65%)] px-5 pt-8 pb-20 sm:px-10 sm:pt-12 sm:pb-24 lg:py-16 lg:pr-24">
+      <div
+        style={{ backgroundImage: `radial-gradient(ellipse at 30% 40%, ${project.glow}, transparent 65%)` }}
+        className="relative px-5 pt-8 pb-20 sm:px-10 sm:pt-12 sm:pb-24 lg:py-16 lg:pr-24"
+      >
         {/* A browser window with the desktop site. */}
         <div data-clip className="overflow-hidden rounded-xl border border-line bg-ink shadow-2xl shadow-black/60">
           <div className="flex items-center gap-1.5 border-b border-line bg-ash px-3 py-2 sm:px-4 sm:py-2.5" aria-hidden="true">

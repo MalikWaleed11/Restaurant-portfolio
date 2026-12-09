@@ -12,6 +12,7 @@ animated websites for businesses.
 | --- | --- |
 | [`/`](https://malik-waleed-portfolio.vercel.app) | The homepage: about me, my work, what I offer and how to hire me |
 | [`/work/cinder-sorrel`](https://malik-waleed-portfolio.vercel.app/work/cinder-sorrel) | Project 1: a complete restaurant website |
+| [`/work/volt`](https://malik-waleed-portfolio.vercel.app/work/volt) | Project 2: a gym website with a bookable class timetable |
 
 ## The homepage
 
@@ -91,15 +92,53 @@ performance and accessibility.
 - **A street map drawn in SVG**, so there's no third-party map embed or API
   key.
 
+## Project 2: VOLT Strength Club
+
+A bold, high-contrast website for **VOLT**, a fictional strength and
+conditioning gym in Austin. It has its own look (Anton and Archivo type, a
+black and electric-lime palette) but runs on the same motion system and
+building blocks as the restaurant.
+
+**[View it live](https://malik-waleed-portfolio.vercel.app/work/volt)**
+
+![VOLT hero section](docs/volt.jpg)
+
+| Class timetable | Mobile |
+| --- | --- |
+| ![Timetable with day tabs, class filters and Book buttons](docs/volt-timetable.jpg) | ![Mobile layout](docs/volt-mobile.jpg) |
+
+### Features
+
+- **Class timetable**: 31 classes across the week, with day tabs (WAI-ARIA
+  tabs, arrow keys, and a pill that slides between days with Flip), filters by
+  class type with live counts, and a Book button on every class. Spots left
+  update as you book, full classes can't be booked, and a live region
+  announces each change. It opens on today, worked out in the gym's time zone
+  (`America/Chicago`).
+- **Pricing with a monthly / yearly switch**: yearly gives two months free,
+  and the prices count to their new values when you switch.
+- **Free-week sign-up**: a Server Action checks every field (name, email,
+  optional phone, goal and start date), errors appear next to each field,
+  focus moves to the first problem, and a honeypot catches bots. Success shows
+  a pass with a code to show at the front desk.
+- **"Open now" badge and opening hours** for the gym, using the same
+  component as the restaurant with the gym's own schedule.
+- **Coaches, results and a map**: coach cards that turn from black and white
+  to colour on hover, an outlined "RESULTS" word that drifts as you scroll,
+  and an SVG street map that draws itself.
+- **Its own theme in one class**: `.theme-volt` in `globals.css` remaps the
+  shared colour and font tokens, so the components keep using the same
+  utility classes.
+
 ## Engineering highlights
 
 | Area | What I did |
 | --- | --- |
 | **Performance** | The page is prerendered as static HTML. Only interactive pieces are Client Components. Sections stay Server Components and opt in to animation with `data-` attributes, which one small client component (`page-motion.tsx`) picks up. Images go through `next/image` with blur placeholders and responsive `sizes`. Fonts are self-hosted with `next/font`. |
 | **Accessibility** | Semantic landmarks, a skip link, labelled form controls with `aria-invalid` and `aria-describedby`, keyboard support for every widget, visible focus styles and `prefers-reduced-motion` support. |
-| **SEO** | Metadata API, an Open Graph image, `sitemap.xml`, `robots.txt` and `Restaurant` JSON-LD structured data with opening hours. |
-| **Testing** | Unit tests in Vitest for the opening-hours logic, booking, newsletter and contact validation, menu filtering, and the contact form's server action (with Resend mocked). |
-| **Maintainability** | Content is kept apart from the UI. Restaurant details live in `src/data/site.ts` and menu items in `src/data/menu.ts`. Business rules are pure functions in `src/lib`, shared by the server action and the tests. |
+| **SEO** | Metadata API, an Open Graph image per page, `sitemap.xml`, `robots.txt`, and JSON-LD structured data with opening hours (`Restaurant` and `ExerciseGym`). |
+| **Testing** | Unit tests in Vitest for the opening-hours logic, booking, newsletter and contact validation, menu filtering, the contact form's server action (with Resend mocked), and the gym's timetable booking, pricing and free-week validation. |
+| **Maintainability** | Content is kept apart from the UI. Restaurant details live in `src/data/site.ts` and menu items in `src/data/menu.ts`; the gym's details, classes, timetable and plans live in `src/data/gym.ts`. Business rules are pure functions in `src/lib`, shared by the server action and the tests. |
 
 ## Tech stack
 
@@ -157,17 +196,20 @@ src/
 │   ├── page.tsx           # The portfolio homepage
 │   ├── layout.tsx         # Fonts, shared metadata, the pre-paint motion script
 │   ├── work/
-│   │   └── cinder-sorrel/ # Project 1: its page, metadata, icon and share image
+│   │   ├── cinder-sorrel/ # Project 1: its page, metadata, icon and share image
+│   │   └── volt/          # Project 2: page, fonts and theme (layout), free-week action, icon, share image
 │   ├── actions.ts         # Server Actions: the contact form, booking and the newsletter
 │   ├── globals.css        # Tailwind theme, design tokens, animations
 │   └── not-found.tsx, robots.ts, sitemap.ts, icon.svg, opengraph-image.jpg
 ├── components/
 │   ├── portfolio/         # Homepage sections, the contact form and the phone video player
+│   ├── gym/               # The gym's sections: timetable, pricing, free-week form and the rest
 │   ├── page-motion.tsx    # GSAP scroll animation, shared by every page
 │   └── …                  # One file per restaurant section, shared UI and icons
 ├── data/
 │   ├── portfolio.ts       # My details, services and the list of projects
-│   └── site.ts, menu.ts, content.ts  # The restaurant's details and content
+│   ├── site.ts, menu.ts, content.ts  # The restaurant's details and content
+│   └── gym.ts             # The gym's details, classes, coaches, timetable and plans
 ├── lib/                   # Pure logic (hours, validation, filters), tests and the GSAP setup
 └── assets/                # Photos and screenshots, imported statically for blur placeholders
 public/work/               # Each project's phone screen recording and its poster
@@ -195,6 +237,10 @@ tags are in [`src/data/menu.ts`](src/data/menu.ts). The colour palette is set
 by the `@theme` tokens at the top of
 [`src/app/globals.css`](src/app/globals.css).
 
+For the gym, everything (address, hours, classes, coaches, the weekly
+timetable and plan prices) is in [`src/data/gym.ts`](src/data/gym.ts), and
+its colours and fonts are the `.theme-volt` block in `globals.css`.
+
 The booking form is a demo and doesn't store anything. To take real bookings,
 save the validated booking in `requestReservation` (`src/app/actions.ts`) and
 send a confirmation email from there.
@@ -207,4 +253,6 @@ send a confirmation email from there.
   [Standard License](https://gsap.com/standard-license). The production build
   strips comments, so GSAP's copyright notice (and the other libraries') is
   kept in [`public/third-party-notices.txt`](public/third-party-notices.txt).
-- Cinder & Sorrel, its staff and its reviews are fictional.
+- Cinder & Sorrel, its staff and its reviews are fictional. So are VOLT
+  Strength Club, its coaches and its members. The gym's timetable bookings
+  and free-week passes are a demo: nothing is stored or sent.

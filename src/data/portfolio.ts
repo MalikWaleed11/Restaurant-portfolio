@@ -1,5 +1,6 @@
 import type { StaticImageData } from "next/image";
 import cinderSorrelDesktop from "@/assets/portfolio/cinder-sorrel-desktop.jpg";
+import voltDesktop from "@/assets/portfolio/volt-desktop.jpg";
 
 /**
  * Everything on the portfolio homepage that's about me or my work. Edit here;
@@ -69,6 +70,8 @@ export type Project = {
   stack: readonly string[];
   href: string;
   source: string;
+  /** The soft glow behind the screenshots, in the project's own colour. */
+  glow: string;
   /** A desktop screenshot, and a phone screen recording (files in /public). */
   media: {
     desktop: StaticImageData;
@@ -95,6 +98,7 @@ export const projects: readonly Project[] = [
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "GSAP"],
     href: "/work/cinder-sorrel",
     source: "https://github.com/malikwaleed11/restaurant-portfolio",
+    glow: "rgb(232 135 58 / 0.18)",
     media: {
       desktop: cinderSorrelDesktop,
       desktopAlt:
@@ -103,6 +107,32 @@ export const projects: readonly Project[] = [
       poster: "/work/cinder-sorrel/tour-poster.jpg",
       videoLabel:
         "Screen recording of the Cinder & Sorrel site on a phone: scrolling, filtering the menu and booking a table",
+    },
+  },
+  {
+    slug: "volt",
+    kind: "Gym website",
+    name: "VOLT Strength Club",
+    summary:
+      "A bold site for a strength and conditioning gym: a live class timetable you can book from, pricing with a monthly or yearly switch, coach profiles and a free-week sign-up.",
+    features: [
+      "Class timetable with day tabs, filters and booking",
+      "Monthly / yearly pricing switch",
+      "Free-week sign-up that checks every field",
+      "Bold type and scroll animation with GSAP",
+    ],
+    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "GSAP"],
+    href: "/work/volt",
+    source: "https://github.com/malikwaleed11/restaurant-portfolio",
+    glow: "rgb(198 244 50 / 0.14)",
+    media: {
+      desktop: voltDesktop,
+      desktopAlt:
+        "The VOLT Strength Club homepage on a laptop: a woman pressing a barbell overhead and the headline “Stronger every week.”",
+      video: "/work/volt/tour.mp4",
+      poster: "/work/volt/tour-poster.jpg",
+      videoLabel:
+        "Screen recording of the VOLT gym site on a phone: browsing classes, booking from the timetable and claiming a free week",
     },
   },
 ];
