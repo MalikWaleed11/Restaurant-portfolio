@@ -51,6 +51,7 @@ export function Story() {
           <SectionHeading
             id="story-title"
             eyebrow="Our story"
+            scrub
             title={
               <>
                 A neighbourhood table built around{" "}

@@ -37,6 +37,7 @@ export function GymCoaching() {
             <GymHeading
               id="coaches-title"
               eyebrow="Personal training"
+              scrub
               title={
                 <>
                   A coach in <span className="text-volt">your corner.</span>

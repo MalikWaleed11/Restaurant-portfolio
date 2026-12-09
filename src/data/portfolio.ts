@@ -1,5 +1,6 @@
 import type { StaticImageData } from "next/image";
 import cinderSorrelDesktop from "@/assets/portfolio/cinder-sorrel-desktop.jpg";
+import marlowReedDesktop from "@/assets/portfolio/marlow-reed-desktop.jpg";
 import voltDesktop from "@/assets/portfolio/volt-desktop.jpg";
 
 /**
@@ -133,6 +134,32 @@ export const projects: readonly Project[] = [
       poster: "/work/volt/tour-poster.jpg",
       videoLabel:
         "Screen recording of the VOLT gym site on a phone: browsing classes, booking from the timetable and claiming a free week",
+    },
+  },
+  {
+    slug: "marlow-reed",
+    kind: "Real estate website",
+    name: "Marlow & Reed",
+    summary:
+      "A calm, light site for a San Diego real estate agency: home search with filters, a photo gallery for every home, a mortgage calculator, neighborhood guides and viewing requests.",
+    features: [
+      "Home search with filters, sorting and saved homes",
+      "Photo gallery and details for every home",
+      "Mortgage calculator that any home can feed",
+      "Viewing requests that check every field",
+    ],
+    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "GSAP"],
+    href: "/work/marlow-reed",
+    source: "https://github.com/malikwaleed11/restaurant-portfolio",
+    glow: "rgb(156 197 179 / 0.16)",
+    media: {
+      desktop: marlowReedDesktop,
+      desktopAlt:
+        "The Marlow & Reed homepage on a laptop: a modern house at dusk, the headline “Find a home that feels like yours.” and a home search bar",
+      video: "/work/marlow-reed/tour.mp4",
+      poster: "/work/marlow-reed/tour-poster.jpg",
+      videoLabel:
+        "Screen recording of the Marlow & Reed site on a phone: searching for a house, browsing its photos, trying the mortgage calculator and booking a viewing",
     },
   },
 ];

@@ -13,6 +13,7 @@ animated websites for businesses.
 | [`/`](https://malik-waleed-portfolio.vercel.app) | The homepage: about me, my work, what I offer and how to hire me |
 | [`/work/cinder-sorrel`](https://malik-waleed-portfolio.vercel.app/work/cinder-sorrel) | Project 1: a complete restaurant website |
 | [`/work/volt`](https://malik-waleed-portfolio.vercel.app/work/volt) | Project 2: a gym website with a bookable class timetable |
+| [`/work/marlow-reed`](https://malik-waleed-portfolio.vercel.app/work/marlow-reed) | Project 3: a real estate website with home search and a mortgage calculator |
 
 ## The homepage
 
@@ -80,9 +81,18 @@ performance and accessibility.
   - the map's streets drawing themselves (DrawSVG);
   - the menu's tab highlight sliding between tabs (Flip);
   - a scroll progress bar.
+- **Motion shared by every page** (the homepage and all three projects):
+  - smooth scrolling with [Lenis](https://lenis.darkroom.engineering), kept
+    in step with ScrollTrigger, which also glides in-page links to their
+    section and moves focus there;
+  - buttons that lean toward the mouse (magnetic);
+  - a hero photo that drifts with the mouse;
+  - photos that lean slightly with scroll speed and settle when you stop;
+  - intro paragraphs that light up word by word as you scroll past.
 - **Motion that respects the visitor**: every animation sits inside
   `gsap.matchMedia()`, so people who prefer reduced motion, or who have
-  JavaScript turned off, get the finished page straight away. A tiny
+  JavaScript turned off, get the finished page straight away, with normal
+  scrolling. Mouse effects only run on devices with a fine pointer. A tiny
   pre-paint script hides the hero text only when the intro is going to run,
   so it never flashes.
 - **Private dining & events**: three spaces with capacity, inclusions and
@@ -130,15 +140,65 @@ building blocks as the restaurant.
   shared colour and font tokens, so the components keep using the same
   utility classes.
 
+## Project 3: Marlow & Reed
+
+A calm, light website for **Marlow & Reed**, a fictional real estate agency in
+San Diego. It has its own look (Instrument Serif and Manrope type on warm
+paper, with a deep green accent) and is the first project with a light theme.
+The pieces of the page work together: a search in the hero filters the homes,
+any home can send its price to the mortgage calculator, and "Book a viewing"
+fills in the viewing form.
+
+**[View it live](https://malik-waleed-portfolio.vercel.app/work/marlow-reed)**
+
+![Marlow & Reed hero section with a home search bar](docs/marlow-reed.jpg)
+
+| A home's photos and details | Mobile |
+| --- | --- |
+| ![Home dialog with a photo gallery, facts, a monthly payment estimate and the listing agent](docs/marlow-reed-home.jpg) | ![Mobile layout](docs/marlow-reed-mobile.jpg) |
+
+### Features
+
+- **Home search**: 12 homes across four neighborhoods, filtered by
+  neighborhood, home type, bedrooms and price, and sorted by newest, price or
+  size. A live count says how many match, and there's an empty state with a
+  way out. The search bar in the hero sets the same filters and takes you to
+  the results.
+- **Saved homes**: a heart on every home. Saved homes are kept in the browser
+  (`localStorage`), counted in the header, and shown on their own with one
+  tap.
+- **A page for every home**: a native `<dialog>` with a photo gallery (arrow
+  keys, thumbnails), the home's facts, price per square foot, the listing
+  agent and an estimated monthly payment.
+- **Mortgage calculator**: sliders for price, down payment and interest rate,
+  a 15- or 30-year term, and a breakdown of principal and interest, property
+  tax, insurance and HOA. The monthly total rolls to its new value as you
+  slide. Any home can open the calculator with its own price, and the result
+  links back to the homes you could afford.
+- **Viewing requests**: a Server Action checks every field. Viewings are
+  booked from tomorrow, up to 30 days ahead, Monday to Saturday, and
+  Saturday viewings finish by 4 PM, all worked out in San Diego's time zone
+  (`America/Los_Angeles`). Errors appear next to each field, focus moves to
+  the first problem, and the home you picked stays picked.
+- **Neighborhood guides and agents**: each neighborhood shows how many homes
+  are for sale and from what price, worked out from the listings. Agent cards
+  have photos that wipe into view and sales that count up.
+- **One shared state for the page**: the search, saved homes, calculator and
+  the home picked for a viewing live in a small store read with
+  `useSyncExternalStore`, so sections far apart on the page stay in step.
+- **Its own light theme in one class**: `.theme-marlow` in `globals.css`
+  remaps the shared tokens to light colours, and sets `color-scheme: light`
+  so form controls match.
+
 ## Engineering highlights
 
 | Area | What I did |
 | --- | --- |
 | **Performance** | The page is prerendered as static HTML. Only interactive pieces are Client Components. Sections stay Server Components and opt in to animation with `data-` attributes, which one small client component (`page-motion.tsx`) picks up. Images go through `next/image` with blur placeholders and responsive `sizes`. Fonts are self-hosted with `next/font`. |
 | **Accessibility** | Semantic landmarks, a skip link, labelled form controls with `aria-invalid` and `aria-describedby`, keyboard support for every widget, visible focus styles and `prefers-reduced-motion` support. |
-| **SEO** | Metadata API, an Open Graph image per page, `sitemap.xml`, `robots.txt`, and JSON-LD structured data with opening hours (`Restaurant` and `ExerciseGym`). |
-| **Testing** | Unit tests in Vitest for the opening-hours logic, booking, newsletter and contact validation, menu filtering, the contact form's server action (with Resend mocked), and the gym's timetable booking, pricing and free-week validation. |
-| **Maintainability** | Content is kept apart from the UI. Restaurant details live in `src/data/site.ts` and menu items in `src/data/menu.ts`; the gym's details, classes, timetable and plans live in `src/data/gym.ts`. Business rules are pure functions in `src/lib`, shared by the server action and the tests. |
+| **SEO** | Metadata API, an Open Graph image per page, `sitemap.xml`, `robots.txt`, and JSON-LD structured data with opening hours (`Restaurant`, `ExerciseGym` and `RealEstateAgent`). |
+| **Testing** | Unit tests in Vitest for the opening-hours logic, booking, newsletter and contact validation, menu filtering, the contact form's server action (with Resend mocked), the gym's timetable booking, pricing and free-week validation, and the real estate site's listing filters, mortgage maths and viewing-request rules. |
+| **Maintainability** | Content is kept apart from the UI. Restaurant details live in `src/data/site.ts` and menu items in `src/data/menu.ts`; the gym's details, classes, timetable and plans live in `src/data/gym.ts`; the agency's homes, neighborhoods and agents live in `src/data/realty.ts`. Business rules are pure functions in `src/lib`, shared by the server action and the tests. |
 
 ## Tech stack
 
@@ -147,6 +207,7 @@ building blocks as the restaurant.
 - TypeScript
 - Tailwind CSS v4
 - [GSAP](https://gsap.com) with ScrollTrigger, SplitText, Flip and DrawSVG
+- [Lenis](https://github.com/darkroomengineering/lenis) for smooth scrolling
 - [Resend](https://resend.com) for the contact form's email
 - Vitest
 
@@ -197,19 +258,23 @@ src/
 │   ├── layout.tsx         # Fonts, shared metadata, the pre-paint motion script
 │   ├── work/
 │   │   ├── cinder-sorrel/ # Project 1: its page, metadata, icon and share image
-│   │   └── volt/          # Project 2: page, fonts and theme (layout), free-week action, icon, share image
+│   │   ├── volt/          # Project 2: page, fonts and theme (layout), free-week action, icon, share image
+│   │   └── marlow-reed/   # Project 3: page, fonts and theme (layout), viewing-request action, icon, share image
 │   ├── actions.ts         # Server Actions: the contact form, booking and the newsletter
 │   ├── globals.css        # Tailwind theme, design tokens, animations
 │   └── not-found.tsx, robots.ts, sitemap.ts, icon.svg, opengraph-image.jpg
 ├── components/
 │   ├── portfolio/         # Homepage sections, the contact form and the phone video player
 │   ├── gym/               # The gym's sections: timetable, pricing, free-week form and the rest
+│   ├── realty/            # The agency's sections: home search, home dialog, calculator, viewing form and the rest
 │   ├── page-motion.tsx    # GSAP scroll animation, shared by every page
+│   ├── smooth-scroll.tsx  # Lenis smooth scrolling and in-page link glides
 │   └── …                  # One file per restaurant section, shared UI and icons
 ├── data/
 │   ├── portfolio.ts       # My details, services and the list of projects
 │   ├── site.ts, menu.ts, content.ts  # The restaurant's details and content
-│   └── gym.ts             # The gym's details, classes, coaches, timetable and plans
+│   ├── gym.ts             # The gym's details, classes, coaches, timetable and plans
+│   └── realty.ts          # The agency's details, homes, neighborhoods and agents
 ├── lib/                   # Pure logic (hours, validation, filters), tests and the GSAP setup
 └── assets/                # Photos and screenshots, imported statically for blur placeholders
 public/work/               # Each project's phone screen recording and its poster
@@ -241,6 +306,12 @@ For the gym, everything (address, hours, classes, coaches, the weekly
 timetable and plan prices) is in [`src/data/gym.ts`](src/data/gym.ts), and
 its colours and fonts are the `.theme-volt` block in `globals.css`.
 
+For the real estate agency, the agency's details, homes, neighborhoods and
+agents are in [`src/data/realty.ts`](src/data/realty.ts). The calculator's
+tax and insurance rates are at the top of
+[`src/lib/mortgage.ts`](src/lib/mortgage.ts), and its colours and fonts are
+the `.theme-marlow` block in `globals.css`.
+
 The booking form is a demo and doesn't store anything. To take real bookings,
 save the validated booking in `requestReservation` (`src/app/actions.ts`) and
 send a confirmation email from there.
@@ -250,9 +321,12 @@ send a confirmation email from there.
 - Photography from [Unsplash](https://unsplash.com), used under the
   [Unsplash License](https://unsplash.com/license).
 - Animation by [GSAP](https://gsap.com), used under its free
-  [Standard License](https://gsap.com/standard-license). The production build
+  [Standard License](https://gsap.com/standard-license). Smooth scrolling by
+  [Lenis](https://github.com/darkroomengineering/lenis) (MIT). The production build
   strips comments, so GSAP's copyright notice (and the other libraries') is
   kept in [`public/third-party-notices.txt`](public/third-party-notices.txt).
 - Cinder & Sorrel, its staff and its reviews are fictional. So are VOLT
-  Strength Club, its coaches and its members. The gym's timetable bookings
-  and free-week passes are a demo: nothing is stored or sent.
+  Strength Club, its coaches and its members, and Marlow & Reed, its homes,
+  agents and clients (the neighborhoods are real). The gym's timetable
+  bookings and free-week passes, and the agency's viewing requests, are a
+  demo: nothing is stored or sent.
