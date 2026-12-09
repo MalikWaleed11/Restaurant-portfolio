@@ -102,6 +102,13 @@ function ReservationForm({ onReset }: { onReset: () => void }) {
     return () => clearTimeout(timer);
   }, []);
 
+  // React resets the form after every attempt, and that empties the time
+  // select too even though it's controlled. Put the chosen time back.
+  const timeRef = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    if (timeRef.current) timeRef.current.value = time;
+  }, [state, time]);
+
   if (state.status === "success") {
     return <Confirmation state={state} onReset={onReset} />;
   }
@@ -155,6 +162,7 @@ function ReservationForm({ onReset }: { onReset: () => void }) {
         {(props) => (
           <select
             {...props}
+            ref={timeRef}
             required
             value={time}
             onChange={(e) => setTime(e.target.value)}
