@@ -39,7 +39,7 @@ export function Work() {
               Your website could be next.
             </h3>
             <p className="mt-2 max-w-xl text-pretty text-stone">
-              Restaurants, gyms, shops, salons: tell me what you do and
+              Restaurants, gyms, real estate agents, shops: tell me what you do and
               I&apos;ll design a site around it.
             </p>
           </div>
