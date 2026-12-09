@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist } from "next/font/google";
+import { SmoothScroll } from "@/components/smooth-scroll";
 import { me } from "@/data/portfolio";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         {children}
+        <SmoothScroll />
       </body>
     </html>
   );

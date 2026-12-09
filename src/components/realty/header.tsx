@@ -5,6 +5,7 @@ import { CloseIcon, HeartIcon, MenuIcon } from "@/components/icons";
 import { goTo, search, useSaved } from "@/components/realty/store";
 import { RealtyLogo } from "@/components/realty/ui";
 import { agency, realtyNav } from "@/data/realty";
+import { lockScroll, unlockScroll } from "@/lib/smooth-scroll";
 
 function subscribeToScroll(callback: () => void) {
   window.addEventListener("scroll", callback, { passive: true });
@@ -24,10 +25,10 @@ export function RealtyHeader() {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.body.style.overflow = "hidden";
+    lockScroll();
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = "";
+      unlockScroll();
       window.removeEventListener("keydown", onKey);
     };
   }, [open]);

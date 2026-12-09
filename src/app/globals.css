@@ -59,6 +59,11 @@
     @apply rounded-sm outline-2 outline-offset-4 outline-ember;
   }
 
+  /* A section that a link has just scrolled to holds focus without a ring. */
+  [data-scroll-target]:focus {
+    outline: none;
+  }
+
   /*
    * VOLT, the gym project, has its own palette and type. Its page sits inside
    * .theme-volt, which points the shared colour and font tokens at the gym's,

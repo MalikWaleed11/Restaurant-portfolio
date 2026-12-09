@@ -49,7 +49,7 @@ export function About() {
           >
             Hi, I&apos;m Malik. I sweat the <em className="text-ember">details.</em>
           </h2>
-          <div className="reveal mt-6 space-y-4 text-lg leading-relaxed text-pretty text-stone">
+          <div data-scrub className="mt-8 space-y-5 text-xl leading-snug text-pretty text-cream sm:text-2xl">
             <p>
               I care about the things that make a website feel premium: the
               type, the motion, and how it feels under your thumb on a phone.

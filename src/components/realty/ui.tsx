@@ -32,12 +32,15 @@ export function RealtyHeading({
   children,
   id,
   align = "left",
+  scrub = false,
 }: {
   eyebrow: string;
   title: ReactNode;
   children?: ReactNode;
   id?: string;
   align?: "left" | "center";
+  /** Make the intro text larger, lighting up word by word as it scrolls past. */
+  scrub?: boolean;
 }) {
   const centered = align === "center";
   return (
@@ -51,11 +54,14 @@ export function RealtyHeading({
       >
         {title}
       </h2>
-      {children && (
-        <p className="reveal mt-5 max-w-2xl text-lg leading-relaxed text-pretty text-stone">
-          {children}
-        </p>
-      )}
+      {children &&
+        (scrub ? (
+          <p data-scrub className="mt-6 max-w-2xl text-xl leading-snug text-pretty text-cream sm:text-2xl">
+            {children}
+          </p>
+        ) : (
+          <p className="reveal mt-5 max-w-2xl text-lg leading-relaxed text-pretty text-stone">{children}</p>
+        ))}
     </div>
   );
 }

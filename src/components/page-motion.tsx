@@ -17,6 +17,13 @@ import { gsap, MOTION_OK, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
  * - `data-clip`      blocks revealed with a wipe
  * - `data-stack`     cards that shrink as the next one slides over them
  * - `data-draw`      SVG paths that draw themselves
+ * - `data-scrub`     text that lights up word by word as it scrolls past
+ * - `data-skew`      blocks that lean with the speed of the scroll (images
+ *                    with `data-clip` or `data-parallax` do this too)
+ *
+ * On top of that, every page gets buttons that lean toward the cursor and a
+ * hero that follows the mouse. Scrolling itself is smoothed by Lenis
+ * (`smooth-scroll.tsx`), which runs on the same GSAP clock.
  *
  * Everything sits inside a matchMedia check, so visitors who prefer reduced
  * motion (and anyone without JavaScript) get the finished page straight away.
@@ -33,7 +40,9 @@ export function PageMotion() {
         heroScroll(),
         scrollProgress(progressRef.current),
         marquee(),
+        heroPointer(),
         splitHeadings(),
+        scrubText(),
         reveals(),
         parallax(),
         speeds(),
@@ -42,6 +51,8 @@ export function PageMotion() {
         stackedCards(),
         mapDrawing(),
         wordmark(),
+        velocitySkew(),
+        magnetic(),
         remeasureOnResize(),
       ];
       return () => cleanups.forEach((cleanup) => cleanup?.());
@@ -191,6 +202,44 @@ function marquee() {
   return restore;
 }
 
+/**
+ * The hero follows the mouse: a photo drifts the other way (it's scaled up a
+ * touch so its edges never show), and a glow drifts toward the cursor.
+ * Mouse and trackpad only.
+ */
+function heroPointer() {
+  const hero = document.querySelector<HTMLElement>("#top");
+  const holder = document.querySelector<HTMLElement>("[data-hero-image]");
+  if (!hero || !holder) return;
+  const photo = holder.matches("img, video") ? holder : holder.querySelector<HTMLElement>("img, video");
+  const target = photo ?? holder;
+  // A photo moves up to 1.5% of its size against the mouse; a glow, 4% with it.
+  const reach = photo ? -0.03 : 0.08;
+
+  const mm = gsap.matchMedia();
+  mm.add("(hover: hover) and (pointer: fine)", () => {
+    if (photo) gsap.set(photo, { scale: 1.06 });
+    const x = gsap.quickTo(target, "x", { duration: 1.2, ease: "power3" });
+    const y = gsap.quickTo(target, "y", { duration: 1.2, ease: "power3" });
+    const move = (e: PointerEvent) => {
+      const box = hero.getBoundingClientRect();
+      x(((e.clientX - box.left) / box.width - 0.5) * box.width * reach);
+      y(((e.clientY - box.top) / box.height - 0.5) * box.height * reach);
+    };
+    const reset = () => {
+      x(0);
+      y(0);
+    };
+    hero.addEventListener("pointermove", move);
+    hero.addEventListener("pointerleave", reset);
+    return () => {
+      hero.removeEventListener("pointermove", move);
+      hero.removeEventListener("pointerleave", reset);
+    };
+  });
+  return () => mm.revert();
+}
+
 function splitHeadings() {
   for (const heading of all("[data-split]")) {
     SplitText.create(heading, {
@@ -211,12 +260,37 @@ function splitHeadings() {
 }
 
 /**
+ * Big intro text starts faint and lights up word by word as it scrolls up
+ * the screen. It's fully lit by the time it's halfway up.
+ */
+function scrubText() {
+  for (const el of all("[data-scrub]")) {
+    SplitText.create(el, {
+      type: "words",
+      wordsClass: "split-word",
+      autoSplit: true,
+      onSplit: (self) =>
+        gsap.fromTo(
+          self.words,
+          { opacity: 0.18 },
+          {
+            opacity: 1,
+            stagger: 0.1,
+            ease: "none",
+            scrollTrigger: { trigger: el, start: "top 85%", end: "bottom 55%", scrub: true },
+          },
+        ),
+    });
+  }
+}
+
+/**
  * Waiting blocks are transparent, not hidden, so keyboard and screen reader
  * users can still reach everything. If focus lands in one before it has
  * scrolled far enough to appear, it's shown straight away.
  */
 function reveals() {
-  const items = all(".reveal");
+  const items = all(".reveal").filter((el) => !el.hasAttribute("data-scrub"));
   if (!items.length) return;
   const show = (targets: Element[]) =>
     gsap.to(targets, {
@@ -225,7 +299,7 @@ function reveals() {
       duration: 0.9,
       stagger: 0.1,
       ease: "power3.out",
-      overwrite: true,
+      overwrite: "auto",
     });
 
   gsap.set(items, { opacity: 0, y: 40 });
@@ -379,4 +453,101 @@ function wordmark() {
         scrollTrigger: { trigger: mark, start: "top 95%", once: true },
       }),
   });
+}
+
+/**
+ * Images and cards lean a little with the speed of the scroll, then settle
+ * when it stops. Wide ones lean less, so their edges never swing far.
+ */
+function velocitySkew() {
+  const items = all("[data-clip], [data-parallax], [data-skew]");
+  if (!items.length) return;
+  let limits: number[] = [];
+  const measure = () => {
+    limits = items.map((el) => Math.min(3, (Math.atan(16 / Math.max(el.offsetWidth, 1)) * 180) / Math.PI));
+  };
+  measure();
+  // One eased value drives every element. Setting them each frame (rather
+  // than a tween per element) means other animations on the same elements,
+  // like the fade-up, can't cut the lean off halfway.
+  const lean = { amount: 0 };
+  const apply = () => items.forEach((el, i) => gsap.set(el, { skewY: lean.amount * limits[i] }));
+  const setLean = gsap.quickTo(lean, "amount", { duration: 0.6, ease: "power3", onUpdate: apply });
+
+  // Straighten up once the scroll has been still for a moment.
+  const settle = gsap.delayedCall(0.15, () => setLean(0)).pause();
+  const trigger = ScrollTrigger.create({
+    start: 0,
+    end: "max",
+    onUpdate: (self) => {
+      setLean(gsap.utils.clamp(-1, 1, self.getVelocity() / -2500));
+      settle.restart(true);
+    },
+    onRefresh: measure,
+  });
+  return () => {
+    trigger.kill();
+    settle.kill();
+  };
+}
+
+/**
+ * Buttons lean toward the cursor and spring back when it leaves. It listens
+ * on the whole page, so buttons that appear later (like "Book another") join
+ * in. Mouse and trackpad only.
+ */
+function magnetic() {
+  const mm = gsap.matchMedia();
+  mm.add("(hover: hover) and (pointer: fine)", () => {
+    const pulls = new Map<HTMLElement, { x: gsap.QuickToFunc; y: gsap.QuickToFunc; transition: string }>();
+    let current: HTMLElement | null = null;
+
+    const pullOf = (el: HTMLElement) => {
+      let pull = pulls.get(el);
+      if (!pull) {
+        pull = {
+          x: gsap.quickTo(el, "x", { duration: 0.5, ease: "power3" }),
+          y: gsap.quickTo(el, "y", { duration: 0.5, ease: "power3" }),
+          transition: el.style.transitionProperty,
+        };
+        // The button's CSS transition would drag behind GSAP, so leave
+        // movement out of it.
+        el.style.transitionProperty = "color, background-color, border-color, box-shadow, opacity, translate, scale";
+        pulls.set(el, pull);
+      }
+      return pull;
+    };
+    const release = () => {
+      if (!current) return;
+      const pull = pullOf(current);
+      pull.x(0);
+      pull.y(0);
+      current = null;
+    };
+    const onMove = (e: PointerEvent) => {
+      const el = (e.target as Element | null)?.closest?.<HTMLElement>(".btn, [data-magnetic]");
+      if (el !== current) release();
+      if (!el || el.matches(":disabled")) return;
+      current = el;
+      const pull = pullOf(el);
+      const box = el.getBoundingClientRect();
+      pull.x((e.clientX - box.left - box.width / 2) * 0.3);
+      pull.y((e.clientY - box.top - box.height / 2) * 0.4);
+    };
+    const onOut = (e: PointerEvent) => {
+      if (!e.relatedTarget) release();
+    };
+    document.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("pointerout", onOut);
+    return () => {
+      document.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerout", onOut);
+      for (const [el, pull] of pulls) {
+        gsap.killTweensOf(el, "x,y");
+        gsap.set(el, { x: 0, y: 0 });
+        el.style.transitionProperty = pull.transition;
+      }
+    };
+  });
+  return () => mm.revert();
 }

@@ -12,6 +12,7 @@ export function Agents() {
         <RealtyHeading
           id="agents-title"
           eyebrow="Our agents"
+          scrub
           title={
             <>
               Three people, <em className="text-ember">one phone call</em> away.

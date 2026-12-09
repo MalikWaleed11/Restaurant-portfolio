@@ -3,6 +3,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { DEFAULT_FILTERS, type ListingFilters, type SortKey } from "@/lib/listings";
 import { MORTGAGE_DEFAULTS } from "@/lib/mortgage";
+import { scrollToElement } from "@/lib/smooth-scroll";
 
 /*
  * The agency's sections talk to each other: the hero search and the
@@ -69,7 +70,8 @@ export function useSearch(): Search {
 
 /** Scrolls to a section and moves keyboard focus to its heading. */
 export function goTo(sectionId: string, headingId = `${sectionId}-title`) {
-  document.getElementById(sectionId)?.scrollIntoView({ block: "start" });
+  const section = document.getElementById(sectionId);
+  if (section) scrollToElement(section);
   document.getElementById(headingId)?.focus({ preventScroll: true });
 }
 

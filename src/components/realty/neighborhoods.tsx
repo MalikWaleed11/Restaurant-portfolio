@@ -11,6 +11,7 @@ export function Neighborhoods() {
         <RealtyHeading
           id="neighborhoods-title"
           eyebrow="Neighborhoods"
+          scrub
           title={
             <>
               Four places we know <em className="text-ember">by heart.</em>

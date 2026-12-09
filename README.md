@@ -81,9 +81,18 @@ performance and accessibility.
   - the map's streets drawing themselves (DrawSVG);
   - the menu's tab highlight sliding between tabs (Flip);
   - a scroll progress bar.
+- **Motion shared by every page** (the homepage and all three projects):
+  - smooth scrolling with [Lenis](https://lenis.darkroom.engineering), kept
+    in step with ScrollTrigger, which also glides in-page links to their
+    section and moves focus there;
+  - buttons that lean toward the mouse (magnetic);
+  - a hero photo that drifts with the mouse;
+  - photos that lean slightly with scroll speed and settle when you stop;
+  - intro paragraphs that light up word by word as you scroll past.
 - **Motion that respects the visitor**: every animation sits inside
   `gsap.matchMedia()`, so people who prefer reduced motion, or who have
-  JavaScript turned off, get the finished page straight away. A tiny
+  JavaScript turned off, get the finished page straight away, with normal
+  scrolling. Mouse effects only run on devices with a fine pointer. A tiny
   pre-paint script hides the hero text only when the intro is going to run,
   so it never flashes.
 - **Private dining & events**: three spaces with capacity, inclusions and
@@ -163,8 +172,9 @@ fills in the viewing form.
   agent and an estimated monthly payment.
 - **Mortgage calculator**: sliders for price, down payment and interest rate,
   a 15- or 30-year term, and a breakdown of principal and interest, property
-  tax, insurance and HOA. Any home can open the calculator with its own price,
-  and the result links back to the homes you could afford.
+  tax, insurance and HOA. The monthly total rolls to its new value as you
+  slide. Any home can open the calculator with its own price, and the result
+  links back to the homes you could afford.
 - **Viewing requests**: a Server Action checks every field. Viewings are
   booked from tomorrow, up to 30 days ahead, Monday to Saturday, and
   Saturday viewings finish by 4 PM, all worked out in San Diego's time zone
@@ -197,6 +207,7 @@ fills in the viewing form.
 - TypeScript
 - Tailwind CSS v4
 - [GSAP](https://gsap.com) with ScrollTrigger, SplitText, Flip and DrawSVG
+- [Lenis](https://github.com/darkroomengineering/lenis) for smooth scrolling
 - [Resend](https://resend.com) for the contact form's email
 - Vitest
 
@@ -257,6 +268,7 @@ src/
 │   ├── gym/               # The gym's sections: timetable, pricing, free-week form and the rest
 │   ├── realty/            # The agency's sections: home search, home dialog, calculator, viewing form and the rest
 │   ├── page-motion.tsx    # GSAP scroll animation, shared by every page
+│   ├── smooth-scroll.tsx  # Lenis smooth scrolling and in-page link glides
 │   └── …                  # One file per restaurant section, shared UI and icons
 ├── data/
 │   ├── portfolio.ts       # My details, services and the list of projects
@@ -309,7 +321,8 @@ send a confirmation email from there.
 - Photography from [Unsplash](https://unsplash.com), used under the
   [Unsplash License](https://unsplash.com/license).
 - Animation by [GSAP](https://gsap.com), used under its free
-  [Standard License](https://gsap.com/standard-license). The production build
+  [Standard License](https://gsap.com/standard-license). Smooth scrolling by
+  [Lenis](https://github.com/darkroomengineering/lenis) (MIT). The production build
   strips comments, so GSAP's copyright notice (and the other libraries') is
   kept in [`public/third-party-notices.txt`](public/third-party-notices.txt).
 - Cinder & Sorrel, its staff and its reviews are fictional. So are VOLT

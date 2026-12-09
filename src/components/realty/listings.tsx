@@ -229,7 +229,7 @@ export function Listings() {
         {results.length > 0 ? (
           <ul ref={gridRef} className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {results.map((home) => (
-              <li key={home.id} data-home>
+              <li key={home.id} data-home data-skew>
                 <HomeCard home={home} onOpen={() => setOpenId(home.id)} />
               </li>
             ))}
