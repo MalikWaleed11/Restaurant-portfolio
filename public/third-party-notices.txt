@@ -25,8 +25,8 @@ Resend Node.js SDK 6.43.0 (MIT License), used on the server for the contact form
   https://github.com/resend/resend-node
   Copyright (c) 2023 Plus Five Five, Inc.
 
-Fonts: Fraunces, Geist, Anton and Archivo, all under the SIL Open Font
-License 1.1.
+Fonts: Fraunces, Geist, Anton, Archivo, Instrument Serif and Manrope, all
+under the SIL Open Font License 1.1.
 
 Photography from Unsplash (https://unsplash.com), under the Unsplash License
 (https://unsplash.com/license).

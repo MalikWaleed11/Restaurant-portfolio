@@ -80,11 +80,41 @@
     --font-sans: var(--font-gym-body), ui-sans-serif, system-ui, sans-serif;
   }
 
+  /*
+   * Marlow & Reed, the real estate project, is the light one. The same token
+   * names hold its colours, so "ink" is its paper background and "cream" its
+   * text: shared pieces read the same way on every project.
+   */
+  .theme-marlow {
+    --color-ink: #f6f2ec;
+    --color-coal: #eee8df;
+    --color-ash: #e4dccf;
+    --color-line: rgb(28 35 32 / 0.13);
+    --color-cream: #1c2320;
+    --color-stone: #5c625b;
+    --color-ember: #1f4a3c;
+    --color-ember-deep: #163a2f;
+    --color-thyme: #8a5a2b;
+    --font-display: var(--font-realty-display), ui-serif, Georgia, serif;
+    --font-sans: var(--font-realty-body), ui-sans-serif, system-ui, sans-serif;
+    color-scheme: light;
+  }
+
+  /* The page behind it (seen when scrolling past the ends) matches too. */
+  html:has(.theme-marlow) {
+    color-scheme: light;
+    background-color: #f6f2ec;
+  }
+
   /* Native form controls pick up the dark palette. */
   input,
   select,
   textarea {
     color-scheme: dark;
+  }
+
+  .theme-marlow :is(input, select, textarea) {
+    color-scheme: light;
   }
 }
 
