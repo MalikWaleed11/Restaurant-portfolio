@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { CheckIcon, FlameIcon } from "@/components/icons";
+import { BagIcon, CheckIcon, FlameIcon } from "@/components/icons";
+import { DishControl } from "@/components/order/dish-control";
 import { SectionHeading } from "@/components/ui";
 import {
   DIETARY_LABELS,
@@ -184,6 +185,14 @@ export function MenuSection() {
               );
             })}
           </fieldset>
+
+          <p className="inline-flex items-center gap-2.5 rounded-full border border-ember/30 bg-ember/10 px-4 py-2 text-sm text-cream/90">
+            <BagIcon className="shrink-0 text-base text-ember" />
+            <span>
+              Order for pickup: tap <span aria-hidden="true" className="font-semibold text-ember">+</span>
+              <span className="sr-only">the add button</span> on any dish.
+            </span>
+          </p>
         </div>
 
         <div
@@ -211,25 +220,30 @@ export function MenuSection() {
                     </span>
                   </div>
                   <p className="mt-1.5 text-stone">{item.description}</p>
-                  {(item.signature || item.dietary?.length) && (
-                    <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Dish notes">
-                      {item.signature && (
-                        <li className="inline-flex items-center gap-1 rounded-full bg-ember/15 px-2.5 py-0.5 text-xs font-medium text-ember">
-                          <FlameIcon /> Signature
-                        </li>
-                      )}
-                      {item.dietary?.map((tag) => (
-                        <li
-                          key={tag}
-                          title={DIETARY_LABELS[tag].long}
-                          className="rounded-full border border-thyme/40 px-2 py-0.5 text-xs font-medium text-thyme"
-                        >
-                          <span aria-hidden="true">{DIETARY_LABELS[tag].short}</span>
-                          <span className="sr-only">{DIETARY_LABELS[tag].long}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  <div className="mt-3 flex items-center justify-between gap-4">
+                    {item.signature || item.dietary?.length ? (
+                      <ul className="flex flex-wrap gap-1.5" aria-label="Dish notes">
+                        {item.signature && (
+                          <li className="inline-flex items-center gap-1 rounded-full bg-ember/15 px-2.5 py-0.5 text-xs font-medium text-ember">
+                            <FlameIcon /> Signature
+                          </li>
+                        )}
+                        {item.dietary?.map((tag) => (
+                          <li
+                            key={tag}
+                            title={DIETARY_LABELS[tag].long}
+                            className="rounded-full border border-thyme/40 px-2 py-0.5 text-xs font-medium text-thyme"
+                          >
+                            <span aria-hidden="true">{DIETARY_LABELS[tag].short}</span>
+                            <span className="sr-only">{DIETARY_LABELS[tag].long}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <span />
+                    )}
+                    <DishControl name={item.name} />
+                  </div>
                 </li>
               ))}
             </ul>
