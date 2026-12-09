@@ -1,5 +1,6 @@
 import { ArrowRightIcon } from "@/components/icons";
 import { me, skills } from "@/data/portfolio";
+import { RisingWords } from "@/components/rising-words";
 
 export function PortfolioHero() {
   return (
@@ -17,7 +18,7 @@ export function PortfolioHero() {
 
       <div data-hero-content className="mx-auto w-full max-w-7xl px-6 lg:px-10">
         <p
-          data-intro
+          data-intro="1"
           className="inline-flex items-center gap-2.5 rounded-full border border-line bg-coal/70 px-4 py-1.5 text-sm text-cream/85"
         >
           <span className="relative flex size-2">
@@ -29,20 +30,20 @@ export function PortfolioHero() {
 
         <h1
           id="hero-title"
-          data-intro
-          data-hero-title
           className="mt-8 max-w-5xl font-display text-[clamp(3rem,9vw,7.25rem)] leading-[0.98] font-light tracking-tight text-balance"
         >
-          I design &amp; build websites people <em className="text-ember">remember.</em>
+          <RisingWords>
+            I design &amp; build websites people <em className="text-ember">remember.</em>
+          </RisingWords>
         </h1>
 
-        <p data-intro className="mt-8 max-w-xl text-lg leading-relaxed text-pretty text-stone">
+        <p className="mt-8 max-w-xl text-lg leading-relaxed text-pretty text-stone">
           I&apos;m {me.name}, a web designer and developer. I make fast,
           animated websites for businesses that want to stand out, designed
           from scratch and built to look great on every phone.
         </p>
 
-        <div data-intro className="mt-10 flex flex-wrap gap-4">
+        <div data-intro="3" className="mt-10 flex flex-wrap gap-4">
           <a href="#work" className="btn btn-primary group">
             See my work
             <ArrowRightIcon className="transition-transform group-hover:translate-x-1" />

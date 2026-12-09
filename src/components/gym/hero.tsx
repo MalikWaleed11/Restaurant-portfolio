@@ -4,6 +4,7 @@ import { ArrowRightIcon, BoltIcon } from "@/components/icons";
 import { OpenStatusBadge } from "@/components/open-status";
 import { gym, marqueeWords, timetable } from "@/data/gym";
 import { toMinutes } from "@/lib/hours";
+import { RisingWords } from "@/components/rising-words";
 
 const weekdayHours = gym.hours.mon[0];
 const hoursOpen = (toMinutes(weekdayHours.close) - toMinutes(weekdayHours.open)) / 60;
@@ -38,23 +39,23 @@ export function GymHero() {
       />
 
       <div data-hero-content className="relative z-10 mx-auto w-full max-w-7xl px-6 pt-36 pb-10 lg:px-10 lg:pb-16">
-        <div data-intro>
+        <div data-intro="1">
           <OpenStatusBadge hours={gym.hours} timeZone={gym.timeZone} className="!py-1.5 text-xs" />
         </div>
         <h1
           id="hero-title"
-          data-intro
-          data-hero-title
           className="mt-5 max-w-5xl font-display text-[clamp(4.25rem,20vw,12rem)] leading-[0.88] text-balance uppercase"
         >
-          Stronger every <span className="text-volt">week.</span>
+          <RisingWords>
+            Stronger every <span className="text-volt">week.</span>
+          </RisingWords>
         </h1>
-        <p data-intro className="mt-6 max-w-lg text-lg leading-relaxed text-pretty text-cream/80">
+        <p className="mt-6 max-w-lg text-lg leading-relaxed text-pretty text-cream/80">
           Coached classes, personal training and an open gym from 5am in East
           Austin. Your first week is on us.
         </p>
 
-        <div data-intro className="mt-8 flex flex-wrap items-center gap-3">
+        <div data-intro="3" className="mt-8 flex flex-wrap items-center gap-3">
           <a href="#trial" className="btn btn-primary group uppercase">
             Claim a free week
             <ArrowRightIcon className="transition-transform group-hover:translate-x-1" />
@@ -64,7 +65,7 @@ export function GymHero() {
           </a>
         </div>
 
-        <dl data-intro className="mt-12 grid max-w-xl grid-cols-3 gap-4 border-t border-line pt-6">
+        <dl data-intro="4" className="mt-12 grid max-w-xl grid-cols-3 gap-4 border-t border-line pt-6">
           {stats.map((stat) => (
             <div key={stat.label} className="flex flex-col-reverse justify-end gap-1">
               <dt className="text-xs leading-snug text-stone">{stat.label}</dt>

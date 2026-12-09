@@ -3,6 +3,7 @@ import heroImage from "@/assets/images/hero.jpg";
 import { ArrowDownIcon, ArrowRightIcon } from "@/components/icons";
 import { OpenStatusBadge } from "@/components/open-status";
 import { site } from "@/data/site";
+import { RisingWords } from "@/components/rising-words";
 
 export function Hero() {
   return (
@@ -38,24 +39,24 @@ export function Hero() {
         data-hero-content
         className="relative z-10 mx-auto w-full max-w-7xl px-6 pt-40 pb-16 lg:px-10 lg:pb-24"
       >
-        <p data-intro className="eyebrow">
+        <p data-intro="1" className="eyebrow">
           {site.tagline} · {site.address.city}
         </p>
         <h1
           id="hero-title"
-          data-intro
-          data-hero-title
           className="mt-6 max-w-4xl font-display text-5xl leading-[0.95] font-light text-balance sm:text-7xl lg:text-8xl"
         >
-          Cooked over fire, <em className="text-ember">served</em> with heart.
+          <RisingWords>
+            Cooked over fire, <em className="text-ember">served</em> with heart.
+          </RisingWords>
         </h1>
-        <p data-intro className="mt-8 max-w-xl text-lg leading-relaxed text-pretty text-cream/80">
+        <p className="mt-8 max-w-xl text-lg leading-relaxed text-pretty text-cream/80">
           Seasonal plates from Pacific Northwest farms, cooked in an open
           oak-and-cherry hearth and paired with natural wines from small
           growers.
         </p>
 
-        <div data-intro className="mt-10 flex flex-wrap items-center gap-4">
+        <div data-intro="3" className="mt-10 flex flex-wrap items-center gap-4">
           <a href="#reserve" className="btn btn-primary group">
             Reserve a table
             <ArrowRightIcon className="transition-transform group-hover:translate-x-1" />
@@ -66,7 +67,7 @@ export function Hero() {
         </div>
 
         <div
-          data-intro
+          data-intro="4"
           className="mt-16 flex flex-wrap items-center justify-between gap-6 border-t border-line pt-6"
         >
           <OpenStatusBadge />

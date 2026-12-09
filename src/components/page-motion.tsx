@@ -8,7 +8,8 @@ import { gsap, MOTION_OK, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
  * in with data attributes, so this is the only place that touches GSAP for
  * them:
  *
- * - `data-intro`     hero and header pieces that animate in on load
+ * - `data-intro`     hero and header pieces that fade in on load (in CSS, not
+ *                    here: see globals.css)
  * - `data-split`     headings whose lines rise into view
  * - `.reveal`        blocks that fade up as they enter, in staggered batches
  * - `data-parallax`  image containers whose photo drifts while scrolling
@@ -34,28 +35,50 @@ export function PageMotion() {
   useGSAP(() => {
     const mm = gsap.matchMedia();
 
-    mm.add(MOTION_OK, () => {
-      const cleanups = [
-        heroIntro(),
-        heroScroll(),
-        scrollProgress(progressRef.current),
-        marquee(),
-        heroPointer(),
-        splitHeadings(),
-        scrubText(),
-        reveals(),
-        parallax(),
-        speeds(),
-        counters(),
-        clips(),
-        stackedCards(),
-        mapDrawing(),
-        wordmark(),
-        velocitySkew(),
-        magnetic(),
-        remeasureOnResize(),
+    mm.add(MOTION_OK, (context) => {
+      // What's on screen at the start comes first. Elements get a step each.
+      const steps: (() => Cleanup)[] = [
+        heroScroll,
+        () => scrollProgress(progressRef.current),
+        marquee,
+        heroPointer,
+        ...each("[data-split]", splitHeading),
+        ...each("[data-scrub]", scrubText),
+        reveals,
+        ...each("[data-parallax]", parallax),
+        ...each("[data-speed]", speed),
+        ...each("[data-count]", counter),
+        ...each("[data-clip]", clip),
+        stackedCards,
+        mapDrawing,
+        wordmark,
+        velocitySkew,
+        magnetic,
+        remeasureOnResize,
+        // Everything is in place, so measure the whole page once.
+        () => ScrollTrigger.refresh(),
       ];
-      return () => cleanups.forEach((cleanup) => cleanup?.());
+
+      // The steps run a few milliseconds' worth at a time, so a phone can
+      // paint and respond to taps in between instead of freezing while the
+      // page sets up. (The intro needs none of this: it's CSS, and is
+      // already playing.)
+      const cleanups: Cleanup[] = [];
+      let timer = 0;
+      const next = () => {
+        const start = performance.now();
+        // Inside the context, so mm.revert() undoes what the steps made.
+        context.add(() => {
+          while (steps.length && performance.now() - start < 8) cleanups.push(steps.shift()!());
+        });
+        if (steps.length) timer = window.setTimeout(next);
+      };
+      timer = window.setTimeout(next);
+
+      return () => {
+        clearTimeout(timer);
+        cleanups.forEach((cleanup) => cleanup?.());
+      };
     });
 
     // Layout can shift once images and fonts settle, so measure again then.
@@ -77,8 +100,14 @@ export function PageMotion() {
   );
 }
 
+type Cleanup = (() => void) | void;
+
 const all = <T extends Element = HTMLElement>(selector: string) =>
   gsap.utils.toArray<T>(selector);
+
+/** One setup step per matching element. */
+const each = (selector: string, setup: (el: HTMLElement) => Cleanup) =>
+  all(selector).map((el) => () => setup(el));
 
 /**
  * ScrollTrigger measures where everything sits once, and again only when the
@@ -107,47 +136,6 @@ function remeasureOnResize() {
   return () => {
     observer.disconnect();
     refresh.kill();
-  };
-}
-
-/** Called once the intro has set its start states, to undo the pre-paint hide. */
-function unhideIntro() {
-  document.documentElement.classList.remove("motion");
-}
-
-function heroIntro() {
-  const title = document.querySelector<HTMLElement>("[data-hero-title]");
-  const pieces = all("[data-intro]").filter((el) => el !== title);
-  if (!title) return unhideIntro();
-
-  const tl = gsap.timeline({ defaults: { ease: "power3.out" }, paused: true });
-  let split: SplitText | undefined;
-
-  const start = () => {
-    split = SplitText.create(title, { type: "lines", mask: "lines", linesClass: "split-line" });
-    tl.from("[data-hero-image]", { scale: 1.18, duration: 2.4, ease: "power2.out" }, 0)
-      .from(split.lines, { yPercent: 105, duration: 1.1, stagger: 0.12, ease: "power4.out" }, 0.25)
-      .from(pieces, { opacity: 0, y: 24, duration: 0.9, stagger: 0.08 }, 0.45)
-      // Put the heading back to plain text so it rewraps on resize.
-      .add(() => split?.revert());
-    unhideIntro();
-    tl.play();
-  };
-
-  // Split after the web fonts load so the lines break where they'll end up.
-  // Don't wait more than a moment, though.
-  let started = false;
-  const once = () => {
-    if (started) return;
-    started = true;
-    start();
-  };
-  document.fonts.ready.then(once);
-  const timer = setTimeout(once, 800);
-
-  return () => {
-    clearTimeout(timer);
-    split?.revert();
   };
 }
 
@@ -240,48 +228,51 @@ function heroPointer() {
   return () => mm.revert();
 }
 
-function splitHeadings() {
-  for (const heading of all("[data-split]")) {
-    SplitText.create(heading, {
-      type: "lines",
-      mask: "lines",
-      linesClass: "split-line",
-      autoSplit: true,
-      onSplit: (self) =>
-        gsap.from(self.lines, {
-          yPercent: 110,
-          duration: 1.1,
-          stagger: 0.1,
-          ease: "power4.out",
-          scrollTrigger: { trigger: heading, start: "top 88%", once: true },
-        }),
-    });
-  }
+function splitHeading(heading: HTMLElement) {
+  SplitText.create(heading, {
+    type: "lines",
+    mask: "lines",
+    linesClass: "split-line",
+    autoSplit: true,
+    onSplit: (self) =>
+      gsap.from(self.lines, {
+        yPercent: 110,
+        duration: 1.1,
+        stagger: 0.1,
+        ease: "power4.out",
+        scrollTrigger: { trigger: heading, start: "top 88%", once: true },
+      }),
+  });
 }
 
 /**
  * Big intro text starts faint and lights up word by word as it scrolls up
  * the screen. It's fully lit by the time it's halfway up.
+ *
+ * "Faint" is still readable: each theme sets `--scrub-dim` to the lowest
+ * opacity that keeps the text's contrast at 4.5:1. The words are plain
+ * inline spans with no extra ARIA, so screen readers read the text as it is.
  */
-function scrubText() {
-  for (const el of all("[data-scrub]")) {
-    SplitText.create(el, {
-      type: "words",
-      wordsClass: "split-word",
-      autoSplit: true,
-      onSplit: (self) =>
-        gsap.fromTo(
-          self.words,
-          { opacity: 0.18 },
-          {
-            opacity: 1,
-            stagger: 0.1,
-            ease: "none",
-            scrollTrigger: { trigger: el, start: "top 85%", end: "bottom 55%", scrub: true },
-          },
-        ),
-    });
-  }
+function scrubText(el: HTMLElement) {
+  const dim = Number(getComputedStyle(el).getPropertyValue("--scrub-dim")) || 0.5;
+  SplitText.create(el, {
+    type: "words",
+    wordsClass: "split-word",
+    tag: "span",
+    aria: "none",
+    autoSplit: true,
+    onSplit: (self) =>
+      gsap.fromTo(
+        self.words,
+        { opacity: dim },
+        {
+          opacity: 1,
+          stagger: 0.1,
+          ease: "none",
+          scrollTrigger: { trigger: el, start: "top 85%", end: "bottom 55%", scrub: true },
+        },
+      ),
+  });
 }
 
 /**
@@ -313,80 +304,75 @@ function reveals() {
   return () => document.removeEventListener("focusin", onFocus);
 }
 
-function parallax() {
-  for (const box of all("[data-parallax]")) {
-    const img = box.querySelector("img");
-    if (!img) continue;
-    gsap.fromTo(
-      img,
-      { yPercent: -7, scale: 1.16 },
-      {
-        yPercent: 7,
-        scale: 1.16,
-        ease: "none",
-        scrollTrigger: { trigger: box, start: "top bottom", end: "bottom top", scrub: true },
-      },
-    );
-  }
+function parallax(box: HTMLElement) {
+  const img = box.querySelector("img");
+  if (!img) return;
+  gsap.fromTo(
+    img,
+    { yPercent: -7, scale: 1.16 },
+    {
+      yPercent: 7,
+      scale: 1.16,
+      ease: "none",
+      scrollTrigger: { trigger: box, start: "top bottom", end: "bottom top", scrub: true },
+    },
+  );
 }
 
-function speeds() {
-  for (const el of all("[data-speed]")) {
-    const distance = Number(el.dataset.speed) || 0;
-    gsap.fromTo(
-      el,
-      { y: distance },
-      {
-        y: -distance,
-        ease: "none",
-        scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true },
-      },
-    );
-  }
+function speed(el: HTMLElement) {
+  const distance = Number(el.dataset.speed) || 0;
+  gsap.fromTo(
+    el,
+    { y: distance },
+    {
+      y: -distance,
+      ease: "none",
+      scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true },
+    },
+  );
 }
 
-function counters() {
-  for (const el of all("[data-count]")) {
-    const target = Number(el.dataset.count);
-    const suffix = el.dataset.suffix ?? "";
-    const value = { n: 0 };
-    el.textContent = `0${suffix}`;
-    gsap.to(value, {
-      n: target,
-      duration: 1.8,
-      ease: "power2.out",
-      scrollTrigger: { trigger: el, start: "top 92%", once: true },
-      onUpdate: () => {
-        el.textContent = `${Math.round(value.n)}${suffix}`;
-      },
+function counter(el: HTMLElement) {
+  const target = Number(el.dataset.count);
+  const suffix = el.dataset.suffix ?? "";
+  const value = { n: 0 };
+  let shown = "";
+  el.textContent = `0${suffix}`;
+  gsap.to(value, {
+    n: target,
+    duration: 1.8,
+    ease: "power2.out",
+    scrollTrigger: { trigger: el, start: "top 92%", once: true },
+    onUpdate: () => {
+      // Only touch the page when the number changes.
+      const text = `${Math.round(value.n)}${suffix}`;
+      if (text !== shown) el.textContent = shown = text;
+    },
+  });
+}
+
+function clip(el: HTMLElement) {
+  gsap.fromTo(
+    el,
+    { clipPath: "inset(100% 0% 0% 0%)" },
+    {
+      clipPath: "inset(0% 0% 0% 0%)",
+      duration: 1.3,
+      ease: "power4.inOut",
+      clearProps: "clipPath",
+      scrollTrigger: { trigger: el, start: "top 88%", once: true },
+    },
+  );
+  // A plain wipe for images that already zoom on hover with a CSS transition.
+  const img = el.dataset.clip === "wipe" ? null : el.querySelector("img");
+  if (img && !el.hasAttribute("data-parallax")) {
+    gsap.from(img, {
+      scale: 1.25,
+      duration: 1.6,
+      ease: "power3.out",
+      clearProps: "scale",
+      scrollTrigger: { trigger: el, start: "top 88%", once: true },
     });
-  }
-}
-
-function clips() {
-  for (const el of all("[data-clip]")) {
-    gsap.fromTo(
-      el,
-      { clipPath: "inset(100% 0% 0% 0%)" },
-      {
-        clipPath: "inset(0% 0% 0% 0%)",
-        duration: 1.3,
-        ease: "power4.inOut",
-        clearProps: "clipPath",
-        scrollTrigger: { trigger: el, start: "top 88%", once: true },
-      },
-    );
-    // A plain wipe for images that already zoom on hover with a CSS transition.
-    const img = el.dataset.clip === "wipe" ? null : el.querySelector("img");
-    if (img && !el.hasAttribute("data-parallax")) {
-      gsap.from(img, {
-        scale: 1.25,
-        duration: 1.6,
-        ease: "power3.out",
-        clearProps: "scale",
-        scrollTrigger: { trigger: el, start: "top 88%", once: true },
-      });
-    }
   }
 }
 
