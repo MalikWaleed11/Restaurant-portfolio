@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId } from "react";
 import { ArrowRightIcon } from "@/components/icons";
+import { RollingNumber } from "@/components/realty/rolling-number";
 import { goTo, search, useSearch } from "@/components/realty/store";
 import { RealtyHeading } from "@/components/realty/ui";
 import { listings } from "@/data/realty";
@@ -15,7 +16,6 @@ import {
   PROPERTY_TAX_RATE,
   TERMS,
 } from "@/lib/mortgage";
-import { gsap, MOTION_OK } from "@/lib/gsap";
 
 export function MortgageCalculator() {
   const { calculator } = useSearch();
@@ -124,7 +124,7 @@ export function MortgageCalculator() {
           <div className="flex flex-col rounded-3xl bg-ember p-6 text-ink sm:p-8">
             <p className="text-sm font-semibold opacity-80">Estimated monthly payment</p>
             <p className="mt-1 font-display text-7xl tracking-tight tabular-nums sm:text-8xl">
-              <RollingNumber value={e.total} />
+              <RollingNumber value={e.total} format={formatMonthly} />
             </p>
 
             <div aria-hidden="true" className="mt-6 flex h-3 overflow-hidden rounded-full bg-ink/15">
@@ -230,36 +230,4 @@ function Slider({
       </div>
     </div>
   );
-}
-
-/**
- * The monthly total rolls to its new value as the sliders move. GSAP owns
- * the text after the first render; React only supplies the starting value.
- */
-function RollingNumber({ value }: { value: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const shown = useRef(value);
-  const [initial] = useState(() => formatMonthly(value));
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || shown.current === value) return;
-    const show = (n: number) => {
-      shown.current = n;
-      el.textContent = formatMonthly(n);
-    };
-    if (!window.matchMedia(MOTION_OK).matches) return show(value);
-    const count = { n: shown.current };
-    const tween = gsap.to(count, {
-      n: value,
-      duration: 0.6,
-      ease: "power3.out",
-      onUpdate: () => show(count.n),
-    });
-    return () => {
-      tween.kill();
-    };
-  }, [value]);
-
-  return <span ref={ref}>{initial}</span>;
 }

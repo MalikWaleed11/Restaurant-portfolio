@@ -4,6 +4,8 @@ import { Gallery } from "@/components/gallery";
 import { Hero, Marquee } from "@/components/hero";
 import { MadeBy } from "@/components/made-by";
 import { MenuSection } from "@/components/menu-section";
+import { OrderBar } from "@/components/order/order-bar";
+import { OrderPanel } from "@/components/order/order-panel";
 import { PageMotion } from "@/components/page-motion";
 import { PrivateDining } from "@/components/private-dining";
 import { Reservation } from "@/components/reservation";
@@ -84,6 +86,8 @@ export default function CinderAndSorrel() {
       </main>
       <SiteFooter />
       <MadeBy />
+      <OrderBar />
+      <OrderPanel />
       <PageMotion />
       <script
         type="application/ld+json"

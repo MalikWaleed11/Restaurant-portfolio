@@ -6,6 +6,7 @@ import trialImage from "@/assets/gym/trial.jpg";
 import { claimFreeWeek, type TrialState } from "@/app/work/volt/actions";
 import { ArrowRightIcon, BoltIcon, CheckIcon } from "@/components/icons";
 import { gym, TRIAL_GOALS, TRIAL_STARTS } from "@/data/gym";
+import { GOAL_EVENT } from "@/lib/plan-finder";
 import type { TrialField } from "@/lib/trial";
 
 const initialState: TrialState = { status: "idle" };
@@ -68,6 +69,24 @@ function TrialForm({ onReset }: { onReset: () => void }) {
   const formRef = useRef<HTMLFormElement>(null);
   const values = state.status === "error" ? state.values : undefined;
   const errors = state.status === "error" ? state.errors : {};
+
+  // The plan finder can pick the goal for them.
+  const goalRef = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    const pick = (event: Event) => {
+      const goal = (event as CustomEvent<string>).detail;
+      if (goalRef.current && (TRIAL_GOALS as readonly string[]).includes(goal)) goalRef.current.value = goal;
+    };
+    window.addEventListener(GOAL_EVENT, pick);
+    return () => window.removeEventListener(GOAL_EVENT, pick);
+  }, []);
+
+  // React resets the form after each submit, which clears a select: put the
+  // goal back after a failed attempt.
+  const keptGoal = values?.goal;
+  useEffect(() => {
+    if (goalRef.current && keptGoal) goalRef.current.value = keptGoal;
+  }, [state, keptGoal]);
 
   // After a failed attempt, put the cursor in the first field that needs fixing.
   useEffect(() => {
@@ -167,6 +186,7 @@ function TrialForm({ onReset }: { onReset: () => void }) {
         </label>
         <select
           id={`${id}-goal`}
+          ref={goalRef}
           name="goal"
           required
           defaultValue={values?.goal ?? ""}

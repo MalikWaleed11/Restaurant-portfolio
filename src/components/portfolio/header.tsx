@@ -1,20 +1,32 @@
+import Link from "next/link";
 import { me, portfolioNav } from "@/data/portfolio";
 
-export function PortfolioHeader() {
+/**
+ * The portfolio's header. On the homepage its links glide to the sections
+ * (plain anchors, which the smooth scroller picks up); on other pages, like
+ * the case studies, they lead back to them. "Hire me" always goes to the
+ * contact form, which every portfolio page ends with.
+ */
+export function PortfolioHeader({ onHome = true }: { onHome?: boolean }) {
+  const NavLink = onHome ? "a" : Link;
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-ink/70 backdrop-blur-md">
       <div data-intro className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-6 lg:h-20 lg:px-10">
-        <a href="#top" className="font-display text-xl tracking-tight" aria-label={`${me.name} — back to top`}>
+        <NavLink
+          href={onHome ? "#top" : "/"}
+          className="font-display text-xl tracking-tight"
+          aria-label={onHome ? `${me.name} — back to top` : `${me.name} — home`}
+        >
           {me.name}
           <span className="text-ember">.</span>
-        </a>
+        </NavLink>
         <nav aria-label="Main" className="hidden md:block">
           <ul className="flex gap-8 text-sm text-stone">
             {portfolioNav.map((link) => (
               <li key={link.href}>
-                <a href={link.href} className="transition hover:text-cream">
+                <NavLink href={onHome ? link.href : `/${link.href}`} className="transition hover:text-cream">
                   {link.label}
-                </a>
+                </NavLink>
               </li>
             ))}
           </ul>

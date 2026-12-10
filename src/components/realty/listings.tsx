@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import { useId, useRef, useState } from "react";
-import { HeartIcon } from "@/components/icons";
+import { GridIcon, HeartIcon, MapIcon } from "@/components/icons";
 import { HomeDialog } from "@/components/realty/home-dialog";
+import { HomeMap } from "@/components/realty/home-map";
 import { SaveButton } from "@/components/realty/save-button";
 import { search, useSaved, useSearch } from "@/components/realty/store";
 import { HomeBadge, HomeFacts, RealtyHeading } from "@/components/realty/ui";
@@ -35,6 +36,7 @@ export function Listings() {
   const { filters, sort } = useSearch();
   const saved = useSaved();
   const [openId, setOpenId] = useState<string | null>(null);
+  const [view, setView] = useState<"grid" | "map">("grid");
   const gridRef = useRef<HTMLUListElement>(null);
   const firstRun = useRef(true);
   const id = useId();
@@ -220,13 +222,33 @@ export function Listings() {
           </div>
         </div>
 
-        <p aria-live="polite" className="mt-6 text-sm text-stone">
-          Showing <strong className="font-bold text-cream">{results.length}</strong> of{" "}
-          {listings.length} homes
-          {filters.area !== "any" && <> in {areas[filters.area].name}</>}
-        </p>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+          <p aria-live="polite" className="text-sm text-stone">
+            Showing <strong className="font-bold text-cream">{results.length}</strong> of{" "}
+            {listings.length} homes
+            {filters.area !== "any" && <> in {areas[filters.area].name}</>}
+          </p>
+          <div role="group" aria-label="View" className="inline-flex rounded-full border border-line bg-white p-1">
+            {(["grid", "map"] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={view === option}
+                onClick={() => setView(option)}
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+                  view === option ? "bg-ember text-ink" : "text-cream/75 hover:text-cream"
+                }`}
+              >
+                {option === "grid" ? <GridIcon /> : <MapIcon />}
+                {option === "grid" ? "Grid" : "Map"}
+              </button>
+            ))}
+          </div>
+        </div>
 
-        {results.length > 0 ? (
+        {results.length > 0 && view === "map" ? (
+          <HomeMap homes={results} onOpen={setOpenId} />
+        ) : results.length > 0 ? (
           <ul ref={gridRef} className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {results.map((home) => (
               <li key={home.id} data-home data-skew>

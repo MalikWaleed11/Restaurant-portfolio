@@ -3,14 +3,13 @@ import { me } from "@/data/portfolio";
 
 /**
  * A small badge on project pages that leads back to the portfolio. It fades in
- * with the hero intro, so only its colours may use a CSS transition: one on
- * opacity would fight GSAP's.
+ * last in the hero intro (a CSS animation; see globals.css).
  */
 export function MadeBy() {
   return (
     <Link
       href="/"
-      data-intro
+      data-intro="5"
       className="group fixed bottom-4 left-4 z-40 inline-flex items-center gap-2.5 rounded-full border border-line bg-ink/85 py-1.5 pr-4 pl-1.5 text-xs font-medium text-cream shadow-lg shadow-black/40 backdrop-blur-md transition-colors hover:border-ember/60 sm:bottom-6 sm:left-6 sm:text-sm"
     >
       <span

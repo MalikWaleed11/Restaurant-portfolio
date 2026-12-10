@@ -13,7 +13,8 @@ animated websites for businesses.
 | [`/`](https://malik-waleed-portfolio.vercel.app) | The homepage: about me, my work, what I offer and how to hire me |
 | [`/work/cinder-sorrel`](https://malik-waleed-portfolio.vercel.app/work/cinder-sorrel) | Project 1: a complete restaurant website |
 | [`/work/volt`](https://malik-waleed-portfolio.vercel.app/work/volt) | Project 2: a gym website with a bookable class timetable |
-| [`/work/marlow-reed`](https://malik-waleed-portfolio.vercel.app/work/marlow-reed) | Project 3: a real estate website with home search and a mortgage calculator |
+| [`/work/marlow-reed`](https://malik-waleed-portfolio.vercel.app/work/marlow-reed) | Project 3: a real estate website with home search, a map and a mortgage calculator |
+| [`/case-studies/…`](https://malik-waleed-portfolio.vercel.app/case-studies/cinder-sorrel) | A case study for each project: the brief, what I built and why, the design and how it's built |
 
 ## The homepage
 
@@ -30,8 +31,33 @@ animated websites for businesses.
 - **The same motion system** as the projects: the headline rises line by line,
   sections fade up as you scroll, and the skills strip reacts to your
   scrolling.
+- **Packages and an FAQ.** Three packages (Starter, Business, Custom) say
+  what each kind of site includes and who it's for. Their "Ask about" buttons
+  open the contact form with the package already named in the message. The
+  FAQ answers the usual questions (cost, timing, phones, Google, bookings).
+  There are no prices on the page: every quote follows a chat.
 - **Each project page has its own** title, icon and share image, plus a
   "Made by Malik Waleed" badge that leads back to the homepage.
+
+## Case studies
+
+Every project has a case study at `/case-studies/<project>`, built from
+[`src/data/case-studies.ts`](src/data/case-studies.ts):
+
+- **The brief**: the goal, who the site is for and what it needed. Each page
+  says plainly that the business is made up.
+- **What I built**: the main features, each with a screenshot of the live
+  site and a note on why it matters to the business.
+- **Design**: the palette, and a sample of each typeface.
+- **How it's built**, with the number of automated tests behind the site, a
+  link to the code and a link to test the live page with Google PageSpeed.
+- **Speed scores**: Lighthouse results for the live page, in rings that fill
+  up as they scroll in. A project shows them only once its `scores` have been
+  measured and filled in; until then the section is left out.
+- A link to the next case study, then the contact form.
+
+The feature screenshots are in `src/assets/case-studies/`. They're taken from
+the live sites, so retake them when a feature changes.
 
 ## Project 1: Cinder & Sorrel
 
@@ -53,6 +79,13 @@ performance and accessibility.
 - **Interactive menu**: category tabs that follow the WAI-ARIA tabs pattern
   (arrow keys, Home and End), dietary filters (vegetarian, vegan,
   gluten-free) with live counts, and an empty state.
+- **Pickup ordering**: a + on every starter, main and dessert starts an
+  order. A bar keeps the running total, the bag is kept in the browser
+  (`localStorage`) so it survives a reload, and the order panel offers only
+  pickup times when the kitchen is open and has time to cook (25 minutes'
+  notice, last pickup 30 minutes before closing). A Server Action checks the
+  order again, item by item, with the same rules the tests check. It's a
+  demo: nothing is charged or sent.
 - **Table booking**: a form wired to a **Next.js Server Action**. The server
   checks every field, including closed days, real seatings only, a 60-day
   booking window and an hour's notice for same-day bookings. Errors appear
@@ -92,9 +125,13 @@ performance and accessibility.
 - **Motion that respects the visitor**: every animation sits inside
   `gsap.matchMedia()`, so people who prefer reduced motion, or who have
   JavaScript turned off, get the finished page straight away, with normal
-  scrolling. Mouse effects only run on devices with a fine pointer. A tiny
-  pre-paint script hides the hero text only when the intro is going to run,
-  so it never flashes.
+  scrolling. Mouse effects only run on devices with a fine pointer.
+- **An intro that doesn't wait for JavaScript**: the hero's words rise and
+  its pieces fade in with CSS animations (`RisingWords` and `data-intro`),
+  so they play from the first paint. The intro paragraph is on screen from
+  the start, so the page's main content shows straight away on a slow phone.
+  GSAP then sets up the scroll animations a few milliseconds at a time, so
+  the page stays responsive to taps while it does.
 - **Private dining & events**: three spaces with capacity, inclusions and
   pricing, and an enquiry link.
 - **Newsletter sign-up** in the footer, handled by a second Server Action
@@ -125,6 +162,11 @@ building blocks as the restaurant.
   update as you book, full classes can't be booked, and a live region
   announces each change. It opens on today, worked out in the gym's time zone
   (`America/Chicago`).
+- **"Find your plan" quiz**: four questions (goal, how often, how you like
+  to train, experience) lead to a plan, the reasons for it, the classes to
+  start with and the cost per session. "Claim your free week" carries the
+  goal into the free-week form. The recommendation is a pure function, so
+  the tests cover every path.
 - **Pricing with a monthly / yearly switch**: yearly gives two months free,
   and the prices count to their new values when you switch.
 - **Free-week sign-up**: a Server Action checks every field (name, email,
@@ -164,6 +206,16 @@ fills in the viewing form.
   size. A live count says how many match, and there's an empty state with a
   way out. The search bar in the hero sets the same filters and takes you to
   the results.
+- **A map of the homes**: switch the results to a hand-drawn SVG map of San
+  Diego. Pins show each home's price, preview it on hover or focus and open
+  it with a tap, and a neighborhood's name filters to its homes. It's drawn
+  in SVG, so there's no map service or API key, and pins mark the
+  neighborhood rather than the exact address.
+- **"What's my home worth?"**: homeowners pick a neighborhood, type of home,
+  size and condition, and get a price range from the price per square foot
+  of similar homes the agency is selling. The figures roll to their new
+  values, and beside it the agency offers a proper valuation by phone or
+  email.
 - **Saved homes**: a heart on every home. Saved homes are kept in the browser
   (`localStorage`), counted in the header, and shown on their own with one
   tap.
@@ -194,10 +246,10 @@ fills in the viewing form.
 
 | Area | What I did |
 | --- | --- |
-| **Performance** | The page is prerendered as static HTML. Only interactive pieces are Client Components. Sections stay Server Components and opt in to animation with `data-` attributes, which one small client component (`page-motion.tsx`) picks up. Images go through `next/image` with blur placeholders and responsive `sizes`. Fonts are self-hosted with `next/font`. |
+| **Performance** | Every page is prerendered as static HTML. Only interactive pieces are Client Components. Sections stay Server Components and opt in to animation with `data-` attributes, which one small client component (`page-motion.tsx`) picks up. The hero intro is plain CSS, so the main content shows at first paint, and the scroll animations are set up in small slices so the page never freezes. Images go through `next/image` with blur placeholders and responsive `sizes`. Fonts are self-hosted with `next/font`. |
 | **Accessibility** | Semantic landmarks, a skip link, labelled form controls with `aria-invalid` and `aria-describedby`, keyboard support for every widget, visible focus styles and `prefers-reduced-motion` support. |
 | **SEO** | Metadata API, an Open Graph image per page, `sitemap.xml`, `robots.txt`, and JSON-LD structured data with opening hours (`Restaurant`, `ExerciseGym` and `RealEstateAgent`). |
-| **Testing** | Unit tests in Vitest for the opening-hours logic, booking, newsletter and contact validation, menu filtering, the contact form's server action (with Resend mocked), the gym's timetable booking, pricing and free-week validation, and the real estate site's listing filters, mortgage maths and viewing-request rules. |
+| **Testing** | Unit tests in Vitest for the opening-hours logic, booking, pickup orders, newsletter and contact validation, menu filtering, the contact form's server action (with Resend mocked), the gym's timetable booking, pricing, plan quiz and free-week validation, and the real estate site's listing filters, map, mortgage maths, home value estimate and viewing-request rules. |
 | **Maintainability** | Content is kept apart from the UI. Restaurant details live in `src/data/site.ts` and menu items in `src/data/menu.ts`; the gym's details, classes, timetable and plans live in `src/data/gym.ts`; the agency's homes, neighborhoods and agents live in `src/data/realty.ts`. Business rules are pure functions in `src/lib`, shared by the server action and the tests. |
 
 ## Tech stack
@@ -207,7 +259,10 @@ fills in the viewing form.
 - TypeScript
 - Tailwind CSS v4
 - [GSAP](https://gsap.com) with ScrollTrigger, SplitText, Flip and DrawSVG
-- [Lenis](https://github.com/darkroomengineering/lenis) for smooth scrolling
+- [Lenis](https://github.com/darkroomengineering/lenis) for smooth scrolling (there's no CSS
+  `scroll-behavior: smooth`: it would turn Next.js's and GSAP's instant
+  scrolls into glides, and a page opened from halfway down another could
+  land mid-page)
 - [Resend](https://resend.com) for the contact form's email
 - Vitest
 
@@ -255,7 +310,8 @@ that environment, misnamed, or empty). It never shows the key.
 src/
 ├── app/
 │   ├── page.tsx           # The portfolio homepage
-│   ├── layout.tsx         # Fonts, shared metadata, the pre-paint motion script
+│   ├── layout.tsx         # Fonts, shared metadata, the skip link and smooth scrolling
+│   ├── case-studies/[slug]/ # A case study per project
 │   ├── work/
 │   │   ├── cinder-sorrel/ # Project 1: its page, metadata, icon and share image
 │   │   ├── volt/          # Project 2: page, fonts and theme (layout), free-week action, icon, share image
@@ -264,19 +320,22 @@ src/
 │   ├── globals.css        # Tailwind theme, design tokens, animations
 │   └── not-found.tsx, robots.ts, sitemap.ts, icon.svg, opengraph-image.jpg
 ├── components/
-│   ├── portfolio/         # Homepage sections, the contact form and the phone video player
+│   ├── portfolio/         # Homepage and case study sections, the contact form and the phone video player
+│   ├── order/             # The restaurant's pickup ordering: bag, order bar and order panel
 │   ├── gym/               # The gym's sections: timetable, pricing, free-week form and the rest
 │   ├── realty/            # The agency's sections: home search, home dialog, calculator, viewing form and the rest
 │   ├── page-motion.tsx    # GSAP scroll animation, shared by every page
+│   ├── rising-words.tsx   # Hero titles whose words rise in (CSS, no JavaScript needed)
 │   ├── smooth-scroll.tsx  # Lenis smooth scrolling and in-page link glides
 │   └── …                  # One file per restaurant section, shared UI and icons
 ├── data/
-│   ├── portfolio.ts       # My details, services and the list of projects
+│   ├── portfolio.ts       # My details, services, packages, FAQ and the list of projects
+│   ├── case-studies.ts    # Each project's case study: brief, features, design, build, scores
 │   ├── site.ts, menu.ts, content.ts  # The restaurant's details and content
 │   ├── gym.ts             # The gym's details, classes, coaches, timetable and plans
 │   └── realty.ts          # The agency's details, homes, neighborhoods and agents
 ├── lib/                   # Pure logic (hours, validation, filters), tests and the GSAP setup
-└── assets/                # Photos and screenshots, imported statically for blur placeholders
+└── assets/                # Photos and screenshots (case-studies/ has the feature shots), imported statically for blur placeholders
 public/work/               # Each project's phone screen recording and its poster
 ```
 
@@ -289,6 +348,10 @@ public/work/               # Each project's phone screen recording and its poste
 3. Add an entry to `projects` in
    [`src/data/portfolio.ts`](src/data/portfolio.ts). The homepage and the
    sitemap pick it up from there.
+4. Add its case study to
+   [`src/data/case-studies.ts`](src/data/case-studies.ts), with screenshots of
+   its main features in `src/assets/case-studies/`. Leave `scores` as `null`
+   until the live page has been measured with Lighthouse.
 
 ## Making it your own
 
@@ -327,6 +390,6 @@ send a confirmation email from there.
   kept in [`public/third-party-notices.txt`](public/third-party-notices.txt).
 - Cinder & Sorrel, its staff and its reviews are fictional. So are VOLT
   Strength Club, its coaches and its members, and Marlow & Reed, its homes,
-  agents and clients (the neighborhoods are real). The gym's timetable
-  bookings and free-week passes, and the agency's viewing requests, are a
-  demo: nothing is stored or sent.
+  agents and clients (the neighborhoods are real). The restaurant's pickup
+  orders, the gym's timetable bookings and free-week passes, and the
+  agency's viewing requests are a demo: nothing is stored, sent or charged.

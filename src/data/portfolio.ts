@@ -23,7 +23,9 @@ export const hireHref = `mailto:${me.email}?subject=${encodeURIComponent("New we
 export const portfolioNav = [
   { href: "#work", label: "Work" },
   { href: "#services", label: "Services" },
+  { href: "#packages", label: "Packages" },
   { href: "#about", label: "About" },
+  { href: "#faq", label: "FAQ" },
   { href: "#contact", label: "Contact" },
 ] as const;
 
@@ -62,6 +64,98 @@ export const steps = [
   { title: "Launch", text: "Your site goes live, fast and ready for customers." },
 ] as const;
 
+/**
+ * What a client can hire me for. No prices: every quote follows a chat, and
+ * the "Ask about" buttons start the contact form with the package's name.
+ */
+export const packages = [
+  {
+    name: "Starter",
+    tagline: "A one-page site that makes a great first impression.",
+    bestFor: "New businesses, or anyone whose site is out of date.",
+    features: [
+      "A custom one-page design, built around your brand",
+      "Designed for phones first",
+      "Smooth scroll animation",
+      "A contact form that goes straight to your inbox",
+      "Set up for Google: titles, share previews and a sitemap",
+    ],
+  },
+  {
+    name: "Business",
+    tagline: "A site that takes bookings and sign-ups for you.",
+    bestFor: "Restaurants, gyms, salons, studios and clinics.",
+    features: [
+      "Everything in Starter",
+      "Bookings, reservations or sign-ups that check every field",
+      "Menus, timetables or price lists people can filter",
+      "Photo galleries, reviews and team profiles",
+      "Details Google understands: hours, address and contact",
+    ],
+    featured: true,
+  },
+  {
+    name: "Custom",
+    tagline: "Tools built around how your business works.",
+    bestFor: "Shops, agencies and anything with search or ordering.",
+    features: [
+      "Everything in Business",
+      "Search and filters, saved favourites and detail pages",
+      "Calculators, quizzes and online ordering",
+      "More pages and sections as you grow",
+      "Animation that makes the brand feel premium",
+    ],
+  },
+] as const;
+
+/** The packages' "Ask about" buttons send this to the contact form. */
+export const PACKAGE_EVENT = "portfolio:package";
+export const packageMessage = (name: string) =>
+  `Hi Malik, I'm interested in the ${name} package. My business is `;
+
+export const faqs = [
+  {
+    question: "How much does a website cost?",
+    answer:
+      "It depends on what the site needs to do: a one-page site costs less than one with bookings or search. Tell me about your business and I'll send a clear quote, so you know the full cost before any work starts. Asking for a quote is free.",
+  },
+  {
+    question: "How long does it take?",
+    answer:
+      "That depends on the size of the site too. Your quote comes with a timeline, and you see the site take shape along the way, so there are no surprises at the end.",
+  },
+  {
+    question: "What do I need to get started?",
+    answer:
+      "A short description of your business and what you want the site to do. Your logo, photos and details (hours, prices, how people reach you) help, but don't worry if you don't have everything ready: we'll work out what's needed together.",
+  },
+  {
+    question: "Will it look good on phones?",
+    answer:
+      "Yes. Most of your customers will visit on a phone, so every layout is designed for small screens first. Open any of the projects above on your phone and try it.",
+  },
+  {
+    question: "Can customers book or order through the site?",
+    answer:
+      "Yes. The projects above take table bookings, class bookings, free-week sign-ups and viewing requests, and every form checks what people type before it's sent. On your site, those requests can land straight in your inbox. (In the demos, nothing is sent.)",
+  },
+  {
+    question: "Will people find me on Google?",
+    answer:
+      "Every site is set up for search engines from day one: page titles and descriptions, share previews for social media, a sitemap, and structured data that tells Google your business type, hours and address. Rankings build over time, and reviews and a Google Business Profile help too.",
+  },
+  {
+    question: "Can you put it on my own web address?",
+    answer:
+      "Yes. I can set up the hosting and connect your domain, so the site goes live at your own address, like yourbusiness.com.",
+  },
+  {
+    question: "Can I change things after launch?",
+    answer:
+      "Yes. A site can grow with your business: new sections, pages or features can be added later. Just tell me what you need.",
+  },
+] as const;
+
 export type Project = {
   slug: string;
   kind: string;
@@ -89,12 +183,12 @@ export const projects: readonly Project[] = [
     kind: "Restaurant website",
     name: "Cinder & Sorrel",
     summary:
-      "A one-page site for a wood-fired restaurant: an interactive menu, online table booking, a photo gallery and smooth scroll animation throughout.",
+      "A one-page site for a wood-fired restaurant: an interactive menu, online table booking, ordering for pickup, a photo gallery and smooth scroll animation throughout.",
     features: [
       "Interactive menu with dietary filters",
+      "Pickup ordering with a live total",
       "Table booking that checks every field",
       "Scroll animation with GSAP",
-      "Fast, accessible and great on phones",
     ],
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "GSAP"],
     href: "/work/cinder-sorrel",
@@ -115,12 +209,12 @@ export const projects: readonly Project[] = [
     kind: "Gym website",
     name: "VOLT Strength Club",
     summary:
-      "A bold site for a strength and conditioning gym: a live class timetable you can book from, pricing with a monthly or yearly switch, coach profiles and a free-week sign-up.",
+      "A bold site for a strength and conditioning gym: a live class timetable you can book from, a quiz that suggests a plan, pricing with a monthly or yearly switch, coach profiles and a free-week sign-up.",
     features: [
       "Class timetable with day tabs, filters and booking",
+      "A quiz that suggests the right plan",
       "Monthly / yearly pricing switch",
       "Free-week sign-up that checks every field",
-      "Bold type and scroll animation with GSAP",
     ],
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "GSAP"],
     href: "/work/volt",
@@ -141,11 +235,11 @@ export const projects: readonly Project[] = [
     kind: "Real estate website",
     name: "Marlow & Reed",
     summary:
-      "A calm, light site for a San Diego real estate agency: home search with filters, a photo gallery for every home, a mortgage calculator, neighborhood guides and viewing requests.",
+      "A calm, light site for a San Diego real estate agency: home search with filters and a map, a photo gallery for every home, a mortgage calculator, a home value estimate and viewing requests.",
     features: [
-      "Home search with filters, sorting and saved homes",
-      "Photo gallery and details for every home",
+      "Home search with filters, a map and saved homes",
       "Mortgage calculator that any home can feed",
+      "“What's my home worth?” estimate",
       "Viewing requests that check every field",
     ],
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "GSAP"],

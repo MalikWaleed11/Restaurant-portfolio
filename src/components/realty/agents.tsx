@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { MailIcon, PhoneIcon, QuoteIcon } from "@/components/icons";
+import { HomeValue } from "@/components/realty/home-value";
 import { RealtyHeading } from "@/components/realty/ui";
 import { agency, agents, areas, testimonials, type AgentId } from "@/data/realty";
 
@@ -94,27 +95,31 @@ export function SellBand() {
   const tom = agents.tom;
   return (
     <section aria-labelledby="sell-title" className="bg-ember text-ink">
-      <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 py-20 lg:grid-cols-[1.3fr_1fr] lg:px-10">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 lg:grid-cols-[1fr_1fr] lg:gap-16 lg:px-10 lg:py-28">
         <div>
           <p className="text-xs font-semibold tracking-[0.3em] uppercase opacity-80">Selling?</p>
           <h2 id="sell-title" data-split className="mt-4 font-display text-5xl leading-[1.02] tracking-tight text-balance sm:text-6xl">
             Find out what your home is worth, <em>for free.</em>
           </h2>
           <p className="reveal mt-5 max-w-xl text-lg leading-relaxed text-pretty opacity-85">
-            One of us will visit, walk through your home and send you an honest
-            price within two days. No pressure, and no fee unless it sells.
+            Try the quick estimate, then one of us will visit, walk through your
+            home and send you an honest price within two days. No pressure, and
+            no fee unless it sells.
           </p>
+          <div className="reveal mt-8 flex flex-col gap-3 sm:flex-row">
+            <a href={tel(tom.phone)} className="btn bg-ink text-cream hover:bg-white">
+              <PhoneIcon /> Call {tom.name.split(" ")[0]} on {tom.phone}
+            </a>
+            <a
+              href={`mailto:${agency.email}?subject=${encodeURIComponent("Home valuation")}`}
+              className="btn border border-ink/40 text-ink hover:border-ink hover:bg-ink/10"
+            >
+              <MailIcon /> Email for a valuation
+            </a>
+          </div>
         </div>
-        <div className="reveal flex flex-col gap-3 sm:flex-row lg:flex-col">
-          <a href={tel(tom.phone)} className="btn bg-ink text-cream hover:bg-white">
-            <PhoneIcon /> Call {tom.name.split(" ")[0]} on {tom.phone}
-          </a>
-          <a
-            href={`mailto:${agency.email}?subject=${encodeURIComponent("Home valuation")}`}
-            className="btn border border-ink/40 text-ink hover:border-ink hover:bg-ink/10"
-          >
-            <MailIcon /> Email for a valuation
-          </a>
+        <div className="reveal">
+          <HomeValue />
         </div>
       </div>
     </section>

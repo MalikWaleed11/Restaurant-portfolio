@@ -105,13 +105,14 @@ export function GymCoaching() {
 export function GymTestimonials() {
   return (
     <section aria-labelledby="results-title" className="relative overflow-hidden border-y border-line bg-coal py-24 lg:py-32">
-      <p
+      {/* A huge, faint backdrop word. It's drawn by CSS from data-text, so it
+          stays pure decoration: not text to read or check for contrast. */}
+      <div
         aria-hidden="true"
         data-speed="60"
-        className="text-outline pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 font-display text-[28vw] leading-none whitespace-nowrap text-cream/[0.06] uppercase select-none"
-      >
-        Results
-      </p>
+        data-text="Results"
+        className="text-outline pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 font-display text-[28vw] leading-none whitespace-nowrap text-cream/[0.06] uppercase select-none before:content-[attr(data-text)]"
+      />
       <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
         <GymHeading
           id="results-title"

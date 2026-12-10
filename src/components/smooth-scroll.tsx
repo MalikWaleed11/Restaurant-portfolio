@@ -4,7 +4,7 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { useEffect } from "react";
 import { gsap, MOTION_OK, ScrollTrigger } from "@/lib/gsap";
-import { setLenis } from "@/lib/smooth-scroll";
+import { scrollToElement, setLenis } from "@/lib/smooth-scroll";
 
 /**
  * Smooth, weighted scrolling with Lenis on every page. It runs on GSAP's
@@ -55,7 +55,7 @@ function run() {
 
     e.preventDefault();
     if (location.hash !== url.hash) history.pushState(null, "", url.hash);
-    lenis.scrollTo(target);
+    scrollToElement(target);
     focusWithoutScrolling(target);
   };
   document.addEventListener("click", onClick);

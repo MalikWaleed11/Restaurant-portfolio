@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { sendContactMessage, type ContactState } from "@/app/actions";
 import { ArrowRightIcon, CheckIcon } from "@/components/icons";
-import { hireHref, me } from "@/data/portfolio";
+import { hireHref, me, PACKAGE_EVENT } from "@/data/portfolio";
 import { MESSAGE_MAX, NAME_MAX } from "@/lib/contact";
 
 const initialState: ContactState = { status: "idle" };
@@ -25,6 +25,21 @@ function Form({ onReset }: { onReset: () => void }) {
   const formRef = useRef<HTMLFormElement>(null);
   const values = state.status === "error" ? state.values : undefined;
   const errors = state.status === "error" ? state.errors : {};
+
+  // A package's "Ask about" button starts the message for them, unless
+  // they've already written their own.
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const prefill = (event: Event) => {
+      const box = messageRef.current;
+      const text = (event as CustomEvent<string>).detail;
+      if (!box || (box.value.trim() !== "" && box.value !== box.dataset.prefill)) return;
+      box.value = text;
+      box.dataset.prefill = text;
+    };
+    window.addEventListener(PACKAGE_EVENT, prefill);
+    return () => window.removeEventListener(PACKAGE_EVENT, prefill);
+  }, []);
 
   // After a failed attempt, put the cursor in the first field that needs fixing.
   useEffect(() => {
@@ -104,6 +119,7 @@ function Form({ onReset }: { onReset: () => void }) {
         </label>
         <textarea
           {...field("message")}
+          ref={messageRef}
           rows={5}
           maxLength={MESSAGE_MAX}
           required

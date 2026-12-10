@@ -15,6 +15,13 @@ import {
 } from "@/lib/contact";
 import { validateNewsletterSignup } from "@/lib/newsletter";
 import {
+  readOrderForm,
+  validateOrder,
+  type OrderErrors,
+  type OrderInput,
+  type PlacedOrder,
+} from "@/lib/order";
+import {
   readReservationForm,
   validateReservation,
   type FieldErrors,
@@ -67,6 +74,34 @@ export async function requestReservation(
 
   const confirmation = `CS-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
   return { status: "success", confirmation, reservation: result.data };
+}
+
+export type OrderState =
+  | { status: "idle" }
+  | { status: "error"; message: string; errors: OrderErrors; values: OrderInput }
+  | { status: "success"; reference: string; order: PlacedOrder };
+
+/**
+ * Handles a pickup order. Prices and pickup times are worked out again here
+ * from the menu and opening hours, so a changed form can't order a $1 steak.
+ * Like the booking form, it's a demo: nothing is sent to a kitchen.
+ */
+export async function placeOrder(_previous: OrderState, formData: FormData): Promise<OrderState> {
+  if (String(formData.get("company") ?? "") !== "") return { status: "idle" };
+
+  const input = readOrderForm(formData);
+  const result = validateOrder(input, { now: new Date(), hours: site.hours, timeZone: site.timeZone });
+  if (!result.ok) {
+    return {
+      status: "error",
+      message: "Please check the highlighted fields and try again.",
+      errors: result.errors,
+      values: input,
+    };
+  }
+
+  const reference = `PU-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
+  return { status: "success", reference, order: result.data };
 }
 
 export type NewsletterState =
