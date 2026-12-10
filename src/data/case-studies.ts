@@ -15,7 +15,8 @@ import gymTimetable from "@/assets/case-studies/volt-timetable.jpg";
  * matched by slug. Everything here describes what the live site really does.
  *
  * The projects are concept sites, not client work, and each page says so.
- * Speed scores are Google Lighthouse results measured on the live pages; a
+ * Speed scores are Google Lighthouse results for the live project page (on
+ * its default simulated phone), the middle of three runs in each category. A
  * project shows none until they've been measured.
  */
 export type CaseStudy = {
@@ -46,7 +47,7 @@ export type Feature = {
   alt: string;
 };
 
-/** Lighthouse category scores (0–100) for the live page, on a simulated phone. */
+/** Lighthouse category scores (0–100) for the live page, on a simulated phone: the middle of three runs. */
 export type Scores = {
   performance: number;
   accessibility: number;
@@ -122,7 +123,7 @@ export const caseStudies: readonly CaseStudy[] = [
       "Works with a keyboard and screen readers: tabs, the photo viewer and the order panel move focus where you'd expect.",
     ],
     tests: 35,
-    scores: null,
+    scores: { performance: 100, accessibility: 100, bestPractices: 100, seo: 100, measured: "2026-12-10" },
   },
   {
     slug: "volt",
@@ -189,7 +190,7 @@ export const caseStudies: readonly CaseStudy[] = [
       "Works with a keyboard and screen readers, and the motion switches off for anyone who prefers less.",
     ],
     tests: 33,
-    scores: null,
+    scores: { performance: 90, accessibility: 100, bestPractices: 100, seo: 100, measured: "2026-12-10" },
   },
   {
     slug: "marlow-reed",
@@ -263,7 +264,7 @@ export const caseStudies: readonly CaseStudy[] = [
       "Works with a keyboard and screen readers, and the motion switches off for anyone who prefers less.",
     ],
     tests: 37,
-    scores: null,
+    scores: { performance: 90, accessibility: 100, bestPractices: 100, seo: 100, measured: "2026-12-10" },
   },
 ];
 

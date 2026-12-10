@@ -300,8 +300,9 @@ export function SpeedScores({ project, scores }: { project: Project; scores: Sco
     <section aria-labelledby="speed-title" className="border-t border-line py-24 lg:py-36">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <SectionHeading id="speed-title" eyebrow="Speed" title={<>Scores from <em className="text-ember">Google&apos;s own test.</em></>}>
-          Lighthouse, Google&apos;s tool for checking websites, run on the live site on a simulated phone
-          on {longDate(scores.measured)}. Scores move a little from run to run.
+          Lighthouse, Google&apos;s tool for checking websites, run three times on the live site on a
+          simulated phone on {longDate(scores.measured)}. These are the middle scores: they move a
+          little from run to run.
         </SectionHeading>
 
         <ul className="mt-14 grid grid-cols-2 gap-10 sm:grid-cols-4">
