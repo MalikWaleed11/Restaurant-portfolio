@@ -17,6 +17,12 @@ export const me = {
     "Malik Waleed designs and builds fast, animated websites for businesses that want to stand out. See his work and start a project.",
 } as const;
 
+/**
+ * The copyright line in every site's footer. The year is when the sites were
+ * first published, so it stays 2026.
+ */
+export const copyright = `© 2026 ${me.name}`;
+
 /** Opens the visitor's email app with a subject line already filled in. */
 export const hireHref = `mailto:${me.email}?subject=${encodeURIComponent("New website project")}`;
 

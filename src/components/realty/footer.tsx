@@ -1,7 +1,7 @@
 import { GithubIcon } from "@/components/icons";
 import { RealtyLogo } from "@/components/realty/ui";
 import { agency, AREA_ORDER, areas, realtyNav } from "@/data/realty";
-import { me } from "@/data/portfolio";
+import { copyright, me } from "@/data/portfolio";
 
 const phoneHref = `tel:${agency.phone.replace(/\D/g, "")}`;
 
@@ -65,8 +65,8 @@ export function RealtyFooter() {
 
         <div className="mt-16 flex flex-col gap-4 border-t border-line pt-8 text-sm text-stone md:flex-row md:items-center md:justify-between">
           <p className="max-w-2xl">
-            {agency.name} is a fictional agency, designed and built as a
-            portfolio project. Its homes, agents and clients are made up; the
+            {copyright}. {agency.name} is a fictional agency, designed and
+            built as a portfolio project. Its homes, agents and clients are made up; the
             neighborhoods are real. Photography from Unsplash, animation by
             GSAP.{" "}
             <a href="/third-party-notices.txt" className="underline underline-offset-4 hover:text-cream">
