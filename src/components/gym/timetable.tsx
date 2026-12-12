@@ -130,10 +130,12 @@ export function GymTimetable() {
         </GymHeading>
 
         <div className="reveal mt-12 space-y-5">
+          {/* Seven equal columns, so every day fits on a phone with no
+              sideways scrolling. */}
           <div
             role="tablist"
             aria-label="Day of the week"
-            className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-ink p-1.5"
+            className="grid grid-cols-7 gap-0.5 rounded-full border border-line bg-ink p-1 sm:gap-1 sm:p-1.5"
           >
             {WEEK.map((key) => {
               const selected = key === day;
@@ -151,7 +153,7 @@ export function GymTimetable() {
                   tabIndex={selected ? 0 : -1}
                   onClick={() => selectDay(key)}
                   onKeyDown={onTabKeyDown}
-                  className={`relative isolate flex min-w-11 flex-1 flex-col items-center gap-1 rounded-full px-1 pt-2 pb-1.5 text-sm font-bold tracking-wide uppercase transition-colors duration-500 ${
+                  className={`relative isolate flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-full pt-2 pb-1.5 text-xs font-bold uppercase transition-colors duration-500 min-[22rem]:text-sm sm:tracking-wide ${
                     selected ? "text-ink" : "text-cream/70 hover:text-cream"
                   }`}
                 >
