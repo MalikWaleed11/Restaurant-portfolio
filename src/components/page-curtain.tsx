@@ -143,7 +143,7 @@ export function PageCurtain() {
       <div ref={paper} className="absolute inset-0 grid place-items-center px-6 text-center">
         <div className="overflow-hidden py-2">
           <p ref={eyebrow} className="text-xs font-semibold tracking-[0.35em] uppercase opacity-70" />
-          <p ref={title} className="mt-4 font-display text-[clamp(2.75rem,8vw,6.5rem)] leading-none font-light tracking-tight text-balance" />
+          <p ref={title} className="mt-4 font-display text-[clamp(2.75rem,8vw,6.5rem)] leading-none tracking-tight text-balance" />
         </div>
       </div>
     </div>

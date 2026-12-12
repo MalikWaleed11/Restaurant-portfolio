@@ -35,12 +35,17 @@ animated websites for businesses.
   through anyway. No website can tell whether a mailbox at a real provider
   exists, so there's also an optional phone field, added to the email as a
   tap-to-call link.
-- **The same motion system** as the projects: the headline rises line by line,
-  sections fade up as you scroll, and the skills strip reacts to your
-  scrolling. On top of that, the hero's colour glows drift on their own, a
+- **The same motion system** as the projects: the headline's letters fly up
+  one after another, sections fade up as you scroll, and the skills strip
+  reacts to your scrolling. The services are solid blocks of colour that
+  slide sideways while their section holds still. On top of that, the hero's colour glows drift on their own, a
   hand-drawn line draws itself under "remember.", and a round badge turns in
   the corner and glides down to the work. Project screenshots tilt toward
   the mouse (the phone floats the other way) and open the live site.
+- **A bold, modern look on every page**: big, heavy headlines in a modern
+  typeface for each site (Syne on the homepage, a condensed Bricolage
+  Grotesque for the restaurant, Anton for the gym, Inter Tight for the
+  agency), whose letters fly in one after another as they come into view.
 - **Premium touches on every page** (the portfolio and all three projects),
   in each site's own colours:
   - a curtain between pages: following a link to another page, a band in
@@ -54,8 +59,14 @@ animated websites for businesses.
   - cards that light up softly where the pointer is (`data-spotlight`).
 
   Each project also has:
-  - a band of giant words, with small photos set into the line, whose two
-    rows slide in opposite directions as you scroll past (`type-band.tsx`);
+  - a band of giant words, with small photos set into the line, on a solid
+    block of the accent colour, whose two rows slide in opposite directions
+    as you scroll past (`type-band.tsx`);
+  - a row of cards that slides sideways while its section holds still on
+    big screens (`data-hpin`), and keeps working with Tab: a card that's off
+    to the side slides into view when something on it gets focus;
+  - a scroll scene where a small photo grows to fill the screen while two
+    big words slide apart (`expand-scene.tsx`);
   - menu links whose label rolls up on hover or keyboard focus while a copy
     in the accent colour rolls in (`roll-text.tsx`).
 
@@ -94,7 +105,8 @@ the live sites, so retake them when a feature changes.
 A responsive, accessible one-page website for **Cinder & Sorrel**, a fictional
 wood-fired restaurant: React Server Components, server-validated forms, GSAP
 scroll animation, interactive UI built from scratch, and careful attention to
-performance and accessibility.
+performance and accessibility. It has its own look: heavy, condensed
+Bricolage Grotesque headlines in capitals, over dark, with ember orange.
 
 **[View it live](https://malik-waleed-portfolio.vercel.app/work/cinder-sorrel)**
 
@@ -134,9 +146,11 @@ performance and accessibility.
 - **Scroll-spy navigation**: an `IntersectionObserver` highlights the
   section you're reading. On mobile the menu opens full screen.
 - **GSAP animation** throughout:
-  - an intro where the headline rises line by line (SplitText);
-  - section headings that rise into view, and content that fades up in
-    staggered batches (ScrollTrigger);
+  - an intro where the headline's letters fly up one after another;
+  - section headings whose letters fly into view (SplitText), and content
+    that fades up in staggered batches (ScrollTrigger);
+  - signature plates that slide sideways while the section holds still, and
+    a "Come hungry." scene where a photo grows to fill the screen;
   - photo parallax and wipe reveals;
   - numbers that count up;
   - a word strip that speeds up, or reverses, with your scrolling;
@@ -161,8 +175,9 @@ performance and accessibility.
   `gsap.matchMedia()`, so people who prefer reduced motion, or who have
   JavaScript turned off, get the finished page straight away, with normal
   scrolling. Mouse effects only run on devices with a fine pointer.
-- **An intro that doesn't wait for JavaScript**: the hero's words rise and
-  its pieces fade in with CSS animations (`RisingWords` and `data-intro`),
+- **An intro that doesn't wait for JavaScript**: the hero title's letters fly
+  up and its pieces fade in with CSS animations (`RisingTitle` and
+  `data-intro`),
   so they play from the first paint. The intro paragraph is on screen from
   the start, so the page's main content shows straight away on a slow phone.
   GSAP then sets up the scroll animations a few milliseconds at a time, so
@@ -216,6 +231,8 @@ building blocks as the restaurant.
 - **Poster-style motion**: section labels shuffle through random letters
   before settling (GSAP's ScrambleText; screen readers get the real words),
   and class cards glow lime with a band of light sweeping across on hover.
+  The classes slide sideways while their section holds still, and a
+  "No excuses." scene grows a photo of the racks to fill the screen.
 - **Its own theme in one class**: `.theme-volt` in `globals.css` remaps the
   shared colour and font tokens, so the components keep using the same
   utility classes.
@@ -223,7 +240,7 @@ building blocks as the restaurant.
 ## Project 3: Marlow & Reed
 
 A calm, light website for **Marlow & Reed**, a fictional real estate agency in
-San Diego. It has its own look (Instrument Serif and Manrope type on warm
+San Diego. It has its own look (Inter Tight and Manrope type on warm
 paper, with a deep green accent) and is the first project with a light theme.
 The pieces of the page work together: a search in the hero filters the homes,
 any home can send its price to the mortgage calculator, and "Book a viewing"
@@ -272,7 +289,9 @@ fills in the viewing form.
   the first problem, and the home you picked stays picked.
 - **Neighborhood guides and agents**: each neighborhood shows how many homes
   are for sale and from what price, worked out from the listings. Agent cards
-  have photos that wipe into view and sales that count up.
+  have photos that wipe into view and sales that count up. The
+  neighborhoods slide sideways while their section holds still, and a
+  "Welcome home." scene grows a living room to fill the screen.
 - **Flip through a home from its card**: with a mouse, sliding across a
   home's photo shows each of its photos in turn, with bars along the bottom
   showing which one is up. The extra photos only load once the pointer
@@ -373,7 +392,8 @@ src/
 │   ├── type-band.tsx      # Giant words and photos that slide with the scroll (each project picks its own)
 │   ├── roll-text.tsx      # Menu link labels that roll on hover
 │   ├── embers.tsx         # The sparks over the restaurant's hero
-│   ├── rising-words.tsx   # Hero titles whose words rise in (CSS, no JavaScript needed)
+│   ├── rising-words.tsx   # Hero titles whose letters fly in (CSS, no JavaScript needed)
+│   ├── expand-scene.tsx   # A photo that grows to fill the screen as two words slide apart
 │   ├── smooth-scroll.tsx  # Lenis smooth scrolling and in-page link glides
 │   └── …                  # One file per restaurant section, shared UI and icons
 ├── data/

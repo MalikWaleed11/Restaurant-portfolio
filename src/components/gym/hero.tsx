@@ -4,7 +4,7 @@ import { ArrowRightIcon, BoltIcon } from "@/components/icons";
 import { OpenStatusBadge } from "@/components/open-status";
 import { gym, marqueeWords, timetable } from "@/data/gym";
 import { toMinutes } from "@/lib/hours";
-import { RisingWords } from "@/components/rising-words";
+import { RisingTitle } from "@/components/rising-words";
 
 const weekdayHours = gym.hours.mon[0];
 const hoursOpen = (toMinutes(weekdayHours.close) - toMinutes(weekdayHours.open)) / 60;
@@ -42,14 +42,12 @@ export function GymHero() {
         <div data-intro="1">
           <OpenStatusBadge hours={gym.hours} timeZone={gym.timeZone} className="!py-1.5 text-xs" />
         </div>
-        <h1
+        <RisingTitle
           id="hero-title"
           className="mt-5 max-w-5xl font-display text-[clamp(4.25rem,20vw,12rem)] leading-[0.88] text-balance uppercase"
         >
-          <RisingWords>
-            Stronger every <span className="text-volt">week.</span>
-          </RisingWords>
-        </h1>
+          Stronger every <span className="text-volt">week.</span>
+        </RisingTitle>
         <p className="mt-6 max-w-lg text-lg leading-relaxed text-pretty text-cream/80">
           Coached classes, personal training and an open gym from 5am in East
           Austin. Your first week is on us.

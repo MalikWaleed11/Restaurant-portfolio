@@ -35,7 +35,7 @@ export function Work() {
             <p className="font-display text-lg text-ember tabular-nums">
               {String(projects.length + 1).padStart(2, "0")} — Your business?
             </p>
-            <h3 className="mt-2 font-display text-3xl font-light text-balance">
+            <h3 className="mt-2 font-display text-3xl text-balance">
               Your website could be next.
             </h3>
             <p className="mt-2 max-w-xl text-pretty text-stone">
@@ -95,7 +95,7 @@ function ProjectCard({ project, number }: { project: Project; number: number }) 
         <p className="font-display text-lg text-ember tabular-nums">
           {String(number).padStart(2, "0")} — {project.kind}
         </p>
-        <h3 id={titleId} className="mt-3 font-display text-4xl font-light sm:text-5xl">
+        <h3 id={titleId} className="mt-3 font-display text-4xl sm:text-5xl">
           {project.name}
         </h3>
         <p className="mt-4 leading-relaxed text-pretty text-stone">{project.summary}</p>

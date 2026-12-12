@@ -45,7 +45,7 @@ export function Chef() {
           <h2
             id="chef-title"
             data-split
-            className="mt-4 font-display text-4xl leading-[1.05] font-light text-balance sm:text-5xl"
+            className="mt-4 font-display text-4xl leading-[1.05] text-balance sm:text-5xl"
           >
             &ldquo;Fire is the oldest ingredient we have.&rdquo;
           </h2>

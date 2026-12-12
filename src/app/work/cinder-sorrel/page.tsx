@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import sharedPlates from "@/assets/images/shared-plates.jpg";
 import { Chef } from "@/components/chef";
 import { Gallery } from "@/components/gallery";
 import { HearthWords } from "@/components/hearth-words";
 import { Hero, Marquee } from "@/components/hero";
+import { ExpandScene } from "@/components/expand-scene";
 import { MadeBy } from "@/components/made-by";
 import { MenuSection } from "@/components/menu-section";
 import { OrderBar } from "@/components/order/order-bar";
@@ -83,6 +85,7 @@ export default function CinderAndSorrel() {
         <Gallery />
         <PrivateDining />
         <Testimonials />
+        <ExpandScene image={sharedPlates} words={["Come", "hungry."]} />
         <Reservation />
         <Visit />
       </main>

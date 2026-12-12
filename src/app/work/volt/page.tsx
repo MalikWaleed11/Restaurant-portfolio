@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import spaceRacks from "@/assets/gym/space-racks.jpg";
 import { GymClasses } from "@/components/gym/classes";
 import { GymCoaching, GymTestimonials } from "@/components/gym/coaching";
 import { GymHeader } from "@/components/gym/header";
@@ -9,6 +10,7 @@ import { GymTimetable } from "@/components/gym/timetable";
 import { GymTrial } from "@/components/gym/trial";
 import { GymWords } from "@/components/gym/words";
 import { GymFooter, GymVisit } from "@/components/gym/visit";
+import { ExpandScene } from "@/components/expand-scene";
 import { MadeBy } from "@/components/made-by";
 import { PageMotion } from "@/components/page-motion";
 import { gym, plans } from "@/data/gym";
@@ -70,6 +72,7 @@ export default function Volt() {
         <GymMarquee />
         <GymClasses />
         <GymTimetable />
+        <ExpandScene image={spaceRacks} words={["No", "excuses."]} />
         <GymCoaching />
         <GymTestimonials />
         <GymWords />

@@ -103,7 +103,7 @@ export const caseStudies: readonly CaseStudy[] = [
     ],
     design: {
       summary:
-        "Warm and dark, like the dining room at night: an ember orange for anything you can tap, cream text, a soft film grain over the photos and an elegant serif for the headlines.",
+        "Warm and dark, like the dining room at night: an ember orange for anything you can tap, cream text, a soft film grain over the photos and a heavy, condensed grotesque for the headlines.",
       palette: [
         { name: "Charcoal", hex: "#0f0d0b" },
         { name: "Cream", hex: "#f4ecdd" },
@@ -111,7 +111,7 @@ export const caseStudies: readonly CaseStudy[] = [
         { name: "Thyme", hex: "#9db387" },
       ],
       fonts: [
-        { name: "Fraunces", use: "Headlines" },
+        { name: "Bricolage Grotesque", use: "Headlines" },
         { name: "Geist", use: "Everything else" },
       ],
     },
@@ -244,7 +244,7 @@ export const caseStudies: readonly CaseStudy[] = [
     ],
     design: {
       summary:
-        "Light and calm, like a well-staged home: warm paper, a deep green for anything you can tap, a touch of brown and a fine, slightly condensed serif.",
+        "Light and calm, like a well-staged home: warm paper, a deep green for anything you can tap, a touch of brown and a tight, modern grotesque for the headlines.",
       palette: [
         { name: "Paper", hex: "#f6f2ec" },
         { name: "Ink", hex: "#1c2320" },
@@ -252,7 +252,7 @@ export const caseStudies: readonly CaseStudy[] = [
         { name: "Walnut", hex: "#8a5a2b" },
       ],
       fonts: [
-        { name: "Instrument Serif", use: "Headlines and prices" },
+        { name: "Inter Tight", use: "Headlines and prices" },
         { name: "Manrope", use: "Everything else" },
       ],
     },

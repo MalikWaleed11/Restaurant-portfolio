@@ -40,7 +40,7 @@ export function Packages() {
                 <p className="font-display text-lg text-ember tabular-nums" aria-hidden="true">
                   {String(i + 1).padStart(2, "0")}
                 </p>
-                <h3 className="mt-4 font-display text-4xl font-light">{pkg.name}</h3>
+                <h3 className="mt-4 font-display text-4xl">{pkg.name}</h3>
                 <p className="mt-3 text-lg leading-snug text-pretty text-cream/90">{pkg.tagline}</p>
                 <p className="mt-3 text-sm text-pretty text-stone">
                   <span className="font-semibold text-cream/80">Best for:</span> {pkg.bestFor}

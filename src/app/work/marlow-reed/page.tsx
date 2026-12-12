@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import livingBright from "@/assets/realty/living-bright.jpg";
+import { ExpandScene } from "@/components/expand-scene";
 import { MadeBy } from "@/components/made-by";
 import { PageMotion } from "@/components/page-motion";
 import { Agents, SellBand } from "@/components/realty/agents";
@@ -71,6 +73,7 @@ export default function MarlowReed() {
         <Neighborhoods />
         <AreaWords />
         <MortgageCalculator />
+        <ExpandScene image={livingBright} words={["Welcome", "home."]} />
         <Agents />
         <SellBand />
         <Contact />

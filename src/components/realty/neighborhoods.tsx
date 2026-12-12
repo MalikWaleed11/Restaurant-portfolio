@@ -9,7 +9,7 @@ import { areaSummary, plural, shortPrice } from "@/lib/listings";
 
 export function Neighborhoods() {
   return (
-    <section id="neighborhoods" aria-labelledby="neighborhoods-title" className="border-y border-line bg-coal py-24 lg:py-32">
+    <section id="neighborhoods" data-hpin aria-labelledby="neighborhoods-title" className="overflow-x-clip border-y border-line bg-coal py-24 lg:py-32">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <RealtyHeading
           id="neighborhoods-title"
@@ -25,12 +25,12 @@ export function Neighborhoods() {
           gets the afternoon sun and where the good tacos are.
         </RealtyHeading>
 
-        <ul className="mt-14 grid gap-6 sm:grid-cols-2">
+        <ul data-hpin-track className="mt-14 grid gap-6 sm:grid-cols-2 hpin:relative hpin:flex hpin:snap-x hpin:snap-mandatory hpin:overflow-x-auto hpin:pb-12">
           {AREA_ORDER.map((id, i) => {
             const area = areas[id];
             const { count, from } = areaSummary(listings, id);
             return (
-              <li key={id} className={`reveal ${i % 2 === 1 ? "sm:translate-y-12" : ""}`}>
+              <li key={id} className={`reveal hpin:w-[clamp(26rem,40vw,38rem)] hpin:shrink-0 hpin:snap-start ${i % 2 === 1 ? "sm:translate-y-12" : ""}`}>
                 <article data-spotlight className="group overflow-hidden rounded-3xl border border-line bg-white transition-colors duration-500">
                   <div data-clip className="relative aspect-[16/10] overflow-hidden">
                     <Image
@@ -71,22 +71,27 @@ export function Neighborhoods() {
   );
 }
 
-/** The four areas in big type, each with its photo, sliding past with the scroll. */
+/**
+ * The four areas in big type, each with its photo, sliding past with the
+ * scroll, on a block of the agency's green.
+ */
 export function AreaWords() {
   const [first, second, third, fourth] = AREA_ORDER.map((id) => areas[id]);
   return (
     <TypeBand
-      typeClassName="font-display text-[clamp(3.5rem,9.5vw,9rem)] tracking-tight text-cream"
+      block
+      className="py-14 lg:py-20"
+      typeClassName="font-display text-[clamp(3.5rem,9.5vw,9rem)] tracking-tight"
       rows={[
         [
           { word: first.name, image: first.photo.src },
-          { word: second.name, image: second.photo.src, tone: "accent" },
+          { word: second.name, image: second.photo.src, tone: "hollow" },
           { word: "Sea air", image: farmhousePorch },
         ],
         [
-          { word: third.name, image: third.photo.src, tone: "accent" },
+          { word: third.name, image: third.photo.src, tone: "hollow" },
           { word: fourth.name, image: fourth.photo.src },
-          { word: "Home", image: craftsmanPalms, tone: "accent" },
+          { word: "Home", image: craftsmanPalms, tone: "hollow" },
         ],
       ]}
     />

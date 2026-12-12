@@ -23,6 +23,18 @@ export function scrollToElement(el: HTMLElement) {
   lenis.scrollTo(el);
 }
 
+/** Jumps the page straight to a scroll position, keeping Lenis in step. */
+export function jumpTo(y: number) {
+  if (lenis) {
+    // The page may just have grown (a held section adds scroll room), and
+    // Lenis only notices later; it would stop at the old bottom.
+    lenis.resize();
+    lenis.scrollTo(y, { immediate: true, force: true });
+  } else {
+    window.scrollTo({ top: y, behavior: "instant" });
+  }
+}
+
 /** Freezes the page behind a full-screen menu. */
 export function lockScroll() {
   document.body.style.overflow = "hidden";

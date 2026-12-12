@@ -3,9 +3,12 @@ import { ContactForm } from "@/components/portfolio/contact-form";
 import { SectionHeading } from "@/components/ui";
 import { me, services, steps } from "@/data/portfolio";
 
+// Solid blocks of colour, taking turns.
+const cardTones = ["bg-ember text-ink", "bg-cream text-ink", "border border-line bg-ash text-cream"];
+
 export function Services() {
   return (
-    <section id="services" aria-labelledby="services-title" className="border-y border-line bg-coal py-24 lg:py-36">
+    <section id="services" data-hpin aria-labelledby="services-title" className="overflow-x-clip border-y border-line bg-coal py-24 lg:py-36">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <SectionHeading
           id="services-title"
@@ -20,14 +23,20 @@ export function Services() {
           the whole way.
         </SectionHeading>
 
-        <ul className="mt-16 grid gap-px overflow-hidden rounded-[2rem] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+        <ul
+          data-hpin-track
+          className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 hpin:relative hpin:flex hpin:snap-x hpin:snap-mandatory hpin:overflow-x-auto hpin:gap-6"
+        >
           {services.map((service, i) => (
-            <li key={service.title} data-spotlight className="reveal bg-coal p-8 lg:p-10">
-              <p className="font-display text-lg text-ember tabular-nums" aria-hidden="true">
+            <li
+              key={service.title}
+              className={`reveal flex min-h-80 flex-col rounded-[2rem] p-8 transition-transform duration-500 pointer-fine:hover:-translate-y-2 lg:p-10 hpin:min-h-[28rem] hpin:w-[clamp(22rem,34vw,30rem)] hpin:shrink-0 hpin:snap-start ${cardTones[i % cardTones.length]}`}
+            >
+              <p className="font-display text-7xl leading-none tabular-nums hpin:text-8xl" aria-hidden="true">
                 {String(i + 1).padStart(2, "0")}
               </p>
-              <h3 className="mt-8 font-display text-2xl leading-tight">{service.title}</h3>
-              <p className="mt-3 leading-relaxed text-pretty text-stone">{service.text}</p>
+              <h3 className="mt-auto pt-12 font-display text-3xl leading-tight text-balance">{service.title}</h3>
+              <p className="mt-3 leading-relaxed text-pretty opacity-80">{service.text}</p>
             </li>
           ))}
         </ul>
@@ -45,7 +54,7 @@ export function About() {
           <h2
             id="about-title"
             data-split
-            className="mt-4 font-display text-4xl leading-[1.05] font-light text-balance sm:text-5xl"
+            className="mt-4 font-display text-4xl leading-[1.05] text-balance sm:text-5xl"
           >
             Hi, I&apos;m Malik. I sweat the <em className="text-ember">details.</em>
           </h2>
@@ -106,7 +115,7 @@ export function Contact() {
           <h2
             id="contact-title"
             data-split
-            className="mt-4 font-display text-5xl leading-[1.02] font-light text-balance sm:text-6xl"
+            className="mt-4 font-display text-5xl leading-[1.02] text-balance sm:text-6xl"
           >
             Have a project <em className="text-ember">in mind?</em>
           </h2>
@@ -144,7 +153,7 @@ export function PortfolioFooter() {
       <p
         aria-hidden="true"
         data-wordmark
-        className="-mb-[2.4vw] text-center font-display text-[15vw] leading-none font-light tracking-tight whitespace-nowrap text-cream/[0.07] select-none"
+        className="-mb-[2vw] text-center font-display text-[12.6vw] leading-none tracking-tight whitespace-nowrap text-cream/[0.07] select-none"
       >
         {me.name}
       </p>

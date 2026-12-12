@@ -15,7 +15,7 @@ export function SiteFooter() {
             <p className="eyebrow">Seasonal letters</p>
             <h2
               id="newsletter-title"
-              className="mt-4 font-display text-3xl font-light text-balance sm:text-4xl"
+              className="mt-4 font-display text-3xl text-balance sm:text-4xl"
             >
               Hear about new menus first
             </h2>
@@ -101,7 +101,7 @@ export function SiteFooter() {
       <p
         aria-hidden="true"
         data-wordmark
-        className="mt-10 -mb-[2.2vw] text-center font-display text-[12.4vw] leading-none font-light tracking-tight whitespace-nowrap text-cream/[0.07] select-none"
+        className="mt-10 -mb-[2.8vw] text-center font-display text-[16vw] leading-none tracking-tight whitespace-nowrap text-cream/[0.07] select-none"
       >
         {site.name}
       </p>

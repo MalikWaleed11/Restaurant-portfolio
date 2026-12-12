@@ -56,7 +56,7 @@ export function Testimonials() {
                 i === index ? "opacity-100" : "translate-y-4 opacity-0"
               }`}
             >
-              <blockquote className="font-display text-2xl leading-snug font-light text-balance sm:text-4xl">
+              <blockquote className="font-display text-2xl leading-snug font-medium text-balance sm:text-4xl">
                 {t.quote}
               </blockquote>
               <figcaption className="mt-8">
