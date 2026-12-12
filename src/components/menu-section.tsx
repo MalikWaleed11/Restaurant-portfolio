@@ -113,10 +113,12 @@ export function MenuSection() {
         </SectionHeading>
 
         <div className="reveal mt-14 flex flex-col items-center gap-6">
+          {/* Two by two on phones, so every section shows with no sideways
+              scrolling; one row from tablets up. */}
           <div
             role="tablist"
             aria-label="Menu sections"
-            className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-coal p-1.5"
+            className="grid w-full max-w-md grid-cols-2 gap-1 rounded-[1.75rem] border border-line bg-coal p-1.5 sm:flex sm:w-auto sm:max-w-full sm:rounded-full"
           >
             {menu.map((category) => {
               const selected = category.id === activeId;
@@ -135,7 +137,7 @@ export function MenuSection() {
                   tabIndex={selected ? 0 : -1}
                   onClick={() => selectTab(category.id)}
                   onKeyDown={onTabKeyDown}
-                  className={`relative isolate flex shrink-0 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors duration-500 ${
+                  className={`relative isolate flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors duration-500 sm:min-h-0 sm:shrink-0 ${
                     selected ? "text-ink" : "text-cream/70 hover:text-cream"
                   }`}
                 >
