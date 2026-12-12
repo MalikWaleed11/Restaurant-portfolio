@@ -5,6 +5,7 @@ import { sendContactMessage, type ContactState } from "@/app/actions";
 import { ArrowRightIcon, CheckIcon } from "@/components/icons";
 import { hireHref, me, PACKAGE_EVENT } from "@/data/portfolio";
 import { MESSAGE_MAX, NAME_MAX } from "@/lib/contact";
+import { suggestEmail } from "@/lib/email-suggest";
 
 const initialState: ContactState = { status: "idle" };
 
@@ -25,6 +26,25 @@ function Form({ onReset }: { onReset: () => void }) {
   const formRef = useRef<HTMLFormElement>(null);
   const values = state.status === "error" ? state.values : undefined;
   const errors = state.status === "error" ? state.errors : {};
+
+  // "Did you mean jamie@gmail.com?" for an email typed as "jamie@gmial.com".
+  // It checks the address when the visitor leaves the field, and the one the
+  // server sent back after a failed attempt.
+  const emailRef = useRef<HTMLInputElement>(null);
+  const [typedEmail, setTypedEmail] = useState<string | null>(null);
+  const [checkedState, setCheckedState] = useState(state);
+  if (checkedState !== state) {
+    setCheckedState(state);
+    setTypedEmail(null);
+  }
+  const suggestion = suggestEmail(typedEmail ?? values?.email ?? "");
+  const acceptSuggestion = () => {
+    const input = emailRef.current;
+    if (!input || !suggestion) return;
+    input.value = suggestion;
+    setTypedEmail(suggestion);
+    input.focus();
+  };
 
   // A package's "Ask about" button starts the message for them, unless
   // they've already written their own.
@@ -79,7 +99,7 @@ function Form({ onReset }: { onReset: () => void }) {
         </p>
       )}
 
-      <div>
+      <div className="sm:col-span-2">
         <label htmlFor={`${id}-name`} className="mb-2 block text-sm font-medium">
           Your name
         </label>
@@ -101,6 +121,7 @@ function Form({ onReset }: { onReset: () => void }) {
         </label>
         <input
           {...field("email")}
+          ref={emailRef}
           type="email"
           inputMode="email"
           autoComplete="email"
@@ -109,8 +130,49 @@ function Form({ onReset }: { onReset: () => void }) {
           required
           defaultValue={values?.email}
           placeholder="you@example.com"
+          onChange={() => setTypedEmail("")}
+          onBlur={(e) => setTypedEmail(e.target.value)}
         />
         {errorText("email")}
+        <p aria-live="polite" className="text-sm text-stone">
+          {suggestion && (
+            <span className="mt-2 block">
+              Did you mean{" "}
+              <button
+                type="button"
+                onClick={acceptSuggestion}
+                className="font-medium break-all text-cream underline decoration-ember underline-offset-4 hover:text-ember"
+              >
+                {suggestion}
+              </button>
+              ?
+            </span>
+          )}
+        </p>
+      </div>
+
+      <div>
+        <label htmlFor={`${id}-phone`} className="mb-2 flex items-baseline justify-between text-sm font-medium">
+          Your phone
+          <span className="text-xs font-normal text-stone">Optional</span>
+        </label>
+        <input
+          {...field("phone")}
+          aria-describedby={errors.phone ? `${id}-phone-error` : `${id}-phone-hint`}
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          maxLength={30}
+          defaultValue={values?.phone}
+          placeholder="+1 555 123 4567"
+        />
+        {errors.phone ? (
+          errorText("phone")
+        ) : (
+          <p id={`${id}-phone-hint`} className="mt-2 text-sm text-stone">
+            In case my email reply doesn&apos;t reach you.
+          </p>
+        )}
       </div>
 
       <div className="sm:col-span-2">

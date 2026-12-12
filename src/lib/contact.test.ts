@@ -3,6 +3,7 @@ import {
   composeContactEmail,
   describeContactSetup,
   findResendKey,
+  isValidPhone,
   MESSAGE_MAX,
   NAME_MAX,
   readContactForm,
@@ -12,6 +13,7 @@ import {
 const good = {
   name: "Jamie Rivera",
   email: "jamie@example.com",
+  phone: "",
   message: "I run a small bakery and need a new website.",
 };
 
@@ -20,6 +22,7 @@ describe("validateContactMessage", () => {
     const result = validateContactMessage({
       name: "  Jamie \n Rivera ",
       email: " Jamie@Example.com ",
+      phone: " +1 (555)  123-4567 ",
       message: "  Hello there,\r\nI need a website.  ",
     });
     expect(result).toEqual({
@@ -27,13 +30,14 @@ describe("validateContactMessage", () => {
       data: {
         name: "Jamie Rivera",
         email: "jamie@example.com",
+        phone: "+1 (555) 123-4567",
         message: "Hello there,\nI need a website.",
       },
     });
   });
 
   it("flags every empty field at once", () => {
-    const result = validateContactMessage({ name: " ", email: "", message: "  " });
+    const result = validateContactMessage({ name: " ", email: "", phone: "", message: "  " });
     expect(result).toEqual({
       ok: false,
       errors: {
@@ -49,6 +53,14 @@ describe("validateContactMessage", () => {
     expect(result).toEqual({
       ok: false,
       errors: { email: "That doesn't look like an email address." },
+    });
+  });
+
+  it("leaves the phone number optional, but checks one that's given", () => {
+    expect(validateContactMessage({ ...good, phone: "  " }).ok).toBe(true);
+    expect(validateContactMessage({ ...good, phone: "call me maybe" })).toEqual({
+      ok: false,
+      errors: { phone: "That doesn't look like a phone number." },
     });
   });
 
@@ -70,12 +82,26 @@ describe("validateContactMessage", () => {
   });
 });
 
+describe("isValidPhone", () => {
+  it("accepts numbers written the usual ways", () => {
+    for (const phone of ["5551234567", "(555) 123-4567", "+1 555.123.4567", "+44 20 7946 0958", "+92 300 1234567"]) {
+      expect(isValidPhone(phone), phone).toBe(true);
+    }
+  });
+
+  it("rejects letters, too few digits and too many", () => {
+    for (const phone of ["555-CALL-NOW", "123 45", "--- --- ----", "1234567890123456", "555 1234 ext 5"]) {
+      expect(isValidPhone(phone), phone).toBe(false);
+    }
+  });
+});
+
 describe("readContactForm", () => {
-  it("reads the three fields, treating missing ones as empty", () => {
+  it("reads the four fields, treating missing ones as empty", () => {
     const form = new FormData();
     form.set("name", "Jamie");
     form.set("email", "jamie@example.com");
-    expect(readContactForm(form)).toEqual({ name: "Jamie", email: "jamie@example.com", message: "" });
+    expect(readContactForm(form)).toEqual({ name: "Jamie", email: "jamie@example.com", phone: "", message: "" });
   });
 });
 
@@ -88,10 +114,20 @@ describe("composeContactEmail", () => {
     expect(email.html).toContain(good.message);
   });
 
+  it("adds the phone number, as a link to call, only when one was given", () => {
+    expect(composeContactEmail(good).text).not.toContain("Phone");
+    expect(composeContactEmail(good).html).not.toContain("tel:");
+    const email = composeContactEmail({ ...good, phone: "+1 (555) 123-4567" });
+    expect(email.text).toContain("Phone: +1 (555) 123-4567");
+    expect(email.html).toContain('<a href="tel:+15551234567"');
+    expect(email.html).toContain(">+1 (555) 123-4567</a>");
+  });
+
   it("escapes anything that looks like HTML", () => {
     const email = composeContactEmail({
       name: "<b>Eve</b>",
       email: "eve@example.com",
+      phone: "",
       message: `<script>alert("hi")</script> & <a href='x'>link</a>`,
     });
     expect(email.html).not.toContain("<script>");

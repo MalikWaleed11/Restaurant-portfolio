@@ -13,6 +13,7 @@ import {
   type ContactErrors,
   type ContactInput,
 } from "@/lib/contact";
+import { canReceiveMail } from "@/lib/mail-domain";
 import { validateNewsletterSignup } from "@/lib/newsletter";
 import {
   readOrderForm,
@@ -164,6 +165,17 @@ export async function sendContactMessage(
       status: "error",
       message: "Please check the highlighted fields and try again.",
       errors: result.errors,
+      values,
+    };
+  }
+
+  // An address whose domain can't take email would only bounce my reply.
+  const domain = result.data.email.slice(result.data.email.lastIndexOf("@") + 1);
+  if (!(await canReceiveMail(domain))) {
+    return {
+      status: "error",
+      message: "Please check the highlighted fields and try again.",
+      errors: { email: `Email can't be delivered to “${domain}”. Please check for a typo.` },
       values,
     };
   }
