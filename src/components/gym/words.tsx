@@ -6,10 +6,15 @@ import spaceRacks from "@/assets/gym/space-racks.jpg";
 import trial from "@/assets/gym/trial.jpg";
 import { TypeBand } from "@/components/type-band";
 
-/** The gym's motto in giant poster type that slides past with the scroll. */
+/**
+ * The gym's motto in giant poster type that slides past with the scroll, on
+ * a block of the gym's lime.
+ */
 export function GymWords() {
   return (
     <TypeBand
+      block
+      className="py-14 lg:py-20"
       typeClassName="font-display text-[clamp(4rem,13vw,12rem)] uppercase"
       rows={[
         [

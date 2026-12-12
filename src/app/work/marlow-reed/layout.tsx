@@ -1,13 +1,11 @@
 import type { Viewport } from "next";
-import { Instrument_Serif, Manrope } from "next/font/google";
+import { Inter_Tight, Manrope } from "next/font/google";
 
-// The agency's own type: a fine, slightly condensed serif for headlines and
-// a clean geometric sans for prices, details and forms.
-const display = Instrument_Serif({
+// The agency's own type: a tight, modern grotesque for headlines and prices,
+// and a clean geometric sans for details and forms.
+const display = Inter_Tight({
   variable: "--font-realty-display",
   subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
 });
 
 const body = Manrope({

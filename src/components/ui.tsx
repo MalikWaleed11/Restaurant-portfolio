@@ -8,7 +8,7 @@ export function Logo({ className = "" }: { className?: string }) {
       <FlameIcon className="animate-flicker text-2xl text-ember" />
       <span className="font-display text-xl tracking-tight">
         {site.name.split(" & ")[0]}
-        <span className="text-ember italic"> &amp; </span>
+        <span className="text-ember"> &amp; </span>
         {site.name.split(" & ")[1]}
       </span>
     </span>
@@ -38,7 +38,7 @@ export function SectionHeading({
       <h2
         id={id}
         data-split
-        className="mt-4 font-display text-4xl leading-[1.05] font-light text-balance sm:text-5xl"
+        className="mt-4 font-display text-4xl leading-[1.05] text-balance sm:text-5xl"
       >
         {title}
       </h2>

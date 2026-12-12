@@ -4,7 +4,7 @@ import { Embers } from "@/components/embers";
 import { ArrowDownIcon, ArrowRightIcon } from "@/components/icons";
 import { OpenStatusBadge } from "@/components/open-status";
 import { site } from "@/data/site";
-import { RisingWords } from "@/components/rising-words";
+import { RisingTitle } from "@/components/rising-words";
 
 export function Hero() {
   return (
@@ -44,14 +44,12 @@ export function Hero() {
         <p data-intro="1" className="eyebrow">
           {site.tagline} · {site.address.city}
         </p>
-        <h1
+        <RisingTitle
           id="hero-title"
-          className="mt-6 max-w-4xl font-display text-5xl leading-[0.95] font-light text-balance sm:text-7xl lg:text-8xl"
+          className="mt-6 max-w-5xl font-display text-[clamp(3.25rem,9vw,9rem)] leading-[0.9] text-balance uppercase"
         >
-          <RisingWords>
-            Cooked over fire, <em className="text-ember">served</em> with heart.
-          </RisingWords>
-        </h1>
+          Cooked over fire, <em className="text-ember">served</em> with heart.
+        </RisingTitle>
         <p className="mt-8 max-w-xl text-lg leading-relaxed text-pretty text-cream/80">
           Seasonal plates from Pacific Northwest farms, cooked in an open
           oak-and-cherry hearth and paired with natural wines from small
@@ -101,7 +99,7 @@ export function Marquee() {
   // The list is rendered twice so the -50% translate loops seamlessly.
   return (
     <div className="overflow-hidden border-y border-line bg-coal py-5" aria-hidden="true">
-      <div data-marquee className="flex w-max animate-marquee gap-12 pr-12 font-display text-2xl text-cream/80 italic">
+      <div data-marquee className="flex w-max animate-marquee gap-12 pr-12 font-display text-2xl text-cream/80 uppercase">
         {[...marqueeWords, ...marqueeWords].map((word, i) => (
           <span key={i} className="flex items-center gap-12 whitespace-nowrap">
             {word}

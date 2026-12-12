@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Geist } from "next/font/google";
+import { Geist, Syne } from "next/font/google";
 import { Cursor } from "@/components/cursor";
 import { PageCurtain } from "@/components/page-curtain";
 import { SmoothScroll } from "@/components/smooth-scroll";
@@ -7,10 +7,10 @@ import { me } from "@/data/portfolio";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
-const heading = Fraunces({
+// A wide, confident grotesque for headlines, and a plain sans for reading.
+const heading = Syne({
   variable: "--font-heading",
   subsets: ["latin"],
-  axes: ["SOFT", "opsz"],
 });
 
 const body = Geist({

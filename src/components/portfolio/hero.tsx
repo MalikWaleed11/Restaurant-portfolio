@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { ArrowRightIcon } from "@/components/icons";
 import { me, skills } from "@/data/portfolio";
-import { RisingWords } from "@/components/rising-words";
+import { RisingTitle } from "@/components/rising-words";
 
 export function PortfolioHero() {
   return (
@@ -45,18 +45,16 @@ export function PortfolioHero() {
           Available for new projects
         </p>
 
-        <h1
+        <RisingTitle
           id="hero-title"
-          className="mt-8 max-w-5xl font-display text-[clamp(3rem,9vw,7.25rem)] leading-[0.98] font-light tracking-tight text-balance"
+          className="mt-8 max-w-6xl font-display text-[clamp(3rem,9.4vw,8.25rem)] leading-[0.96] text-balance"
         >
-          <RisingWords>
-            I design &amp; build websites people{" "}
-            <em className="relative text-ember">
-              remember.
-              <Scribble />
-            </em>
-          </RisingWords>
-        </h1>
+          I design &amp; build websites people{" "}
+          <em className="relative text-ember">
+            remember.
+            <Scribble />
+          </em>
+        </RisingTitle>
 
         <p className="mt-8 max-w-xl text-lg leading-relaxed text-pretty text-stone">
           I&apos;m {me.name}, a web designer and developer. I make fast,
@@ -141,7 +139,7 @@ export function SkillsMarquee() {
   // Rendered twice so the -50% translate loops seamlessly.
   return (
     <div className="overflow-hidden border-y border-line bg-coal py-5" aria-hidden="true">
-      <div data-marquee className="flex w-max animate-marquee gap-12 pr-12 font-display text-2xl text-cream/80 italic">
+      <div data-marquee className="flex w-max animate-marquee gap-12 pr-12 font-display text-2xl text-cream/80 uppercase">
         {[...skills, ...skills].map((skill, i) => (
           <span key={i} className="flex items-center gap-12 whitespace-nowrap">
             {skill}

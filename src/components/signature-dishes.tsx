@@ -4,7 +4,7 @@ import { signatureDishes } from "@/data/menu";
 
 export function SignatureDishes() {
   return (
-    <section aria-labelledby="signature-title" className="bg-coal py-24 lg:py-32">
+    <section data-hpin aria-labelledby="signature-title" className="overflow-x-clip bg-coal py-24 lg:py-32">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="flex flex-wrap items-end justify-between gap-8">
           <SectionHeading
@@ -21,12 +21,12 @@ export function SignatureDishes() {
           </div>
         </div>
 
-        <ul className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <ul data-hpin-track className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4 hpin:relative hpin:flex hpin:snap-x hpin:snap-mandatory hpin:overflow-x-auto hpin:pb-12">
           {signatureDishes.map((dish, i) => (
             <li
               key={dish.name}
               data-parallax
-              className={`reveal group grain relative aspect-[3/4] overflow-hidden rounded-3xl ${
+              className={`reveal group grain relative aspect-[3/4] overflow-hidden rounded-3xl hpin:w-[clamp(20rem,30vw,28rem)] hpin:shrink-0 hpin:snap-start ${
                 i % 2 === 1 ? "lg:translate-y-12" : ""
               }`}
             >
@@ -37,7 +37,7 @@ export function SignatureDishes() {
                   alt={dish.alt}
                   fill
                   placeholder="blur"
-                  sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                  sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw"
                   className="object-cover"
                 />
               </div>

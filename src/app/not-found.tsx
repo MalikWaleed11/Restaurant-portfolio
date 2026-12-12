@@ -12,7 +12,7 @@ export default function NotFound() {
           {me.name}
           <span className="text-ember">.</span>
         </p>
-        <p className="mt-12 font-display text-8xl font-light text-ember">404</p>
+        <p className="mt-12 font-display text-8xl text-ember">404</p>
         <h1 className="mt-4 font-display text-3xl">This page doesn&apos;t exist.</h1>
         <p className="mt-3 text-stone">It may have moved, or the link has a typo.</p>
         <Link href="/" className="btn btn-primary mt-10">

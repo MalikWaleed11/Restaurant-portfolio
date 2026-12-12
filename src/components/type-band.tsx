@@ -19,6 +19,10 @@ const tones = {
  * slide in opposite directions as the page scrolls past (`data-hscroll` in
  * page-motion.tsx). Each site passes its own words and type style.
  *
+ * With `block`, the band sits on a solid block of the site's accent colour,
+ * with the words in the page's background colour (so the accent tones, and
+ * the outlines of hollow words, turn that colour too).
+ *
  * It's decoration that repeats what the page already says, so screen readers
  * skip it. Without motion the rows simply sit still.
  */
@@ -26,20 +30,25 @@ export function TypeBand({
   rows,
   className = "py-20 lg:py-28",
   typeClassName = "",
+  block = false,
 }: {
   rows: readonly [readonly TypeBandItem[], readonly TypeBandItem[]];
   /** Spacing around the band (replaces the default padding). */
   className?: string;
   /** Font, size and colour of the words. */
   typeClassName?: string;
+  /** Set the band on a block of the accent colour. */
+  block?: boolean;
 }) {
   return (
-    <div aria-hidden="true" className={`overflow-hidden ${className}`}>
+    <div aria-hidden="true" className={`overflow-hidden ${block ? "bg-ember" : ""} ${className}`}>
       {rows.map((row, r) => (
         <div
           key={r}
           data-hscroll={r === 1 ? "right" : "left"}
-          className={`flex w-max items-center gap-[0.28em] leading-[1.05] whitespace-nowrap ${typeClassName} ${
+          className={`flex w-max items-center gap-[0.28em] leading-[1.05] whitespace-nowrap ${
+            block ? "text-ink [--color-ember:var(--color-ink)]" : ""
+          } ${typeClassName} ${
             r === 1 ? "mt-[0.08em] pl-[0.6em]" : ""
           }`}
         >

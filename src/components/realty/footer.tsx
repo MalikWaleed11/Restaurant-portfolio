@@ -84,7 +84,7 @@ export function RealtyFooter() {
       <p
         aria-hidden="true"
         data-wordmark
-        className="mt-10 -mb-[2vw] text-center font-display text-[19vw] leading-[0.85] tracking-tight whitespace-nowrap text-ember/[0.09] select-none"
+        className="mt-10 -mb-[1.5vw] text-center font-display text-[14.6vw] leading-[0.85] tracking-tight whitespace-nowrap text-ember/[0.09] select-none"
       >
         Marlow <em>&amp;</em> Reed
       </p>

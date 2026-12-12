@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { gsap, MOTION_OK, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
+import { jumpTo } from "@/lib/smooth-scroll";
 
 /**
  * Runs the page's scroll animations. Sections stay Server Components and opt
@@ -10,7 +11,7 @@ import { gsap, MOTION_OK, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
  *
  * - `data-intro`     hero and header pieces that fade in on load (in CSS, not
  *                    here: see globals.css)
- * - `data-split`     headings whose lines rise into view
+ * - `data-split`     headings whose letters fly into view
  * - `.reveal`        blocks that fade up as they enter, in staggered batches
  * - `data-parallax`  image containers whose photo drifts while scrolling
  * - `data-speed`     elements that move at a different speed (in px)
@@ -30,6 +31,10 @@ import { gsap, MOTION_OK, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
  *                    digits, with "digits") before settling
  * - `data-timeline`  a timeline whose line fills as it scrolls up the
  *                    screen, lighting each `data-timeline-dot` it passes
+ * - `data-hpin`      a section that holds still on big screens while its
+ *                    `data-hpin-track` row of cards slides sideways
+ * - `data-expand`    a photo that grows to fill the screen as its words
+ *                    slide apart (components/expand-scene.tsx)
  *
  * On top of that, every page gets buttons that lean toward the cursor and a
  * hero that follows the mouse. Scrolling itself is smoothed by Lenis
@@ -45,12 +50,16 @@ export function PageMotion() {
     const mm = gsap.matchMedia();
 
     mm.add(MOTION_OK, (context) => {
+      const landing = keepLandingSection();
       // What's on screen at the start comes first. Elements get a step each.
       const steps: (() => Cleanup)[] = [
+        landing.note,
         heroScroll,
         () => scrollProgress(progressRef.current),
         marquee,
         heroPointer,
+        ...each("[data-hpin]", pinnedGallery),
+        ...each("[data-expand]", expandScene),
         ...each("[data-split]", splitHeading),
         ...each("[data-scrub]", scrubText),
         reveals,
@@ -69,8 +78,13 @@ export function PageMotion() {
         velocitySkew,
         magnetic,
         remeasureOnResize,
-        // Everything is in place, so measure the whole page once.
-        () => ScrollTrigger.refresh(),
+        // Everything is in place, so measure the whole page once, top to
+        // bottom, so the space a held section adds pushes everything below it.
+        () => {
+          ScrollTrigger.sort();
+          ScrollTrigger.refresh();
+          landing.restore();
+        },
       ];
 
       // The steps run a few milliseconds' worth at a time, so a phone can
@@ -150,6 +164,38 @@ function remeasureOnResize() {
   return () => {
     observer.disconnect();
     refresh.kill();
+  };
+}
+
+/**
+ * A page opened at a section (from a link like /#packages) has scrolled
+ * there before a held section above it adds its scroll room, which would
+ * push the section down out of view. So once everything is measured, put
+ * the section back at the top of the screen, unless the visitor has
+ * scrolled, tapped or pressed a key in the meantime.
+ */
+function keepLandingSection() {
+  let interacted = false;
+  const stop = () => {
+    interacted = true;
+  };
+  const events = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+  const unlisten = () => events.forEach((type) => window.removeEventListener(type, stop));
+  return {
+    note() {
+      events.forEach((type) => window.addEventListener(type, stop, { passive: true }));
+      return unlisten;
+    },
+    restore() {
+      unlisten();
+      const id = decodeURIComponent(location.hash.slice(1));
+      const target = id ? document.getElementById(id) : null;
+      if (!target || interacted) return;
+      // Where a jump to it puts it: below the header (the page's scroll padding).
+      const gap = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const offset = target.getBoundingClientRect().top - gap;
+      if (Math.abs(offset) > 2) jumpTo(window.scrollY + offset);
+    },
   };
 }
 
@@ -242,17 +288,23 @@ function heroPointer() {
   return () => mm.revert();
 }
 
+/**
+ * Section headings fly in letter by letter as they scroll into view, each
+ * line in its own mask. However long the heading, its letters all set off
+ * within about 0.7 seconds.
+ */
 function splitHeading(heading: HTMLElement) {
   SplitText.create(heading, {
-    type: "lines",
+    type: "lines, words, chars",
     mask: "lines",
     linesClass: "split-line",
     autoSplit: true,
     onSplit: (self) =>
-      gsap.from(self.lines, {
-        yPercent: 110,
-        duration: 1.1,
-        stagger: 0.1,
+      gsap.from(self.chars, {
+        yPercent: 120,
+        rotate: 12,
+        duration: 1,
+        stagger: Math.min(0.03, 0.7 / self.chars.length),
         ease: "power4.out",
         scrollTrigger: { trigger: heading, start: "top 88%", once: true },
       }),
@@ -476,6 +528,82 @@ function sideScroll(row: HTMLElement) {
       },
     },
   );
+}
+
+/**
+ * On big screens, a row of cards slides sideways while its section holds
+ * still: scrolling down moves the row left until its last card lines up with
+ * the section's right edge, then the page carries on. Elsewhere (small
+ * screens, reduced motion, or before this runs) the row is laid out by the
+ * markup's `hpin:` classes and scrolls sideways on its own.
+ */
+function pinnedGallery(section: HTMLElement) {
+  const track = section.querySelector<HTMLElement>("[data-hpin-track]");
+  const items = track ? (Array.from(track.children) as HTMLElement[]) : [];
+  const last = items.at(-1);
+  if (!track || !last) return;
+  const mm = gsap.matchMedia();
+  mm.add("(min-width: 64rem)", () => {
+    track.style.overflow = "visible";
+    track.scrollLeft = 0;
+    // Measured from the cards' places in the row, which the slide doesn't change.
+    const distance = () => Math.max(0, last.offsetLeft + last.offsetWidth - track.clientWidth);
+    const slide = gsap.to(track, {
+      x: () => -distance(),
+      ease: "none",
+      scrollTrigger: {
+        trigger: section,
+        // Hold where the whole row is in view: a tall section once its
+        // bottom reaches the bottom of the screen, a short one centred.
+        start: () => (section.offsetHeight > window.innerHeight ? "bottom bottom" : "center center"),
+        end: () => `+=${distance()}`,
+        pin: true,
+        scrub: 0.6,
+        invalidateOnRefresh: true,
+      },
+    });
+
+    // Tabbing to something on a card that's off to the side scrolls the page
+    // to where that card has slid into view.
+    const reveal = (event: FocusEvent) => {
+      const card = items.find((item) => item.contains(event.target as Node));
+      const trigger = slide.scrollTrigger;
+      if (!card || !trigger || !distance()) return;
+      const box = card.getBoundingClientRect();
+      if (box.left >= 0 && box.right <= window.innerWidth) return;
+      const reach = (card.offsetLeft + card.offsetWidth - track.clientWidth) / distance();
+      jumpTo(trigger.start + gsap.utils.clamp(0, 1, reach) * (trigger.end - trigger.start));
+    };
+    section.addEventListener("focusin", reveal);
+    return () => {
+      section.removeEventListener("focusin", reveal);
+      track.style.overflow = "";
+    };
+  });
+  return () => mm.revert();
+}
+
+/**
+ * While its sticky screen holds still, the scene's photo grows from a small
+ * card to the full screen (zooming out a little as it does) and its two
+ * words slide apart and off the edges. The last stretch holds the full photo.
+ */
+function expandScene(scene: HTMLElement) {
+  const image = scene.querySelector<HTMLElement>("[data-expand-image]");
+  const photo = image?.querySelector("img");
+  const left = scene.querySelector('[data-expand-word="left"]');
+  const right = scene.querySelector('[data-expand-word="right"]');
+  if (!image || !photo || !left || !right) return;
+  gsap
+    .timeline({
+      defaults: { ease: "none" },
+      scrollTrigger: { trigger: scene, start: "top top", end: "bottom bottom", scrub: 0.5 },
+    })
+    .fromTo(image, { clipPath: "inset(30% 30% round 32px)" }, { clipPath: "inset(0% 0% round 0px)", duration: 0.75 }, 0)
+    .fromTo(photo, { scale: 1.3 }, { scale: 1, duration: 0.75 }, 0)
+    .to(left, { x: "-60vw", duration: 0.65, ease: "power1.in" }, 0)
+    .to(right, { x: "60vw", duration: 0.65, ease: "power1.in" }, 0)
+    .to({}, { duration: 0.25 });
 }
 
 /**

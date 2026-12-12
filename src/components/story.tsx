@@ -32,7 +32,7 @@ export function Story() {
           <div
             data-clip
             data-speed="50"
-            className="absolute -right-4 -bottom-10 w-1/2 overflow-hidden rounded-3xl border-8 border-ink shadow-2xl sm:-right-8"
+            className="absolute -right-4 -bottom-10 w-1/2 overflow-hidden rounded-3xl border-8 border-ink shadow-2xl sm:-right-6 lg:-right-8"
           >
             <Image
               src={sharedPlates}

@@ -203,7 +203,7 @@ export function MenuSection() {
           className="mt-14"
         >
           {active.note && (
-            <p className="mb-8 text-center font-display text-lg text-stone italic">
+            <p className="mb-8 text-center font-display text-lg text-stone">
               {active.note}
             </p>
           )}

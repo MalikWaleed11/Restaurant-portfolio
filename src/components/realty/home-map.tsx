@@ -84,7 +84,7 @@ export function HomeMap({ homes, onOpen }: { homes: readonly Listing[]; onOpen: 
             I-5
           </text>
           <path data-coast d={COAST} fill="none" stroke="#1f4a3c" strokeOpacity="0.55" strokeWidth="2.5" />
-          <text x="150" y="420" className="fill-[#1f4a3c]/40 font-display text-[30px] italic">
+          <text x="150" y="420" className="fill-[#1f4a3c]/40 font-display text-[30px]">
             Pacific Ocean
           </text>
           <text x="600" y="610" className="fill-[#5c625b] text-[15px] tracking-[0.2em] uppercase">

@@ -8,23 +8,27 @@ import smokedRibs from "@/assets/images/smoked-ribs.jpg";
 import terrace from "@/assets/images/terrace.jpg";
 import { TypeBand } from "@/components/type-band";
 
-/** What goes into the food, in big italic type that slides past with the scroll. */
+/**
+ * What goes into the food, in big type that slides past with the scroll, on
+ * a block of the restaurant's ember orange.
+ */
 export function HearthWords() {
   return (
     <TypeBand
-      className="pt-4 pb-20 lg:pt-6 lg:pb-28"
-      typeClassName="font-display text-[clamp(3.5rem,10vw,9.5rem)] font-light text-cream italic"
+      block
+      className="py-14 lg:py-20"
+      typeClassName="font-display text-[clamp(3.5rem,11vw,10.5rem)] uppercase"
       rows={[
         [
           { word: "Oak", image: smokedRibs },
-          { word: "Cherry", image: salmon, tone: "accent" },
+          { word: "Cherry", image: salmon, tone: "hollow" },
           { word: "Smoke", image: gardenSalad },
-          { word: "Salt", image: sharedPlates, tone: "accent" },
+          { word: "Salt", image: sharedPlates, tone: "hollow" },
         ],
         [
-          { word: "Fire", image: cocktail, tone: "accent" },
+          { word: "Fire", image: cocktail, tone: "hollow" },
           { word: "Bread", image: raspberryCake },
-          { word: "Wine", image: terrace, tone: "accent" },
+          { word: "Wine", image: terrace, tone: "hollow" },
           { word: "Friends", image: interior },
         ],
       ]}

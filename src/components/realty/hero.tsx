@@ -2,7 +2,7 @@ import Image from "next/image";
 import heroImage from "@/assets/realty/hero.jpg";
 import { HeroSearch } from "@/components/realty/hero-search";
 import { agents, agency } from "@/data/realty";
-import { RisingWords } from "@/components/rising-words";
+import { RisingTitle } from "@/components/rising-words";
 
 const homesSold = Object.values(agents).reduce((sum, a) => sum + a.homesSold, 0);
 
@@ -26,14 +26,12 @@ export function RealtyHero() {
         <p data-intro="1" className="text-xs font-semibold tracking-[0.3em] text-white/80 uppercase">
           {agency.address.city} real estate since {agency.founded}
         </p>
-        <h1
+        <RisingTitle
           id="hero-title"
           className="mt-5 max-w-4xl font-display text-[clamp(3.5rem,11vw,8.5rem)] leading-[0.95] tracking-tight text-balance"
         >
-          <RisingWords>
-            Find a home that feels like <em>yours.</em>
-          </RisingWords>
-        </h1>
+          Find a home that feels like <em className="hero-mark">yours.</em>
+        </RisingTitle>
         <p className="mt-6 max-w-xl text-lg leading-relaxed text-pretty text-white/85">
           A small team of local agents who know La Jolla, Point Loma, Encinitas
           and North Park street by street.

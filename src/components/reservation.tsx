@@ -54,7 +54,7 @@ export function Reservation() {
             <p className="eyebrow">Reservations</p>
             <h2
               id="reserve-title"
-              className="mt-4 font-display text-4xl leading-[1.05] font-light sm:text-5xl"
+              className="mt-4 font-display text-4xl leading-[1.05] sm:text-5xl"
             >
               Save yourself a seat by the fire
             </h2>

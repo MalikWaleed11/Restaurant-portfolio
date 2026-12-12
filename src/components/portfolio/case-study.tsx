@@ -1,9 +1,9 @@
-import { Anton, Archivo, Instrument_Serif, Manrope } from "next/font/google";
+import { Anton, Archivo, Bricolage_Grotesque, Inter_Tight, Manrope } from "next/font/google";
 import Link from "next/link";
 import { ArrowRightIcon, CheckIcon, ChevronLeftIcon, GithubIcon } from "@/components/icons";
 import { BrowserShot } from "@/components/portfolio/browser-shot";
 import { PhoneVideo } from "@/components/portfolio/phone-video";
-import { RisingWords } from "@/components/rising-words";
+import { RisingTitle } from "@/components/rising-words";
 import { SectionHeading } from "@/components/ui";
 import type { CaseStudy, Scores } from "@/data/case-studies";
 import type { Project } from "@/data/portfolio";
@@ -18,16 +18,18 @@ import { siteUrl } from "@/lib/site-url";
 // preloaded: a browser only downloads the two a page actually shows.
 const anton = Anton({ subsets: ["latin"], weight: "400", preload: false });
 const archivo = Archivo({ subsets: ["latin"], preload: false });
-const instrumentSerif = Instrument_Serif({ subsets: ["latin"], weight: "400", preload: false });
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], axes: ["wdth"], preload: false });
+const interTight = Inter_Tight({ subsets: ["latin"], preload: false });
 const manrope = Manrope({ subsets: ["latin"], preload: false });
 
 const fontClass: Record<string, string> = {
-  // The restaurant shares the portfolio's own fonts.
-  Fraunces: "font-display",
+  // Set heavy and condensed, the way the restaurant uses it.
+  "Bricolage Grotesque": `${bricolage.className} font-bold [font-stretch:78%]`,
+  // The restaurant's body text is the portfolio's own sans.
   Geist: "font-sans",
   Anton: anton.className,
   Archivo: archivo.className,
-  "Instrument Serif": instrumentSerif.className,
+  "Inter Tight": `${interTight.className} font-semibold tracking-tight`,
   Manrope: manrope.className,
 };
 
@@ -55,12 +57,12 @@ export function CaseStudyHero({ project, study }: { project: Project; study: Cas
         <p data-intro="1" className="eyebrow mt-10">
           Case study · {project.kind}
         </p>
-        <h1
+        <RisingTitle
           id="case-title"
-          className="mt-5 max-w-5xl font-display text-[clamp(3rem,8.5vw,6.75rem)] leading-[0.98] font-light tracking-tight text-balance"
+          className="mt-5 max-w-5xl font-display text-[clamp(3rem,8.5vw,6.75rem)] leading-[0.98] tracking-tight text-balance"
         >
-          <RisingWords>{project.name}</RisingWords>
-        </h1>
+          {project.name}
+        </RisingTitle>
         {/* Shown from the first paint, so it's what the page is measured by. */}
         <p className="mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-stone sm:text-xl">{study.headline}</p>
         <div data-intro="3" className="mt-10 flex flex-wrap gap-3">
@@ -172,7 +174,7 @@ export function Features({ study }: { study: CaseStudy }) {
               </div>
               <div className="reveal">
                 <p className="font-display text-lg text-ember tabular-nums">{String(i + 1).padStart(2, "0")}</p>
-                <h3 className="mt-2 font-display text-3xl font-light text-balance sm:text-4xl">{feature.title}</h3>
+                <h3 className="mt-2 font-display text-3xl text-balance sm:text-4xl">{feature.title}</h3>
                 <p className="mt-4 leading-relaxed text-pretty text-stone">{feature.text}</p>
                 <div data-spotlight className="mt-6 rounded-2xl border border-line bg-coal p-5 transition-colors duration-500 sm:p-6">
                   <p className="text-xs font-semibold tracking-[0.2em] text-thyme uppercase">Why it matters</p>
@@ -254,7 +256,7 @@ export function Build({ project, study }: { project: Project; study: CaseStudy }
           data-spotlight
           className="reveal self-start rounded-[2rem] border border-line bg-ink p-8 transition-colors duration-500 sm:p-10"
         >
-          <p className="font-display text-7xl font-light text-ember tabular-nums">
+          <p className="font-display text-7xl text-ember tabular-nums">
             <span data-count={study.tests}>{study.tests}</span>
           </p>
           <p className="mt-3 text-pretty text-stone">
@@ -370,7 +372,7 @@ export function NextStudy({ project }: { project: Project }) {
       >
         <span>
           <span className="eyebrow block">Next case study</span>
-          <span className="mt-4 block font-display text-5xl leading-none font-light tracking-tight transition group-hover:text-ember sm:text-7xl">
+          <span className="mt-4 block font-display text-5xl leading-none tracking-tight transition group-hover:text-ember sm:text-7xl">
             {project.name}
           </span>
           <span className="mt-3 block text-stone">{project.kind}</span>

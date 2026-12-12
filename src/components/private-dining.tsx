@@ -67,7 +67,7 @@ export function PrivateDining() {
                   <p className="font-display text-lg text-ember tabular-nums">
                     {String(i + 1).padStart(2, "0")} / {String(privateRooms.length).padStart(2, "0")}
                   </p>
-                  <h3 id={`room-${i}`} className="mt-3 font-display text-3xl font-light sm:text-4xl">
+                  <h3 id={`room-${i}`} className="mt-3 font-display text-3xl sm:text-4xl">
                     {room.name}
                   </h3>
                   <p className="mt-4 leading-relaxed text-pretty text-stone">{room.description}</p>

@@ -4,7 +4,7 @@ import { CLASS_ORDER, classTypes } from "@/data/gym";
 
 export function GymClasses() {
   return (
-    <section id="classes" aria-labelledby="classes-title" className="py-24 lg:py-36">
+    <section id="classes" data-hpin aria-labelledby="classes-title" className="overflow-x-clip py-24 lg:py-36">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <GymHeading
           id="classes-title"
@@ -19,11 +19,11 @@ export function GymClasses() {
           stronger week after week instead of just getting tired.
         </GymHeading>
 
-        <ul className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <ul data-hpin-track className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4 hpin:relative hpin:flex hpin:snap-x hpin:snap-mandatory hpin:overflow-x-auto">
           {CLASS_ORDER.map((id, i) => {
             const item = classTypes[id];
             return (
-              <li key={id} className="group">
+              <li key={id} className="group hpin:w-[clamp(20rem,30vw,28rem)] hpin:shrink-0 hpin:snap-start">
                 <div
                   data-clip
                   className="shine relative aspect-[4/5] overflow-hidden rounded-3xl border border-line bg-coal transition-[border-color,box-shadow] duration-500 pointer-fine:group-hover:border-volt/60 pointer-fine:group-hover:shadow-[0_0_48px_-12px_rgb(198_244_50/0.55)]"
@@ -33,7 +33,7 @@ export function GymClasses() {
                     alt={item.alt}
                     fill
                     placeholder="blur"
-                    sizes="(min-width: 1024px) 23vw, (min-width: 640px) 45vw, 90vw"
+                    sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
                     className="object-cover transition duration-700 group-hover:scale-105"
                   />
                   <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent" />
