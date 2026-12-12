@@ -1,7 +1,7 @@
 import { GithubIcon } from "@/components/icons";
 import { ContactForm } from "@/components/portfolio/contact-form";
 import { SectionHeading } from "@/components/ui";
-import { me, services, steps } from "@/data/portfolio";
+import { copyright, me, services, steps } from "@/data/portfolio";
 
 // Solid blocks of colour, taking turns.
 const cardTones = ["bg-ember text-ink", "bg-cream text-ink", "border border-line bg-ash text-cream"];
@@ -142,7 +142,7 @@ export function PortfolioFooter() {
     <footer className="overflow-hidden border-t border-line">
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-10 text-sm text-stone md:flex-row md:items-center md:justify-between lg:px-10">
         <p>
-          {me.name} · {me.role}
+          {copyright} · {me.role}
         </p>
         <a href={me.repo} className="inline-flex items-center gap-2 transition hover:text-cream">
           <GithubIcon className="text-lg" />

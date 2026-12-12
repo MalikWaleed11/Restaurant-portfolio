@@ -4,7 +4,7 @@ import { ClockIcon, GithubIcon, MailIcon, PhoneIcon, PinIcon } from "@/component
 import { GymHeading, GymLogo } from "@/components/gym/ui";
 import { HoursTable, OpenStatusBadge } from "@/components/open-status";
 import { gym, gymNav } from "@/data/gym";
-import { me } from "@/data/portfolio";
+import { copyright, me } from "@/data/portfolio";
 
 const phoneHref = `tel:${gym.phone.replace(/\D/g, "")}`;
 
@@ -188,8 +188,9 @@ export function GymFooter() {
 
         <div className="mt-16 flex flex-col gap-4 border-t border-line pt-8 text-sm text-stone md:flex-row md:items-center md:justify-between">
           <p>
-            {gym.fullName} is a fictional gym, designed and built as a portfolio
-            project. Photography from Unsplash, animation by GSAP.{" "}
+            {copyright}. {gym.fullName} is a fictional gym, designed and built
+            as a portfolio project. Photography from Unsplash, animation by
+            GSAP.{" "}
             <a href="/third-party-notices.txt" className="underline underline-offset-4 hover:text-cream">
               Credits
             </a>
