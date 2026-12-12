@@ -163,7 +163,7 @@ export function Features({ study }: { study: CaseStudy }) {
         <ol className="mt-16 space-y-20 lg:mt-24 lg:space-y-32">
           {study.features.map((feature, i) => (
             <li key={feature.title} className="grid items-center gap-8 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
-              <div className={i % 2 ? "lg:order-last" : ""}>
+              <div data-tilt className={i % 2 ? "lg:order-last" : ""}>
                 <BrowserShot
                   image={feature.image}
                   alt={feature.alt}
@@ -174,7 +174,7 @@ export function Features({ study }: { study: CaseStudy }) {
                 <p className="font-display text-lg text-ember tabular-nums">{String(i + 1).padStart(2, "0")}</p>
                 <h3 className="mt-2 font-display text-3xl font-light text-balance sm:text-4xl">{feature.title}</h3>
                 <p className="mt-4 leading-relaxed text-pretty text-stone">{feature.text}</p>
-                <div className="mt-6 rounded-2xl border border-line bg-coal p-5 sm:p-6">
+                <div data-spotlight className="mt-6 rounded-2xl border border-line bg-coal p-5 transition-colors duration-500 sm:p-6">
                   <p className="text-xs font-semibold tracking-[0.2em] text-thyme uppercase">Why it matters</p>
                   <p className="mt-2 leading-relaxed text-pretty text-cream/90">{feature.why}</p>
                 </div>
@@ -216,7 +216,7 @@ export function Design({ study }: { study: CaseStudy }) {
             <h3 className="reveal text-xs font-semibold tracking-[0.2em] text-stone uppercase">Type</h3>
             <ul className="mt-4 grid grid-cols-2 gap-4">
               {design.fonts.map((font) => (
-                <li key={font.name} className="reveal rounded-2xl border border-line bg-coal p-5 sm:p-6">
+                <li key={font.name} data-spotlight className="reveal rounded-2xl border border-line bg-coal p-5 transition-colors duration-500 sm:p-6">
                   <p aria-hidden="true" className={`${fontClass[font.name] ?? ""} text-6xl leading-none text-cream`}>
                     Aa
                   </p>
@@ -249,7 +249,11 @@ export function Build({ project, study }: { project: Project; study: CaseStudy }
           </ul>
         </div>
 
-        <aside aria-label="Check it yourself" className="reveal self-start rounded-[2rem] border border-line bg-ink p-8 sm:p-10">
+        <aside
+          aria-label="Check it yourself"
+          data-spotlight
+          className="reveal self-start rounded-[2rem] border border-line bg-ink p-8 transition-colors duration-500 sm:p-10"
+        >
           <p className="font-display text-7xl font-light text-ember tabular-nums">
             <span data-count={study.tests}>{study.tests}</span>
           </p>
@@ -361,6 +365,7 @@ export function NextStudy({ project }: { project: Project }) {
     <nav aria-label="Next case study" className="border-t border-line">
       <Link
         href={`/case-studies/${project.slug}`}
+        data-cursor="Read"
         className="group mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-16 lg:px-10 lg:py-24"
       >
         <span>

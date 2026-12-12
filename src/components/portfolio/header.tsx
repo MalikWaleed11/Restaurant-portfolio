@@ -24,7 +24,10 @@ export function PortfolioHeader({ onHome = true }: { onHome?: boolean }) {
           <ul className="flex gap-8 text-sm text-stone">
             {portfolioNav.map((link) => (
               <li key={link.href}>
-                <NavLink href={onHome ? link.href : `/${link.href}`} className="transition hover:text-cream">
+                <NavLink
+                  href={onHome ? link.href : `/${link.href}`}
+                  className="relative py-1 transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-right after:scale-x-0 after:bg-ember after:transition-transform after:duration-500 after:ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-cream hover:after:origin-left hover:after:scale-x-100"
+                >
                   {link.label}
                 </NavLink>
               </li>

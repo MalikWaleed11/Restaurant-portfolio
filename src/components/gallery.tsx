@@ -38,6 +38,7 @@ export function Gallery() {
               <button
                 type="button"
                 onClick={() => setIndex(i)}
+                data-cursor="View"
                 className="group grain relative block w-full overflow-hidden rounded-3xl"
                 aria-label={`View larger: ${image.caption}`}
               >

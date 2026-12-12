@@ -60,22 +60,31 @@ function ProjectCard({ project, number }: { project: Project; number: number }) 
   return (
     <article
       aria-labelledby={titleId}
-      className="overflow-hidden rounded-[2rem] border border-line bg-coal lg:grid lg:grid-cols-[1.3fr_1fr]"
+      data-spotlight
+      className="overflow-hidden rounded-[2rem] border border-line bg-coal transition-colors duration-500 lg:grid lg:grid-cols-[1.3fr_1fr]"
     >
       <div
+        data-tilt-area
         style={{ backgroundImage: `radial-gradient(ellipse at 30% 40%, ${project.glow}, transparent 65%)` }}
         className="relative px-5 pt-8 pb-20 sm:px-10 sm:pt-12 sm:pb-24 lg:py-16 lg:pr-24"
       >
-        {/* A browser window with the desktop site. */}
-        <BrowserShot
-          image={shots.desktop}
-          alt={shots.desktopAlt}
-          sizes="(min-width: 1280px) 640px, (min-width: 1024px) 50vw, 92vw"
-        />
+        {/* A browser window with the desktop site, which tilts toward the
+            mouse and opens the site. (The "View live site" button below is
+            the same link, so this copy stays out of the tab order.) */}
+        <div data-tilt>
+          <Link href={project.href} tabIndex={-1} aria-hidden="true" data-cursor="Visit" className="block">
+            <BrowserShot
+              image={shots.desktop}
+              alt={shots.desktopAlt}
+              sizes="(min-width: 1280px) 640px, (min-width: 1024px) 50vw, 92vw"
+            />
+          </Link>
+        </div>
 
         {/* And the phone version, playing. */}
         <div
           data-speed="-36"
+          data-depth="10"
           className="absolute right-3 -bottom-2 w-[36%] max-w-[15.5rem] sm:right-6 lg:right-5 lg:-bottom-4 lg:w-[38%]"
         >
           <PhoneVideo src={shots.video} poster={shots.poster} label={shots.videoLabel} />

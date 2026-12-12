@@ -100,7 +100,8 @@ export function GymPricing() {
             return (
               <li
                 key={plan.id}
-                className={`reveal relative flex flex-col rounded-3xl border p-8 sm:p-10 ${
+                data-spotlight
+                className={`reveal relative flex flex-col rounded-3xl border p-8 transition-colors duration-500 sm:p-10 ${
                   plan.featured
                     ? "border-volt bg-volt/[0.06] shadow-[0_0_60px_rgb(198_244_50/0.12)]"
                     : "border-line bg-coal"

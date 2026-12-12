@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist } from "next/font/google";
+import { Cursor } from "@/components/cursor";
+import { PageCurtain } from "@/components/page-curtain";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { me } from "@/data/portfolio";
 import { siteUrl } from "@/lib/site-url";
@@ -49,6 +51,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         {children}
         <SmoothScroll />
+        <PageCurtain />
+        <Cursor />
       </body>
     </html>
   );
