@@ -59,16 +59,27 @@ export function Chef() {
             </p>
           </blockquote>
 
-          <ol className="mt-12 space-y-6">
-            {milestones.map((m) => (
-              <li key={m.year} className="reveal flex gap-6">
-                <span className="w-14 shrink-0 font-display text-2xl text-ember">
-                  {m.year}
-                </span>
-                <span className="border-l border-line pt-1 pl-6 text-stone">{m.text}</span>
-              </li>
-            ))}
-          </ol>
+          {/* The line fills and each dot lights up as it scrolls past (data-timeline). */}
+          <div data-timeline className="relative mt-12">
+            <span aria-hidden="true" className="absolute top-3 bottom-3 left-20 w-px bg-line">
+              <span data-timeline-fill className="absolute inset-0 origin-top bg-ember" />
+            </span>
+            <ol className="space-y-6">
+              {milestones.map((m) => (
+                <li key={m.year} className="reveal relative flex gap-6">
+                  <span className="w-14 shrink-0 font-display text-2xl text-ember">
+                    {m.year}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    data-timeline-dot
+                    className="absolute top-3 left-20 size-2.5 -translate-x-1/2 rounded-full bg-ember shadow-[0_0_0_4px_var(--color-coal),0_0_14px_2px_rgb(232_135_58/0.6)] transition duration-500 data-dim:scale-50 data-dim:bg-stone data-dim:shadow-[0_0_0_4px_var(--color-coal)]"
+                  />
+                  <span className="pt-1 pl-6 text-stone">{m.text}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </div>
     </section>

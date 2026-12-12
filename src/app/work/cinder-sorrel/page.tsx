@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Chef } from "@/components/chef";
 import { Gallery } from "@/components/gallery";
+import { HearthWords } from "@/components/hearth-words";
 import { Hero, Marquee } from "@/components/hero";
 import { MadeBy } from "@/components/made-by";
 import { MenuSection } from "@/components/menu-section";
@@ -77,6 +78,7 @@ export default function CinderAndSorrel() {
         <Story />
         <SignatureDishes />
         <MenuSection />
+        <HearthWords />
         <Chef />
         <Gallery />
         <PrivateDining />

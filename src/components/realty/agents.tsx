@@ -29,7 +29,7 @@ export function Agents() {
             const agent = agents[id];
             return (
               <li key={id} className="reveal">
-                <article className="h-full overflow-hidden rounded-3xl border border-line bg-white">
+                <article data-spotlight className="h-full overflow-hidden rounded-3xl border border-line bg-white transition-colors duration-500">
                   <div data-clip className="relative aspect-[4/5] overflow-hidden bg-ash">
                     <Image
                       src={agent.photo.src}

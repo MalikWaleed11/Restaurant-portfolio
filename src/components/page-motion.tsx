@@ -24,6 +24,12 @@ import { gsap, MOTION_OK, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
  *                    with `data-clip` or `data-parallax` do this too)
  * - `data-tilt`      blocks that tilt in 3D toward the mouse, while anything
  *                    inside marked `data-depth` floats the other way
+ * - `data-hscroll`   rows of big type that slide sideways with the scroll
+ *                    ("left" or "right")
+ * - `data-scramble`  short labels that shuffle through random letters (or
+ *                    digits, with "digits") before settling
+ * - `data-timeline`  a timeline whose line fills as it scrolls up the
+ *                    screen, lighting each `data-timeline-dot` it passes
  *
  * On top of that, every page gets buttons that lean toward the cursor and a
  * hero that follows the mouse. Scrolling itself is smoothed by Lenis
@@ -54,6 +60,9 @@ export function PageMotion() {
         ...each<SVGElement>("[data-ring]", ring),
         ...each("[data-clip]", clip),
         ...each("[data-tilt]", tilt),
+        ...each("[data-hscroll]", sideScroll),
+        ...each("[data-scramble]", scramble),
+        ...each("[data-timeline]", timeline),
         stackedCards,
         mapDrawing,
         wordmark,
@@ -439,6 +448,111 @@ function tilt(el: HTMLElement) {
     };
   });
   return () => mm.revert();
+}
+
+/**
+ * A row of big type slides sideways while it crosses the screen: "left" rows
+ * travel left as the page scrolls down, "right" rows the other way. Each
+ * moves by however much of it overflows the screen, so its far end has come
+ * into view by the time it leaves.
+ */
+function sideScroll(row: HTMLElement) {
+  const box = row.parentElement;
+  if (!box) return;
+  const overflow = () => Math.max(0, row.scrollWidth - box.clientWidth);
+  const left = row.dataset.hscroll !== "right";
+  gsap.fromTo(
+    row,
+    { x: () => (left ? 0 : -overflow()) },
+    {
+      x: () => (left ? -overflow() : 0),
+      ease: "none",
+      scrollTrigger: {
+        trigger: box,
+        start: "top bottom",
+        end: "bottom top",
+        scrub: 0.5,
+        invalidateOnRefresh: true,
+      },
+    },
+  );
+}
+
+/**
+ * A short label shuffles through random characters, settling from left to
+ * right, as it comes into view. Only a copy hidden from screen readers
+ * shuffles: they read the real text, which sits beside it, the whole time.
+ */
+function scramble(el: HTMLElement) {
+  const text = el.textContent ?? "";
+  if (!text.trim()) return;
+  const real = document.createElement("span");
+  real.className = "sr-only";
+  real.textContent = text;
+  const shown = document.createElement("span");
+  shown.setAttribute("aria-hidden", "true");
+  shown.textContent = text;
+  el.replaceChildren(real, shown);
+
+  gsap.to(shown, {
+    duration: 0.6 + text.length * 0.035,
+    ease: "none",
+    scrambleText: {
+      text,
+      chars: el.dataset.scramble === "digits" ? "0123456789" : "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      speed: 0.6,
+      revealDelay: 0.15,
+    },
+    scrollTrigger: { trigger: el, start: "top 90%", once: true },
+  });
+  return () => {
+    el.textContent = text;
+  };
+}
+
+/**
+ * A timeline's line fills as it scrolls up the screen, and each step's dot
+ * lights up the moment the line reaches it. The dots start dimmed here
+ * rather than in the markup, so without motion everything is lit.
+ */
+function timeline(box: HTMLElement) {
+  const fill = box.querySelector<HTMLElement>("[data-timeline-fill]");
+  const line = fill?.parentElement;
+  const dots = gsap.utils.toArray<HTMLElement>("[data-timeline-dot]", box);
+  if (!fill || !line) return;
+  // Where each dot sits along the line, from 0 (its top) to 1 (its bottom).
+  // Measured on the line rather than the fill, which is scaled.
+  let stops: number[] = [];
+  const measure = () => {
+    const { top, height } = line.getBoundingClientRect();
+    stops = dots.map((dot) => {
+      const rect = dot.getBoundingClientRect();
+      return (rect.top + rect.height / 2 - top) / (height || 1);
+    });
+  };
+  dots.forEach((dot) => dot.setAttribute("data-dim", ""));
+
+  gsap.fromTo(
+    fill,
+    { scaleY: 0 },
+    {
+      scaleY: 1,
+      ease: "none",
+      scrollTrigger: {
+        trigger: box,
+        start: "top 75%",
+        end: "bottom 55%",
+        scrub: 0.4,
+        onRefresh: measure,
+      },
+      onUpdate() {
+        const reached = this.progress();
+        dots.forEach((dot, i) => dot.toggleAttribute("data-dim", reached < stops[i] - 0.02));
+      },
+    },
+  );
+  measure();
+  return () => dots.forEach((dot) => dot.removeAttribute("data-dim"));
 }
 
 /** Each card shrinks and dims as the next one slides up over it. */

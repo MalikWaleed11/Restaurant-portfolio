@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { GridIcon, HeartIcon, MapIcon } from "@/components/icons";
 import { HomeDialog } from "@/components/realty/home-dialog";
 import { HomeMap } from "@/components/realty/home-map";
@@ -266,19 +266,67 @@ export function Listings() {
   );
 }
 
+/**
+ * With a mouse, sliding across a home's photo flips through its photos: the
+ * photo is split into one strip per photo, and bars along the bottom show
+ * which one is up. The other photos only load once the pointer arrives.
+ * Touch and keyboard visitors see them all in the home's dialog.
+ */
 function HomeCard({ home, onOpen }: { home: Listing; onOpen: () => void }) {
-  const cover = home.photos[0];
+  const photos = home.photos;
+  const [shown, setShown] = useState(0);
+  const [peeking, setPeeking] = useState(false);
+  const photoRef = useRef<HTMLDivElement>(null);
+
+  function onPointerMove(e: ReactPointerEvent<HTMLElement>) {
+    const box = photoRef.current?.getBoundingClientRect();
+    if (e.pointerType !== "mouse" || photos.length < 2 || !box) return;
+    if (e.clientY < box.top || e.clientY > box.bottom) return;
+    const strip = Math.floor(((e.clientX - box.left) / box.width) * photos.length);
+    setPeeking(true);
+    setShown(Math.min(photos.length - 1, Math.max(0, strip)));
+  }
+
   return (
-    <article className="group relative h-full overflow-hidden rounded-3xl border border-line bg-white shadow-sm shadow-black/5 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/10">
-      <div className="relative aspect-[4/3] overflow-hidden bg-coal">
-        <Image
-          src={cover.src}
-          alt={cover.alt}
-          fill
-          placeholder="blur"
-          sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
-          className="object-cover transition duration-700 group-hover:scale-105"
-        />
+    <article
+      onPointerMove={onPointerMove}
+      onPointerLeave={() => setShown(0)}
+      className="group relative h-full overflow-hidden rounded-3xl border border-line bg-white shadow-sm shadow-black/5 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/10"
+    >
+      <div ref={photoRef} className="relative aspect-[4/3] overflow-hidden bg-coal">
+        <div className="absolute inset-0 transition duration-700 group-hover:scale-105">
+          {photos.map(
+            (photo, i) =>
+              (i === 0 || peeking) && (
+                <Image
+                  key={i}
+                  src={photo.src}
+                  alt={i === 0 ? photo.alt : ""}
+                  fill
+                  placeholder="blur"
+                  sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+                  className={`object-cover transition-opacity duration-300 ${
+                    i === 0 || i === shown ? "opacity-100" : "opacity-0"
+                  }`}
+                />
+              ),
+          )}
+        </div>
+        {photos.length > 1 && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-4 bottom-3 z-10 flex gap-1.5 opacity-0 transition-opacity duration-300 pointer-fine:group-hover:opacity-100"
+          >
+            {photos.map((_, i) => (
+              <span
+                key={i}
+                className={`h-[3px] flex-1 rounded-full shadow-sm transition-colors duration-300 ${
+                  i === shown ? "bg-white" : "bg-white/45"
+                }`}
+              />
+            ))}
+          </div>
+        )}
         {home.badge && (
           <span className="absolute top-4 left-4">
             <HomeBadge badge={home.badge} />

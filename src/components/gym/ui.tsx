@@ -33,7 +33,9 @@ export function GymHeading({
   const centered = align === "center";
   return (
     <div className={`max-w-3xl ${centered ? "mx-auto text-center" : ""}`}>
-      <p className="eyebrow reveal">{eyebrow}</p>
+      <p data-scramble className="eyebrow reveal">
+        {eyebrow}
+      </p>
       <h2
         id={id}
         data-split
