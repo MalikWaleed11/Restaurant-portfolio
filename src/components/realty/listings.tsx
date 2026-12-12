@@ -296,6 +296,7 @@ function HomeCard({ home, onOpen }: { home: Listing; onOpen: () => void }) {
           <button
             type="button"
             onClick={onOpen}
+            data-cursor="View"
             className="text-left outline-none after:absolute after:inset-0 after:rounded-3xl after:content-[''] focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-ember"
           >
             {home.title}

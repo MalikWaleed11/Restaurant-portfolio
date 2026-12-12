@@ -135,11 +135,85 @@
   }
 
   .btn-primary {
-    @apply bg-ember text-ink hover:bg-cream;
+    @apply bg-ember text-ink;
   }
 
   .btn-ghost {
-    @apply border border-cream/30 text-cream hover:border-cream hover:bg-cream/10;
+    @apply border border-cream/30 text-cream hover:border-cream hover:text-ink;
+  }
+
+  /*
+   * On hover, colour rises into the button from below like liquid, its
+   * curved top flattening as it fills, then drains away when the pointer
+   * leaves. It sits behind the label (the button is its own stacking
+   * context), so the text stays crisp.
+   */
+  .btn-primary,
+  .btn-ghost {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .btn-primary::before,
+  .btn-ghost::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--color-cream);
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    translate: 0 101%;
+    transition:
+      translate 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+      border-radius 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-primary:is(:hover, :focus-visible):not(:disabled)::before,
+  .btn-ghost:is(:hover, :focus-visible):not(:disabled)::before {
+    translate: 0 0;
+    border-radius: 0;
+  }
+
+  .btn-ghost:focus-visible:not(:disabled) {
+    @apply border-cream text-ink;
+  }
+
+  /*
+   * Cards marked data-spotlight light up softly where the pointer is (the
+   * cursor component keeps --mx and --my up to date), and their border
+   * warms. The glow sits between the card's background and its content.
+   */
+  [data-spotlight] {
+    position: relative;
+    isolation: isolate;
+  }
+
+  [data-spotlight]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    background: radial-gradient(
+      32rem circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--color-ember) 14%, transparent),
+      transparent 55%
+    );
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-spotlight]:hover::after {
+      opacity: 1;
+    }
+
+    [data-spotlight]:hover {
+      border-color: color-mix(in srgb, var(--color-ember) 45%, transparent);
+    }
   }
 
   .field {
@@ -229,6 +303,51 @@
   }
 }
 
+/* The hand-drawn line under a word in the portfolio's hero draws itself in
+   once the title's words have risen. */
+.scribble {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scribble {
+    animation: scribble 1.2s cubic-bezier(0.65, 0, 0.35, 1) 1.15s backwards;
+  }
+
+  /* The hero's colour glows drift slowly on their own. (Transform, so it
+     doesn't clash with the translate that centres them.) */
+  .aurora {
+    animation: aurora var(--aurora-time, 22s) ease-in-out infinite alternate;
+  }
+
+  /*
+   * While the page-change curtain covers the screen, the new page's intro
+   * waits, so it plays as the curtain lifts instead of behind it.
+   */
+  html[data-curtain] :is([data-hero-image], .rise-word, [data-intro], .scribble) {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes scribble {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes aurora {
+  33% {
+    transform: translate(9%, -7%) scale(1.12);
+  }
+  66% {
+    transform: translate(-8%, 6%) scale(0.92);
+  }
+  to {
+    transform: translate(5%, 9%) scale(1.06);
+  }
+}
+
 @keyframes intro-settle {
   from {
     scale: 1.18;
@@ -278,5 +397,10 @@
   .animate-marquee,
   .animate-flicker {
     animation: none;
+  }
+
+  .btn-primary::before,
+  .btn-ghost::before {
+    transition: none;
   }
 }

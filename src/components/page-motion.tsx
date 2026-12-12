@@ -22,6 +22,8 @@ import { gsap, MOTION_OK, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
  * - `data-scrub`     text that lights up word by word as it scrolls past
  * - `data-skew`      blocks that lean with the speed of the scroll (images
  *                    with `data-clip` or `data-parallax` do this too)
+ * - `data-tilt`      blocks that tilt in 3D toward the mouse, while anything
+ *                    inside marked `data-depth` floats the other way
  *
  * On top of that, every page gets buttons that lean toward the cursor and a
  * hero that follows the mouse. Scrolling itself is smoothed by Lenis
@@ -51,6 +53,7 @@ export function PageMotion() {
         ...each("[data-count]", counter),
         ...each<SVGElement>("[data-ring]", ring),
         ...each("[data-clip]", clip),
+        ...each("[data-tilt]", tilt),
         stackedCards,
         mapDrawing,
         wordmark,
@@ -386,6 +389,56 @@ function clip(el: HTMLElement) {
       scrollTrigger: { trigger: el, start: "top 88%", once: true },
     });
   }
+}
+
+/**
+ * A block tilts toward the mouse as if on a pivot, and anything inside its
+ * area marked `data-depth` drifts the other way, so the pieces seem to sit at
+ * different depths. The area that tracks the mouse is the nearest
+ * `data-tilt-area` (or the block itself). Mouse and trackpad only.
+ */
+function tilt(el: HTMLElement) {
+  const area = el.closest<HTMLElement>("[data-tilt-area]") ?? el;
+  const mm = gsap.matchMedia();
+  mm.add("(hover: hover) and (pointer: fine)", () => {
+    gsap.set(el, { transformPerspective: 1200, transformOrigin: "50% 50%" });
+    const quick = (target: Element, prop: string) => gsap.quickTo(target, prop, { duration: 0.9, ease: "power3" });
+    const rotateX = quick(el, "rotationX");
+    const rotateY = quick(el, "rotationY");
+    // Percent moves, so they add to (not replace) the pixel moves that
+    // scroll animations like data-speed make.
+    const depths = gsap.utils.toArray<HTMLElement>("[data-depth]", area).map((layer) => ({
+      x: quick(layer, "xPercent"),
+      y: quick(layer, "yPercent"),
+      amount: Number(layer.dataset.depth) || 6,
+    }));
+    const move = (e: PointerEvent) => {
+      const box = area.getBoundingClientRect();
+      const px = (e.clientX - box.left) / box.width - 0.5;
+      const py = (e.clientY - box.top) / box.height - 0.5;
+      rotateY(px * 9);
+      rotateX(py * -7);
+      depths.forEach((d) => {
+        d.x(px * -d.amount);
+        d.y(py * -d.amount);
+      });
+    };
+    const reset = () => {
+      rotateX(0);
+      rotateY(0);
+      depths.forEach((d) => {
+        d.x(0);
+        d.y(0);
+      });
+    };
+    area.addEventListener("pointermove", move);
+    area.addEventListener("pointerleave", reset);
+    return () => {
+      area.removeEventListener("pointermove", move);
+      area.removeEventListener("pointerleave", reset);
+    };
+  });
+  return () => mm.revert();
 }
 
 /** Each card shrinks and dims as the next one slides up over it. */

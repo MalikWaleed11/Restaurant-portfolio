@@ -37,7 +37,24 @@ animated websites for businesses.
   tap-to-call link.
 - **The same motion system** as the projects: the headline rises line by line,
   sections fade up as you scroll, and the skills strip reacts to your
-  scrolling.
+  scrolling. On top of that, the hero's colour glows drift on their own, a
+  hand-drawn line draws itself under "remember.", and a round badge turns in
+  the corner and glides down to the work. Project screenshots tilt toward
+  the mouse (the phone floats the other way) and open the live site.
+- **Premium touches on every page** (the portfolio and all three projects),
+  in each site's own colours:
+  - a curtain between pages: following a link to another page, a band in
+    the destination's accent colour sweeps up, then a curtain with its name,
+    and it lifts to reveal the new page with its intro playing
+    (`page-curtain.tsx`);
+  - a soft ring that trails the mouse, grows over links, and turns into a
+    "View" or "Visit" bubble over photos and cards that open something
+    (`cursor.tsx`; the normal pointer stays);
+  - buttons that fill with colour from below, like liquid, on hover;
+  - cards that light up softly where the pointer is (`data-spotlight`).
+
+  Phones and visitors who prefer reduced motion get plain page changes and
+  no ring.
 - **Packages and an FAQ.** Three packages (Starter, Business, Custom) say
   what each kind of site includes and who it's for. Their "Ask about" buttons
   open the contact form with the package already named in the message. The
@@ -256,7 +273,7 @@ fills in the viewing form.
 | **Performance** | Every page is prerendered as static HTML. Only interactive pieces are Client Components. Sections stay Server Components and opt in to animation with `data-` attributes, which one small client component (`page-motion.tsx`) picks up. The hero intro is plain CSS, so the main content shows at first paint, and the scroll animations are set up in small slices so the page never freezes. Images go through `next/image` with blur placeholders and responsive `sizes`. Fonts are self-hosted with `next/font`. |
 | **Accessibility** | Semantic landmarks, a skip link, labelled form controls with `aria-invalid` and `aria-describedby`, keyboard support for every widget, visible focus styles and `prefers-reduced-motion` support. |
 | **SEO** | Metadata API, an Open Graph image per page, `sitemap.xml`, `robots.txt`, and JSON-LD structured data with opening hours (`Restaurant`, `ExerciseGym` and `RealEstateAgent`). |
-| **Testing** | Unit tests in Vitest for the opening-hours logic, booking, pickup orders, newsletter and contact validation, menu filtering, the contact form's server action (with Resend mocked), email typo suggestions and the email domain check, the gym's timetable booking, pricing, plan quiz and free-week validation, and the real estate site's listing filters, map, mortgage maths, home value estimate and viewing-request rules. |
+| **Testing** | Unit tests in Vitest for the opening-hours logic, booking, pickup orders, newsletter and contact validation, menu filtering, the contact form's server action (with Resend mocked), email typo suggestions and the email domain check, which links play the page curtain, the gym's timetable booking, pricing, plan quiz and free-week validation, and the real estate site's listing filters, map, mortgage maths, home value estimate and viewing-request rules. |
 | **Maintainability** | Content is kept apart from the UI. Restaurant details live in `src/data/site.ts` and menu items in `src/data/menu.ts`; the gym's details, classes, timetable and plans live in `src/data/gym.ts`; the agency's homes, neighborhoods and agents live in `src/data/realty.ts`. Business rules are pure functions in `src/lib`, shared by the server action and the tests. |
 
 ## Tech stack
@@ -318,7 +335,7 @@ whether the email address check gets real answers from DNS there.
 src/
 ├── app/
 │   ├── page.tsx           # The portfolio homepage
-│   ├── layout.tsx         # Fonts, shared metadata, the skip link and smooth scrolling
+│   ├── layout.tsx         # Fonts, shared metadata, the skip link, smooth scrolling, the page curtain and cursor
 │   ├── case-studies/[slug]/ # A case study per project
 │   ├── work/
 │   │   ├── cinder-sorrel/ # Project 1: its page, metadata, icon and share image
@@ -333,6 +350,8 @@ src/
 │   ├── gym/               # The gym's sections: timetable, pricing, free-week form and the rest
 │   ├── realty/            # The agency's sections: home search, home dialog, calculator, viewing form and the rest
 │   ├── page-motion.tsx    # GSAP scroll animation, shared by every page
+│   ├── page-curtain.tsx   # The curtain between pages (colours and names in lib/curtain.ts)
+│   ├── cursor.tsx         # The ring that trails the mouse, and the card spotlights
 │   ├── rising-words.tsx   # Hero titles whose words rise in (CSS, no JavaScript needed)
 │   ├── smooth-scroll.tsx  # Lenis smooth scrolling and in-page link glides
 │   └── …                  # One file per restaurant section, shared UI and icons

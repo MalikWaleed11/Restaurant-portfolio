@@ -28,7 +28,7 @@ export function Neighborhoods() {
             const { count, from } = areaSummary(listings, id);
             return (
               <li key={id} className={`reveal ${i % 2 === 1 ? "sm:translate-y-12" : ""}`}>
-                <article className="group overflow-hidden rounded-3xl border border-line bg-white">
+                <article data-spotlight className="group overflow-hidden rounded-3xl border border-line bg-white transition-colors duration-500">
                   <div data-clip className="relative aspect-[16/10] overflow-hidden">
                     <Image
                       src={area.photo.src}

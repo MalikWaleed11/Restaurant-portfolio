@@ -22,7 +22,7 @@ export function Services() {
 
         <ul className="mt-16 grid gap-px overflow-hidden rounded-[2rem] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
           {services.map((service, i) => (
-            <li key={service.title} className="reveal bg-coal p-8 lg:p-10">
+            <li key={service.title} data-spotlight className="reveal bg-coal p-8 lg:p-10">
               <p className="font-display text-lg text-ember tabular-nums" aria-hidden="true">
                 {String(i + 1).padStart(2, "0")}
               </p>
@@ -65,7 +65,11 @@ export function About() {
           <p className="eyebrow reveal">How it works</p>
           <ol className="mt-6 space-y-4">
             {steps.map((step, i) => (
-              <li key={step.title} className="reveal flex gap-5 rounded-2xl border border-line bg-coal p-6">
+              <li
+                key={step.title}
+                data-spotlight
+                className="reveal flex gap-5 rounded-2xl border border-line bg-coal p-6 transition-colors duration-500"
+              >
                 <span
                   aria-hidden="true"
                   className="grid size-10 shrink-0 place-items-center rounded-full bg-ember/15 font-display text-lg text-ember"

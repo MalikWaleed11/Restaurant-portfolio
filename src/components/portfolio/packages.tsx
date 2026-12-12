@@ -27,7 +27,8 @@ export function Packages() {
               <li
                 key={pkg.name}
                 data-skew
-                className={`reveal relative flex flex-col rounded-[2rem] border p-8 sm:p-10 ${
+                data-spotlight
+                className={`reveal relative flex flex-col rounded-[2rem] border p-8 transition-colors duration-500 sm:p-10 ${
                   featured ? "border-ember/60 bg-ember/[0.06]" : "border-line bg-coal"
                 }`}
               >
