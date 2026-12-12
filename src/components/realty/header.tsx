@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { CloseIcon, HeartIcon, MenuIcon } from "@/components/icons";
 import { goTo, search, useSaved } from "@/components/realty/store";
 import { RealtyLogo } from "@/components/realty/ui";
+import { RollText } from "@/components/roll-text";
 import { agency, realtyNav } from "@/data/realty";
 import { lockScroll, unlockScroll } from "@/lib/smooth-scroll";
 
@@ -48,7 +49,7 @@ export function RealtyHeader() {
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
         solid
           ? "border-b border-line bg-ink/90 py-3 text-cream backdrop-blur-xl"
-          : "border-b border-transparent py-5 text-white"
+          : "border-b border-transparent py-5 text-white [--roll-color:currentColor]"
       }`}
     >
       <div data-intro className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 lg:px-10">
@@ -61,7 +62,7 @@ export function RealtyHeader() {
             {realtyNav.map((link) => (
               <li key={link.href}>
                 <a href={link.href} className="opacity-75 transition-opacity hover:opacity-100">
-                  {link.label}
+                  <RollText>{link.label}</RollText>
                 </a>
               </li>
             ))}

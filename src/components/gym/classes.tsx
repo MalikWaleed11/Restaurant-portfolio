@@ -26,7 +26,7 @@ export function GymClasses() {
               <li key={id} className="group">
                 <div
                   data-clip
-                  className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-line bg-coal"
+                  className="shine relative aspect-[4/5] overflow-hidden rounded-3xl border border-line bg-coal transition-[border-color,box-shadow] duration-500 pointer-fine:group-hover:border-volt/60 pointer-fine:group-hover:shadow-[0_0_48px_-12px_rgb(198_244_50/0.55)]"
                 >
                   <Image
                     src={item.image}
@@ -39,6 +39,7 @@ export function GymClasses() {
                   <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent" />
                   <p
                     aria-hidden="true"
+                    data-scramble="digits"
                     className="absolute top-4 left-5 font-display text-2xl text-cream/80 tabular-nums"
                   >
                     {String(i + 1).padStart(2, "0")}

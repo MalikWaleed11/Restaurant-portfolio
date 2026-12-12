@@ -8,7 +8,7 @@ import { RealtyHeader } from "@/components/realty/header";
 import { RealtyHero } from "@/components/realty/hero";
 import { Listings } from "@/components/realty/listings";
 import { MortgageCalculator } from "@/components/realty/mortgage";
-import { Neighborhoods } from "@/components/realty/neighborhoods";
+import { AreaWords, Neighborhoods } from "@/components/realty/neighborhoods";
 import { agency, agents, AREA_ORDER, areas } from "@/data/realty";
 import { DAY_KEYS, DAY_NAMES } from "@/lib/hours";
 import { siteUrl } from "@/lib/site-url";
@@ -69,6 +69,7 @@ export default function MarlowReed() {
         <RealtyHero />
         <Listings />
         <Neighborhoods />
+        <AreaWords />
         <MortgageCalculator />
         <Agents />
         <SellBand />

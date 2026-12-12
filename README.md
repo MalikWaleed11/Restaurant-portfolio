@@ -53,6 +53,12 @@ animated websites for businesses.
   - buttons that fill with colour from below, like liquid, on hover;
   - cards that light up softly where the pointer is (`data-spotlight`).
 
+  Each project also has:
+  - a band of giant words, with small photos set into the line, whose two
+    rows slide in opposite directions as you scroll past (`type-band.tsx`);
+  - menu links whose label rolls up on hover or keyboard focus while a copy
+    in the accent colour rolls in (`roll-text.tsx`).
+
   Phones and visitors who prefer reduced motion get plain page changes and
   no ring.
 - **Packages and an FAQ.** Three packages (Starter, Business, Custom) say
@@ -134,6 +140,11 @@ performance and accessibility.
   - photo parallax and wipe reveals;
   - numbers that count up;
   - a word strip that speeds up, or reverses, with your scrolling;
+  - sparks drifting up from the hearth over the hero photo, drawn on a
+    canvas that starts once the page has loaded, rests while it's off screen
+    and stays still for reduced motion (`embers.tsx`);
+  - the chef's timeline, whose line fills as you scroll and lights each
+    year's dot as it passes;
   - private dining cards that stack as you scroll;
   - the map's streets drawing themselves (DrawSVG);
   - the menu's tab highlight sliding between tabs (Flip);
@@ -202,6 +213,9 @@ building blocks as the restaurant.
 - **Coaches, results and a map**: coach cards that turn from black and white
   to colour on hover, an outlined "RESULTS" word that drifts as you scroll,
   and an SVG street map that draws itself.
+- **Poster-style motion**: section labels shuffle through random letters
+  before settling (GSAP's ScrambleText; screen readers get the real words),
+  and class cards glow lime with a band of light sweeping across on hover.
 - **Its own theme in one class**: `.theme-volt` in `globals.css` remaps the
   shared colour and font tokens, so the components keep using the same
   utility classes.
@@ -259,6 +273,10 @@ fills in the viewing form.
 - **Neighborhood guides and agents**: each neighborhood shows how many homes
   are for sale and from what price, worked out from the listings. Agent cards
   have photos that wipe into view and sales that count up.
+- **Flip through a home from its card**: with a mouse, sliding across a
+  home's photo shows each of its photos in turn, with bars along the bottom
+  showing which one is up. The extra photos only load once the pointer
+  arrives.
 - **One shared state for the page**: the search, saved homes, calculator and
   the home picked for a viewing live in a small store read with
   `useSyncExternalStore`, so sections far apart on the page stay in step.
@@ -282,7 +300,7 @@ fills in the viewing form.
 - React 19 (`useActionState`, `useSyncExternalStore`)
 - TypeScript
 - Tailwind CSS v4
-- [GSAP](https://gsap.com) with ScrollTrigger, SplitText, Flip and DrawSVG
+- [GSAP](https://gsap.com) with ScrollTrigger, SplitText, Flip, DrawSVG and ScrambleText
 - [Lenis](https://github.com/darkroomengineering/lenis) for smooth scrolling (there's no CSS
   `scroll-behavior: smooth`: it would turn Next.js's and GSAP's instant
   scrolls into glides, and a page opened from halfway down another could
@@ -352,6 +370,9 @@ src/
 │   ├── page-motion.tsx    # GSAP scroll animation, shared by every page
 │   ├── page-curtain.tsx   # The curtain between pages (colours and names in lib/curtain.ts)
 │   ├── cursor.tsx         # The ring that trails the mouse, and the card spotlights
+│   ├── type-band.tsx      # Giant words and photos that slide with the scroll (each project picks its own)
+│   ├── roll-text.tsx      # Menu link labels that roll on hover
+│   ├── embers.tsx         # The sparks over the restaurant's hero
 │   ├── rising-words.tsx   # Hero titles whose words rise in (CSS, no JavaScript needed)
 │   ├── smooth-scroll.tsx  # Lenis smooth scrolling and in-page link glides
 │   └── …                  # One file per restaurant section, shared UI and icons

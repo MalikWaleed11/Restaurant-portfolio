@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { CloseIcon, MenuIcon } from "@/components/icons";
 import { GymLogo } from "@/components/gym/ui";
+import { RollText } from "@/components/roll-text";
 import { gym, gymNav } from "@/data/gym";
 import { lockScroll, unlockScroll } from "@/lib/smooth-scroll";
 
@@ -50,8 +51,8 @@ export function GymHeader() {
           <ul className="flex items-center gap-8 text-sm font-semibold tracking-wider uppercase">
             {gymNav.map((link) => (
               <li key={link.href}>
-                <a href={link.href} className="text-cream/70 transition-colors hover:text-volt">
-                  {link.label}
+                <a href={link.href} className="text-cream/70 transition-colors hover:text-cream">
+                  <RollText>{link.label}</RollText>
                 </a>
               </li>
             ))}

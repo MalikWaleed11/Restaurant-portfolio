@@ -230,6 +230,70 @@
     @apply grid size-11 place-items-center rounded-full bg-ink/70 text-xl text-cream backdrop-blur transition hover:bg-ember hover:text-ink;
   }
 
+  /*
+   * Rolling link labels (components/roll-text.tsx): the label slides up out
+   * of its line on hover while the accent-coloured copy slides in under it.
+   */
+  .roll {
+    display: inline-grid;
+    overflow: clip;
+    vertical-align: top;
+  }
+
+  .roll > span {
+    grid-area: 1 / 1;
+    transition: translate 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  /* A header over a photo can set --roll-color to keep the copy readable. */
+  .roll > span:last-child {
+    translate: 0 105%;
+    color: var(--roll-color, var(--color-ember));
+    user-select: none;
+  }
+
+  :is(a, button):is(:hover, :focus-visible) > .roll > span:first-child {
+    translate: 0 -105%;
+  }
+
+  :is(a, button):is(:hover, :focus-visible) > .roll > span:last-child {
+    translate: 0 0;
+  }
+
+  /*
+   * A band of light sweeps across a card once when the pointer lands on it.
+   * It snaps back without a transition, so it only ever travels one way.
+   */
+  .shine {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 36%,
+      rgb(255 255 255 / 0.08) 44%,
+      rgb(255 255 255 / 0.34) 50%,
+      rgb(255 255 255 / 0.08) 56%,
+      transparent 64%
+    );
+    translate: -120% 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .group:hover .shine::after,
+    .shine:hover::after {
+      translate: 120% 0;
+      transition: translate 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+
   /* Film-grain texture laid over photos for a warmer, less "stock" feel. */
   .grain {
     position: relative;
@@ -400,7 +464,8 @@
   }
 
   .btn-primary::before,
-  .btn-ghost::before {
+  .btn-ghost::before,
+  .roll > span {
     transition: none;
   }
 }

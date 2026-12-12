@@ -1,6 +1,9 @@
 import Image from "next/image";
+import craftsmanPalms from "@/assets/realty/craftsman-palms.jpg";
+import farmhousePorch from "@/assets/realty/farmhouse-porch.jpg";
 import { AreaSearchButton } from "@/components/realty/area-search-button";
 import { RealtyHeading } from "@/components/realty/ui";
+import { TypeBand } from "@/components/type-band";
 import { AREA_ORDER, areas, listings } from "@/data/realty";
 import { areaSummary, plural, shortPrice } from "@/lib/listings";
 
@@ -65,5 +68,27 @@ export function Neighborhoods() {
         </ul>
       </div>
     </section>
+  );
+}
+
+/** The four areas in big type, each with its photo, sliding past with the scroll. */
+export function AreaWords() {
+  const [first, second, third, fourth] = AREA_ORDER.map((id) => areas[id]);
+  return (
+    <TypeBand
+      typeClassName="font-display text-[clamp(3.5rem,9.5vw,9rem)] tracking-tight text-cream"
+      rows={[
+        [
+          { word: first.name, image: first.photo.src },
+          { word: second.name, image: second.photo.src, tone: "accent" },
+          { word: "Sea air", image: farmhousePorch },
+        ],
+        [
+          { word: third.name, image: third.photo.src, tone: "accent" },
+          { word: fourth.name, image: fourth.photo.src },
+          { word: "Home", image: craftsmanPalms, tone: "accent" },
+        ],
+      ]}
+    />
   );
 }

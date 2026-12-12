@@ -1,5 +1,6 @@
 import Image from "next/image";
 import heroImage from "@/assets/images/hero.jpg";
+import { Embers } from "@/components/embers";
 import { ArrowDownIcon, ArrowRightIcon } from "@/components/icons";
 import { OpenStatusBadge } from "@/components/open-status";
 import { site } from "@/data/site";
@@ -34,6 +35,7 @@ export function Hero() {
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_bottom_left,rgb(232_135_58/0.25),transparent_60%)]"
       />
+      <Embers className="absolute inset-0 -z-10 size-full mix-blend-screen" />
 
       <div
         data-hero-content

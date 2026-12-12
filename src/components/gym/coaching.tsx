@@ -67,7 +67,10 @@ export function GymCoaching() {
           {(Object.keys(coaches) as CoachId[]).map((id) => {
             const coach = coaches[id];
             return (
-              <li key={id} className="reveal group overflow-hidden rounded-3xl border border-line bg-coal">
+              <li
+                key={id}
+                className="reveal group overflow-hidden rounded-3xl border border-line bg-coal transition-[border-color,box-shadow] duration-500 pointer-fine:hover:border-volt/50 pointer-fine:hover:shadow-[0_0_48px_-14px_rgb(198_244_50/0.5)]"
+              >
                 <div className="relative aspect-[4/5] overflow-hidden">
                   <Image
                     src={coach.image}

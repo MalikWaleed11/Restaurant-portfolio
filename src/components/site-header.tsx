@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { CloseIcon, MenuIcon } from "@/components/icons";
+import { RollText } from "@/components/roll-text";
 import { Logo } from "@/components/ui";
 import { navLinks, site } from "@/data/site";
 import { lockScroll, unlockScroll } from "@/lib/smooth-scroll";
@@ -87,7 +88,7 @@ export function SiteHeader() {
                         : "text-cream/70 after:scale-x-0"
                     }`}
                   >
-                    {link.label}
+                    <RollText>{link.label}</RollText>
                   </a>
                 </li>
               );
