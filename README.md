@@ -28,6 +28,13 @@ animated websites for businesses.
   browsers like TikTok's, where `mailto:` links often go nowhere. Fields are
   checked on the server, a hidden field catches bots, and if sending ever
   fails the visitor is shown my email address instead.
+- **Fewer replies that bounce.** The form suggests a fix for common typos
+  ("Did you mean jamie@gmail.com?" for `gmial.com`), and the server turns
+  away addresses whose domain can't receive email: one that doesn't exist,
+  or has no mail servers. If the lookup can't answer, the message goes
+  through anyway. No website can tell whether a mailbox at a real provider
+  exists, so there's also an optional phone field, added to the email as a
+  tap-to-call link.
 - **The same motion system** as the projects: the headline rises line by line,
   sections fade up as you scroll, and the skills strip reacts to your
   scrolling.
@@ -249,7 +256,7 @@ fills in the viewing form.
 | **Performance** | Every page is prerendered as static HTML. Only interactive pieces are Client Components. Sections stay Server Components and opt in to animation with `data-` attributes, which one small client component (`page-motion.tsx`) picks up. The hero intro is plain CSS, so the main content shows at first paint, and the scroll animations are set up in small slices so the page never freezes. Images go through `next/image` with blur placeholders and responsive `sizes`. Fonts are self-hosted with `next/font`. |
 | **Accessibility** | Semantic landmarks, a skip link, labelled form controls with `aria-invalid` and `aria-describedby`, keyboard support for every widget, visible focus styles and `prefers-reduced-motion` support. |
 | **SEO** | Metadata API, an Open Graph image per page, `sitemap.xml`, `robots.txt`, and JSON-LD structured data with opening hours (`Restaurant`, `ExerciseGym` and `RealEstateAgent`). |
-| **Testing** | Unit tests in Vitest for the opening-hours logic, booking, pickup orders, newsletter and contact validation, menu filtering, the contact form's server action (with Resend mocked), the gym's timetable booking, pricing, plan quiz and free-week validation, and the real estate site's listing filters, map, mortgage maths, home value estimate and viewing-request rules. |
+| **Testing** | Unit tests in Vitest for the opening-hours logic, booking, pickup orders, newsletter and contact validation, menu filtering, the contact form's server action (with Resend mocked), email typo suggestions and the email domain check, the gym's timetable booking, pricing, plan quiz and free-week validation, and the real estate site's listing filters, map, mortgage maths, home value estimate and viewing-request rules. |
 | **Maintainability** | Content is kept apart from the UI. Restaurant details live in `src/data/site.ts` and menu items in `src/data/menu.ts`; the gym's details, classes, timetable and plans live in `src/data/gym.ts`; the agency's homes, neighborhoods and agents live in `src/data/realty.ts`. Business rules are pure functions in `src/lib`, shared by the server action and the tests. |
 
 ## Tech stack
@@ -297,7 +304,8 @@ form locally, pull it with `vercel env pull` or put your own key in
 
 To check the setup, open `/api/contact-status` on the deployment. It says
 whether the form can send and, if not, why (the variable is missing from
-that environment, misnamed, or empty). It never shows the key.
+that environment, misnamed, or empty). It never shows the key. It also says
+whether the email address check gets real answers from DNS there.
 
 | Variable | What it does |
 | --- | --- |

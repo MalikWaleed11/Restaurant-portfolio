@@ -7,6 +7,9 @@ vi.mock("resend", () => ({
     emails = { send };
   },
 }));
+// No real DNS lookups: each test says whether the address's domain takes email.
+const canReceiveMail = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/mail-domain", () => ({ canReceiveMail }));
 // The real file imports a screenshot, which only Next.js knows how to load.
 vi.mock("@/data/portfolio", () => ({ me: { email: "owner@example.com" } }));
 
@@ -23,6 +26,7 @@ function form(fields: Record<string, string>) {
 const good = {
   name: "Jamie Rivera",
   email: "jamie@example.com",
+  phone: "",
   message: "I run a small bakery and need a new website.",
 };
 
@@ -32,6 +36,7 @@ describe("sendContactMessage", () => {
     vi.stubEnv("CONTACT_FROM_EMAIL", "");
     vi.spyOn(console, "error").mockImplementation(() => {});
     send.mockReset();
+    canReceiveMail.mockReset().mockResolvedValue(true);
   });
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -72,6 +77,29 @@ describe("sendContactMessage", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
+  it("turns away an address whose domain can't take email, without sending", async () => {
+    canReceiveMail.mockResolvedValue(false);
+
+    const state = await sendContactMessage(idle, form({ ...good, email: "jamie@gmial.co" }));
+
+    expect(canReceiveMail).toHaveBeenCalledWith("gmial.co");
+    expect(state).toEqual({
+      status: "error",
+      message: "Please check the highlighted fields and try again.",
+      errors: { email: "Email can't be delivered to “gmial.co”. Please check for a typo." },
+      values: { ...good, email: "jamie@gmial.co" },
+    });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("includes the phone number when one is given", async () => {
+    send.mockResolvedValue({ data: { id: "email_1" }, error: null });
+
+    await sendContactMessage(idle, form({ ...good, phone: "555 123 4567" }));
+
+    expect(send.mock.calls[0][0].text).toContain("Phone: 555 123 4567");
+  });
+
   it("quietly ignores bots that fill in the hidden field", async () => {
     const state = await sendContactMessage(idle, form({ ...good, website: "spam.example" }));
 
@@ -108,6 +136,7 @@ describe("sendContactMessage with the key in a variable's name", () => {
     vi.stubEnv("RESEND_API_KEY", "");
     vi.stubEnv(secret, "RESEND_API_KEY");
     send.mockReset();
+    canReceiveMail.mockReset().mockResolvedValue(true);
   });
   afterEach(() => vi.unstubAllEnvs());
 

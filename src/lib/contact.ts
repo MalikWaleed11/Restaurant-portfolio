@@ -4,7 +4,8 @@ export const NAME_MAX = 100;
 export const MESSAGE_MIN = 10;
 export const MESSAGE_MAX = 5000;
 
-export type ContactInput = { name: string; email: string; message: string };
+/** Phone is optional: a second way to reach someone if a reply bounces. */
+export type ContactInput = { name: string; email: string; phone: string; message: string };
 export type ContactErrors = Partial<Record<keyof ContactInput, string>>;
 export type ContactResult =
   | { ok: true; data: ContactInput }
@@ -12,7 +13,15 @@ export type ContactResult =
 
 export function readContactForm(formData: FormData): ContactInput {
   const text = (key: string) => String(formData.get(key) ?? "");
-  return { name: text("name"), email: text("email"), message: text("message") };
+  return { name: text("name"), email: text("email"), phone: text("phone"), message: text("message") };
+}
+
+const PHONE_CHARACTERS = /^[+()\d\s.-]+$/;
+
+/** Digits with the usual separators, 7 to 15 digits long (the longest international number). */
+export function isValidPhone(value: string): boolean {
+  const digits = value.replace(/\D/g, "").length;
+  return PHONE_CHARACTERS.test(value) && digits >= 7 && digits <= 15;
 }
 
 /** Checks a contact form submission and tidies it up. */
@@ -20,6 +29,7 @@ export function validateContactMessage(input: ContactInput): ContactResult {
   // One line for the name, so it's safe in a subject line.
   const name = input.name.replace(/\s+/g, " ").trim();
   const email = input.email.trim().toLowerCase();
+  const phone = input.phone.replace(/\s+/g, " ").trim();
   const message = input.message.replace(/\r\n?/g, "\n").trim();
   const errors: ContactErrors = {};
 
@@ -29,6 +39,8 @@ export function validateContactMessage(input: ContactInput): ContactResult {
   if (email === "") errors.email = "Please enter your email so I can reply.";
   else if (!isValidEmail(email)) errors.email = "That doesn't look like an email address.";
 
+  if (phone !== "" && !isValidPhone(phone)) errors.phone = "That doesn't look like a phone number.";
+
   if (message === "") errors.message = "Please write a message.";
   else if (message.length < MESSAGE_MIN) {
     errors.message = "Tell me a little more: a sentence or two is perfect.";
@@ -37,7 +49,7 @@ export function validateContactMessage(input: ContactInput): ContactResult {
   }
 
   if (Object.keys(errors).length > 0) return { ok: false, errors };
-  return { ok: true, data: { name, email, message } };
+  return { ok: true, data: { name, email, phone, message } };
 }
 
 const escapeHtml = (value: string) =>
@@ -52,17 +64,22 @@ const escapeHtml = (value: string) =>
  * The email that lands in my inbox. Everything the visitor typed is escaped
  * in the HTML version, so a message can't inject markup or links.
  */
-export function composeContactEmail({ name, email, message }: ContactInput) {
+export function composeContactEmail({ name, email, phone, message }: ContactInput) {
   const subject = `New project enquiry from ${name}`;
   const text = [
     `${name} <${email}> sent a message through your portfolio.`,
+    ...(phone ? [`Phone: ${phone}`] : []),
     "",
     message,
     "",
     "Reply to this email to answer them.",
   ].join("\n");
+  // The phone number is a link, so it can be called with one tap.
+  const phoneLine = phone
+    ? `\n  <p style="margin:0 0 16px">Phone: <a href="tel:${phone.replace(/[^+\d]/g, "")}" style="color:#c4651f">${escapeHtml(phone)}</a></p>`
+    : "";
   const html = `<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#171411">
-  <p style="margin:0 0 16px"><strong>${escapeHtml(name)}</strong> (${escapeHtml(email)}) sent a message through your portfolio.</p>
+  <p style="margin:0 0 16px"><strong>${escapeHtml(name)}</strong> (${escapeHtml(email)}) sent a message through your portfolio.</p>${phoneLine}
   <p style="margin:0 0 16px;padding:16px;border-left:3px solid #e8873a;background:#f4ecdd;white-space:pre-wrap">${escapeHtml(message)}</p>
   <p style="margin:0;color:#6b6257">Reply to this email to answer them.</p>
 </div>`;
