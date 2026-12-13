@@ -193,3 +193,10 @@ export const MapIcon = (p: IconProps) => (
     <path d="M9 4v14M15 6v14" />
   </Icon>
 );
+
+/** A five-point star. Filled stars use the text colour; empty ones are an outline. */
+export const StarIcon = ({ filled = true, ...p }: IconProps & { filled?: boolean }) => (
+  <Icon fill={filled ? "currentColor" : "none"} strokeWidth={1.4} {...p}>
+    <path d="m12 2.8 2.84 5.76 6.36.92-4.6 4.49 1.08 6.33L12 17.31l-5.68 2.99 1.08-6.33-4.6-4.49 6.36-.92L12 2.8Z" />
+  </Icon>
+);
