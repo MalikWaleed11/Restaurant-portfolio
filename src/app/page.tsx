@@ -1,3 +1,6 @@
+import filmStill from "@/assets/film/studio.jpg";
+import portfolioShot from "@/assets/portfolio/portfolio-desktop.jpg";
+import { LiquidFilm } from "@/components/liquid-film/liquid-film";
 import { PageMotion } from "@/components/page-motion";
 import { BeforeAfter } from "@/components/portfolio/before-after";
 import { PortfolioHeader } from "@/components/portfolio/header";
@@ -14,6 +17,20 @@ export default function Portfolio() {
       <PortfolioHeader />
       <main id="main">
         <PortfolioHero />
+        <LiquidFilm
+          id="film"
+          scene="studio"
+          eyebrow="From idea to launch"
+          title={
+            <>
+              Ideas, <em className="text-ember">made solid.</em>
+            </>
+          }
+          steps={["Idea", "Shape", "Build", "Launch"]}
+          cta={{ href: "#contact-form", label: "Start your project" }}
+          poster={filmStill}
+          screen={portfolioShot}
+        />
         <SkillsMarquee />
         <Work />
         <BeforeAfter />

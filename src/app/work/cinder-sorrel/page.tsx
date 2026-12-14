@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import filmStill from "@/assets/film/hearth.jpg";
 import sharedPlates from "@/assets/images/shared-plates.jpg";
 import { Chef } from "@/components/chef";
 import { Gallery } from "@/components/gallery";
 import { HearthWords } from "@/components/hearth-words";
 import { Hero, Marquee } from "@/components/hero";
 import { ExpandScene } from "@/components/expand-scene";
+import { LiquidFilm } from "@/components/liquid-film/liquid-film";
 import { MadeBy } from "@/components/made-by";
 import { MenuSection } from "@/components/menu-section";
 import { OrderBar } from "@/components/order/order-bar";
@@ -77,6 +79,19 @@ export default function CinderAndSorrel() {
       <SiteHeader />
       <main id="main">
         <Hero />
+        <LiquidFilm
+          id="film"
+          scene="hearth"
+          eyebrow="Fire to table"
+          title={
+            <>
+              Born of <em className="text-ember">fire.</em>
+            </>
+          }
+          steps={["Fire", "Shape", "Plate", "Serve"]}
+          cta={{ href: "#reserve", label: "Book a table" }}
+          poster={filmStill}
+        />
         <Marquee />
         <Story />
         <SignatureDishes />

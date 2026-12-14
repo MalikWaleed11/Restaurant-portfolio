@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import filmStill from "@/assets/film/forge.jpg";
 import spaceRacks from "@/assets/gym/space-racks.jpg";
 import { GymApp } from "@/components/gym/app";
 import { GymClasses } from "@/components/gym/classes";
@@ -12,6 +13,7 @@ import { GymTrial } from "@/components/gym/trial";
 import { GymWords } from "@/components/gym/words";
 import { GymFooter, GymVisit } from "@/components/gym/visit";
 import { ExpandScene } from "@/components/expand-scene";
+import { LiquidFilm } from "@/components/liquid-film/liquid-film";
 import { MadeBy } from "@/components/made-by";
 import { PageMotion } from "@/components/page-motion";
 import { gym, plans } from "@/data/gym";
@@ -70,6 +72,19 @@ export default function Volt() {
       <GymHeader />
       <main id="main">
         <GymHero />
+        <LiquidFilm
+          id="film"
+          scene="forge"
+          eyebrow="Raw to ready"
+          title={
+            <>
+              Forged, <em className="text-ember">not born.</em>
+            </>
+          }
+          steps={["Raw", "Shape", "Forge", "Lift"]}
+          cta={{ href: "#trial", label: "Start your free trial" }}
+          poster={filmStill}
+        />
         <GymMarquee />
         <GymClasses />
         <GymTimetable />
