@@ -18,10 +18,27 @@ const UNIFORMS = [
 ] as const;
 
 /**
+ * Whether the browser draws WebGL on the processor rather than a graphics
+ * card. It would manage a few frames a second and stall the page while it
+ * compiles, so the still picture is better there.
+ */
+function drawsInSoftware(gl: WebGL2RenderingContext) {
+  let name = String(gl.getParameter(gl.RENDERER));
+  // Chrome hides the real name behind a generic one; Firefox and Safari don't
+  // (and Firefox warns when asked for the extension).
+  if (/^webkit webgl$/i.test(name)) {
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    if (info) name = String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
+  }
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+}
+
+/**
  * Sets up the film on a canvas, or returns null when the browser can't draw
- * it (no WebGL 2), so the page shows the still picture instead. The shader
- * compiles in the background where the browser allows it, so the page doesn't
- * stall: draw() does nothing until status() is "ready".
+ * it well (no WebGL 2, or no graphics card to draw it with), so the page
+ * shows the still picture instead. The shader compiles in the background
+ * where the browser allows it, so the page doesn't stall: draw() does nothing
+ * until status() is "ready".
  *
  * `screenSrc` is the picture shown on the laptop's screen (portfolio only).
  */
@@ -32,8 +49,13 @@ export function createFilm(canvas: HTMLCanvasElement, look: FilmLook, screenSrc?
     depth: false,
     stencil: false,
     powerPreference: "high-performance",
+    failIfMajorPerformanceCaveat: true,
   });
   if (!gl) return null;
+  if (drawsInSoftware(gl)) {
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return null;
+  }
 
   const parallel = gl.getExtension("KHR_parallel_shader_compile");
   const program = gl.createProgram();

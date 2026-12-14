@@ -115,8 +115,11 @@ export function LiquidFilm({
       const target = scrollProgress(rect.top, rect.height, window.innerHeight);
       const moving = progress < 0 || Math.abs(target - progress) > 1e-4;
       progress = progress < 0 ? target : approach(progress, target, seconds, 10);
-      // On screen at all? (The section is tall; the frame is what shows.)
-      if (rect.bottom <= 0 || rect.top >= window.innerHeight) return;
+      // Draw only while it's on screen (the section is tall; the frame is
+      // what shows), except the first frame: drawn as soon as the shader is
+      // ready, it gets the graphics driver's last preparations done while the
+      // page is still, rather than in the middle of a scroll.
+      if (shown && (rect.bottom <= 0 || rect.top >= window.innerHeight)) return;
       // When nothing's moving, half the frame rate is plenty for the ripples.
       frame++;
       if (!moving && shown && frame % 2) return;
