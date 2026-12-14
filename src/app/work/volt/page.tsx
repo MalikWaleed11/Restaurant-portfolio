@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import spaceRacks from "@/assets/gym/space-racks.jpg";
+import { GymApp } from "@/components/gym/app";
 import { GymClasses } from "@/components/gym/classes";
 import { GymCoaching, GymTestimonials } from "@/components/gym/coaching";
 import { GymHeader } from "@/components/gym/header";
@@ -75,6 +76,7 @@ export default function Volt() {
         <ExpandScene image={spaceRacks} words={["No", "excuses."]} />
         <GymCoaching />
         <GymTestimonials />
+        <GymApp />
         <GymWords />
         <GymPricing />
         <GymPlanFinder />

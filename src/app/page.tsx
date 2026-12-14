@@ -1,4 +1,5 @@
 import { PageMotion } from "@/components/page-motion";
+import { BeforeAfter } from "@/components/portfolio/before-after";
 import { PortfolioHeader } from "@/components/portfolio/header";
 import { PortfolioHero, SkillsMarquee } from "@/components/portfolio/hero";
 import { Faq } from "@/components/portfolio/faq";
@@ -15,6 +16,7 @@ export default function Portfolio() {
         <PortfolioHero />
         <SkillsMarquee />
         <Work />
+        <BeforeAfter />
         <Services />
         <Packages />
         <About />

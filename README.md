@@ -22,6 +22,12 @@ animated websites for businesses.
   The video plays muted while it's on screen and only downloads once it's
   near. Visitors who prefer reduced motion get the poster and play controls
   instead.
+- **Template vs. custom.** A before-and-after slider puts a plain template
+  homepage over the real Cinder & Sorrel homepage. The template is a mock-up
+  made for the comparison (`src/assets/portfolio/template-before.jpg`), and
+  the caption says so. Drag anywhere on the picture, tap it, or use the arrow
+  keys; the handle sweeps across once when it first comes into view, unless
+  the visitor prefers reduced motion.
 - **A contact form that emails me.** Every "Hire me" button jumps straight to
   it. Messages arrive in my inbox through [Resend](https://resend.com), with
   Reply-To set to the visitor, so I can answer in one tap. It works in in-app
@@ -187,6 +193,11 @@ Bricolage Grotesque headlines in capitals, over dark, with ember orange.
   the start, so the page's main content shows straight away on a slow phone.
   GSAP then sets up the scroll animations a few milliseconds at a time, so
   the page stays responsive to taps while it does.
+- **Chef's tasting menu**: six courses with a photo that stays pinned beside
+  the list on big screens and changes as each course scrolls past. A wine
+  pairing switch adds a glass to every course, a guest counter updates the
+  table total, and "Book the tasting menu" fills in the booking form's guest
+  count and notes.
 - **Private dining & events**: three spaces with capacity, inclusions and
   pricing, and an enquiry link.
 - **Newsletter sign-up** in the footer, handled by a second Server Action
@@ -222,6 +233,12 @@ building blocks as the restaurant.
   start with and the cost per session. "Claim your free week" carries the
   goal into the free-week form. The recommendation is a pure function, so
   the tests cover every path.
+- **The VOLT app, on a phone**: a phone drawn in HTML and CSS shows the
+  member app's Book, Track and Coach screens, built from the real timetable.
+  Tabs switch the screen (arrow keys work too), and while the section is on
+  screen they take a slow tour on their own. The tour pauses on hover or
+  focus, stops once a visitor picks a tab, has a pause button, and doesn't
+  run at all for visitors who prefer reduced motion.
 - **Pricing with a monthly / yearly switch**: yearly gives two months free,
   and the prices count to their new values when you switch.
 - **Free-week sign-up**: a Server Action checks every field (name, email,
@@ -279,6 +296,10 @@ fills in the viewing form.
 - **Saved homes**: a heart on every home. Saved homes are kept in the browser
   (`localStorage`), counted in the header, and shown on their own with one
   tap.
+- **Home of the week**: one listing on a dark band, with a big photo that
+  slowly drifts closer, thumbnails and arrows to flip through the rest, its
+  facts, the listing agent and the estimated monthly payment. "Book a
+  viewing" picks it in the viewing form and "All details" opens its dialog.
 - **A page for every home**: a native `<dialog>` with a photo gallery (arrow
   keys, thumbnails), the home's facts, price per square foot, the listing
   agent and an estimated monthly payment.
@@ -315,7 +336,7 @@ fills in the viewing form.
 | **Performance** | Every page is prerendered as static HTML. Only interactive pieces are Client Components. Sections stay Server Components and opt in to animation with `data-` attributes, which one small client component (`page-motion.tsx`) picks up. The hero intro is plain CSS, so the main content shows at first paint, and the scroll animations are set up in small slices so the page never freezes. Images go through `next/image` with blur placeholders and responsive `sizes`. Fonts are self-hosted with `next/font`. |
 | **Accessibility** | Semantic landmarks, a skip link, labelled form controls with `aria-invalid` and `aria-describedby`, keyboard support for every widget, visible focus styles and `prefers-reduced-motion` support. |
 | **SEO** | Metadata API, an Open Graph image per page, `sitemap.xml`, `robots.txt`, and JSON-LD structured data with opening hours (`Restaurant`, `ExerciseGym` and `RealEstateAgent`). |
-| **Testing** | Unit tests in Vitest for the opening-hours logic, booking, pickup orders, newsletter, contact and review validation, menu filtering, the contact form's server action (with Resend mocked), email typo suggestions and the email domain check, which links play the page curtain, the gym's timetable booking, pricing, plan quiz and free-week validation, and the real estate site's listing filters, map, mortgage maths, home value estimate and viewing-request rules. |
+| **Testing** | Unit tests in Vitest for the opening-hours logic, booking, the tasting menu's prices and booking note, pickup orders, newsletter, contact and review validation, menu filtering, the contact form's server action (with Resend mocked), email typo suggestions and the email domain check, which links play the page curtain, the gym's timetable booking, pricing, plan quiz and free-week validation, and the real estate site's listing filters, map, mortgage maths, home value estimate and viewing-request rules. |
 | **Maintainability** | Content is kept apart from the UI. Restaurant details live in `src/data/site.ts` and menu items in `src/data/menu.ts`; the gym's details, classes, timetable and plans live in `src/data/gym.ts`; the agency's homes, neighborhoods and agents live in `src/data/realty.ts`. Business rules are pure functions in `src/lib`, shared by the server action and the tests. |
 
 ## Tech stack
@@ -426,7 +447,7 @@ src/
 ├── data/
 │   ├── portfolio.ts       # My details, services, packages, FAQ and the list of projects
 │   ├── case-studies.ts    # Each project's case study: brief, features, design, build, scores
-│   ├── site.ts, menu.ts, content.ts  # The restaurant's details and content
+│   ├── site.ts, menu.ts, content.ts, tasting.ts  # The restaurant's details and content
 │   ├── gym.ts             # The gym's details, classes, coaches, timetable and plans
 │   └── realty.ts          # The agency's details, homes, neighborhoods and agents
 ├── lib/                   # Pure logic (hours, validation, filters), tests, the GSAP setup and the reviews database

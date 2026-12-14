@@ -191,6 +191,9 @@ export const homeTypes: Record<HomeType, string> = {
   condo: "Condo",
 };
 
+/** The home in the "Home of the week" spotlight. */
+export const FEATURED_HOME_ID = "calle-serena";
+
 export type Listing = {
   id: string;
   title: string;

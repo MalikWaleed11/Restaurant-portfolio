@@ -4,8 +4,9 @@ import Image from "next/image";
 import { useActionState, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import terrace from "@/assets/images/terrace.jpg";
 import { requestReservation, type ReservationState } from "@/app/actions";
-import { CheckIcon, ClockIcon, PhoneIcon } from "@/components/icons";
+import { CheckIcon, ClockIcon, FlameIcon, PhoneIcon } from "@/components/icons";
 import { site } from "@/data/site";
+import { tasting } from "@/data/tasting";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import {
   addDays,
@@ -21,6 +22,7 @@ import {
   OCCASIONS,
   type ReservationField,
 } from "@/lib/reservation";
+import { clampGuests, TASTING_EVENT, tastingNote, withTastingNote, type TastingChoice } from "@/lib/tasting";
 
 const initialState: ReservationState = { status: "idle" };
 
@@ -109,6 +111,25 @@ function ReservationForm({ onReset }: { onReset: () => void }) {
     if (timeRef.current) timeRef.current.value = time;
   }, [state, time]);
 
+  // "Book the tasting menu" (tasting-menu.tsx) sends the guest count and
+  // wine choice here: set the guests and add a line to the notes.
+  const formRef = useRef<HTMLFormElement>(null);
+  const [tastingFor, setTastingFor] = useState<TastingChoice | null>(null);
+  useEffect(() => {
+    function onTasting(e: Event) {
+      const choice = (e as CustomEvent<TastingChoice>).detail;
+      const form = formRef.current;
+      if (!form) return;
+      const guests = form.elements.namedItem("guests");
+      if (guests instanceof HTMLSelectElement) guests.value = String(clampGuests(choice.guests));
+      const notes = form.elements.namedItem("notes");
+      if (notes instanceof HTMLTextAreaElement) notes.value = withTastingNote(notes.value, tastingNote(choice));
+      setTastingFor(choice);
+    }
+    window.addEventListener(TASTING_EVENT, onTasting);
+    return () => window.removeEventListener(TASTING_EVENT, onTasting);
+  }, []);
+
   if (state.status === "success") {
     return <Confirmation state={state} onReset={onReset} />;
   }
@@ -123,13 +144,26 @@ function ReservationForm({ onReset }: { onReset: () => void }) {
     : [];
 
   return (
-    <form action={formAction} className="grid gap-5 sm:grid-cols-6">
+    <form ref={formRef} action={formAction} className="grid gap-5 sm:grid-cols-6">
       <div className="sm:col-span-6">
         <h3 className="font-display text-2xl">Request a table</h3>
         <p className="mt-1 text-sm text-stone">
           We&apos;ll confirm by email within the hour.
         </p>
       </div>
+
+      {tastingFor && (
+        <p
+          role="status"
+          className="flex items-start gap-3 rounded-xl border border-ember/40 bg-ember/10 px-4 py-3 text-sm text-cream sm:col-span-6"
+        >
+          <FlameIcon className="mt-0.5 shrink-0 text-base text-ember" />
+          <span>
+            {tastingNote(tastingFor)} We&apos;ve added it to your notes. It&apos;s
+            served {tasting.nights}.
+          </span>
+        </p>
+      )}
 
       {state.status === "error" && (
         <p
