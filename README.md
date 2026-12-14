@@ -25,7 +25,7 @@ animated websites for businesses.
   each project site has its own version. The scroll drives it, so it plays
   backwards too. It draws only while on screen, lowers its resolution on slow
   devices, and shows a still picture instead for visitors who prefer reduced
-  motion or whose browser has no WebGL.
+  motion, or whose browser has no WebGL or no graphics card to draw it with.
 - **Project cards** pair a desktop screenshot with a phone screen recording.
   The video plays muted while it's on screen and only downloads once it's
   near. Visitors who prefer reduced motion get the poster and play controls
