@@ -33,16 +33,15 @@ import {
 const typeOptions: (HomeType | "any")[] = ["any", ...(Object.keys(homeTypes) as HomeType[])];
 
 export function Listings() {
-  const { filters, sort } = useSearch();
+  const { filters, sort, openHome } = useSearch();
   const saved = useSaved();
-  const [openId, setOpenId] = useState<string | null>(null);
   const [view, setView] = useState<"grid" | "map">("grid");
   const gridRef = useRef<HTMLUListElement>(null);
   const firstRun = useRef(true);
   const id = useId();
 
   const results = sortListings(filterListings(listings, filters, saved), sort);
-  const open = listings.find((home) => home.id === openId) ?? null;
+  const open = listings.find((home) => home.id === openHome) ?? null;
 
   // Bring the homes in one by one whenever the search changes. Nothing is
   // reverted between changes, so a quick second change can't strand a card
@@ -247,12 +246,12 @@ export function Listings() {
         </div>
 
         {results.length > 0 && view === "map" ? (
-          <HomeMap homes={results} onOpen={setOpenId} />
+          <HomeMap homes={results} onOpen={search.openHome} />
         ) : results.length > 0 ? (
           <ul ref={gridRef} className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {results.map((home) => (
               <li key={home.id} data-home data-skew>
-                <HomeCard home={home} onOpen={() => setOpenId(home.id)} />
+                <HomeCard home={home} onOpen={() => search.openHome(home.id)} />
               </li>
             ))}
           </ul>
@@ -261,7 +260,7 @@ export function Listings() {
         )}
       </div>
 
-      <HomeDialog home={open} onClose={() => setOpenId(null)} />
+      <HomeDialog home={open} onClose={search.closeHome} />
     </section>
   );
 }

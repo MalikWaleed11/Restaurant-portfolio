@@ -15,6 +15,7 @@ import { Reservation } from "@/components/reservation";
 import { SignatureDishes } from "@/components/signature-dishes";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { TastingMenu } from "@/components/tasting-menu";
 import { Story } from "@/components/story";
 import { Testimonials } from "@/components/testimonials";
 import { Visit } from "@/components/visit";
@@ -82,6 +83,7 @@ export default function CinderAndSorrel() {
         <MenuSection />
         <HearthWords />
         <Chef />
+        <TastingMenu />
         <Gallery />
         <PrivateDining />
         <Testimonials />

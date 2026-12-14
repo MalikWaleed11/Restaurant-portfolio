@@ -5,6 +5,7 @@ import { MadeBy } from "@/components/made-by";
 import { PageMotion } from "@/components/page-motion";
 import { Agents, SellBand } from "@/components/realty/agents";
 import { Contact } from "@/components/realty/contact";
+import { FeaturedHome } from "@/components/realty/featured";
 import { RealtyFooter } from "@/components/realty/footer";
 import { RealtyHeader } from "@/components/realty/header";
 import { RealtyHero } from "@/components/realty/hero";
@@ -70,6 +71,7 @@ export default function MarlowReed() {
       <main id="main">
         <RealtyHero />
         <Listings />
+        <FeaturedHome />
         <Neighborhoods />
         <AreaWords />
         <MortgageCalculator />

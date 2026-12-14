@@ -8,9 +8,10 @@ import { scrollToElement } from "@/lib/smooth-scroll";
 /*
  * The agency's sections talk to each other: the hero search and the
  * neighborhood cards filter the homes, a home's details can open the mortgage
- * calculator at its price, and "Book a viewing" picks it in the form. They
- * sit in different parts of the page, so they share this small store instead
- * of a common parent.
+ * calculator at its price, "Book a viewing" picks it in the form, and the
+ * featured home opens the same details dialog as the grid. They sit in
+ * different parts of the page, so they share this small store instead of a
+ * common parent.
  */
 
 export type Calculator = {
@@ -28,6 +29,8 @@ type Search = {
   sort: SortKey;
   /** The home picked in the viewing form. */
   viewingHome: string;
+  /** The home whose details dialog is open, if any. */
+  openHome: string | null;
   calculator: Calculator;
 };
 
@@ -35,6 +38,7 @@ const initial: Search = {
   filters: DEFAULT_FILTERS,
   sort: "newest",
   viewingHome: "",
+  openHome: null,
   calculator: { ...MORTGAGE_DEFAULTS, hoa: 0, homeTitle: null },
 };
 
@@ -60,6 +64,8 @@ export const search = {
   resetFilters: () => update({ filters: DEFAULT_FILTERS }),
   setSort: (sort: SortKey) => update({ sort }),
   setViewingHome: (viewingHome: string) => update({ viewingHome }),
+  openHome: (id: string) => update({ openHome: id }),
+  closeHome: () => update({ openHome: null }),
   setCalculator: (changes: Partial<Calculator>) =>
     update({ calculator: { ...state.calculator, ...changes } }),
 };

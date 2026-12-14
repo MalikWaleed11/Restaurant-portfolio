@@ -28,6 +28,37 @@ export const FlameIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const WineIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M8 2h8l.6 5.2A4.6 4.6 0 0 1 12 12.3a4.6 4.6 0 0 1-4.6-5.1L8 2Z" />
+    <path d="M7.6 6h8.8M12 12.3V21M8 21h8" />
+  </Icon>
+);
+
+export const ChartIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+  </Icon>
+);
+
+export const ChatIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M20 12.5a7.5 7.5 0 0 1-11 6.6L4 20.5l1.4-4.6A7.5 7.5 0 1 1 20 12.5Z" />
+  </Icon>
+);
+
+export const PauseIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M9 5v14M15 5v14" />
+  </Icon>
+);
+
+export const PlayIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M7 4.5v15a.5.5 0 0 0 .8.4l11.3-7.5a.5.5 0 0 0 0-.8L7.8 4.1a.5.5 0 0 0-.8.4Z" />
+  </Icon>
+);
+
 export const BoltIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M13 2 4.5 13.2a.5.5 0 0 0 .4.8H11l-1 8 8.5-11.2a.5.5 0 0 0-.4-.8H12l1-8Z" />
