@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { GithubIcon } from "@/components/icons";
 import { ContactForm } from "@/components/portfolio/contact-form";
 import { SectionHeading } from "@/components/ui";
@@ -144,10 +145,15 @@ export function PortfolioFooter() {
         <p>
           {copyright} · {me.role}
         </p>
-        <a href={me.repo} className="inline-flex items-center gap-2 transition hover:text-cream">
-          <GithubIcon className="text-lg" />
-          View the source on GitHub
-        </a>
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+          <Link href="/privacy" className="transition hover:text-cream">
+            Privacy
+          </Link>
+          <a href={me.repo} className="inline-flex items-center gap-2 transition hover:text-cream">
+            <GithubIcon className="text-lg" />
+            View the source on GitHub
+          </a>
+        </div>
       </div>
       {/* A big, quiet sign-off. Decorative, so screen readers skip it. */}
       <p

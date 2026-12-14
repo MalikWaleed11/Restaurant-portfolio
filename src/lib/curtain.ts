@@ -24,6 +24,7 @@ const brands: Record<string, typeof portfolio> = {
 /** The curtain for a page of this site, by its path. */
 export function curtainFor(pathname: string): Curtain {
   const path = pathname.replace(/\/+$/, "") || "/";
+  if (path === "/privacy") return { eyebrow: me.name, title: "Privacy policy", ...portfolio };
   for (const project of projects) {
     if (path === project.href) {
       return { eyebrow: project.kind, title: project.name, ...(brands[project.slug] ?? portfolio) };

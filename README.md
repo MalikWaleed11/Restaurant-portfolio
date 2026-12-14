@@ -46,6 +46,12 @@ animated websites for businesses.
   through anyway. No website can tell whether a mailbox at a real provider
   exists, so there's also an optional phone field, added to the email as a
   tap-to-call link.
+- **A privacy policy** at `/privacy`, in plain English: what the contact
+  form and reviews collect and why, which services handle it (Resend, Vercel,
+  Neon), that the demo sites' forms send and store nothing, and how to ask
+  for your details to be seen or deleted. It's linked from the footer and
+  under both forms. Change `UPDATED` in `src/app/privacy/page.tsx` whenever
+  the text changes.
 - **The same motion system** as the projects: the headline's letters fly up
   one after another, sections fade up as you scroll, and the skills strip
   reacts to your scrolling. The services are solid blocks of colour that
@@ -427,6 +433,7 @@ src/
 │   ├── actions.ts         # Server Actions: the contact form, booking and the newsletter
 │   ├── review-actions.ts  # Server Actions: leaving a review, and publishing or deleting one
 │   ├── reviews/moderate/  # The private page review emails link to
+│   ├── privacy/           # The privacy policy
 │   ├── globals.css        # Tailwind theme, design tokens, animations
 │   └── not-found.tsx, robots.ts, sitemap.ts, icon.svg, opengraph-image.jpg
 ├── components/

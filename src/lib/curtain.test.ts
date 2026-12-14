@@ -35,4 +35,8 @@ describe("curtainFor", () => {
     expect(curtainFor("/")).toMatchObject({ title: "Malik Waleed" });
     expect(curtainFor("/somewhere-else").title).toBe("Malik Waleed");
   });
+
+  it("names the privacy policy", () => {
+    expect(curtainFor("/privacy")).toMatchObject({ eyebrow: "Malik Waleed", title: "Privacy policy", paper: "#0f0d0b" });
+  });
 });

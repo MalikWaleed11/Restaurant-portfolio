@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { sendContactMessage, type ContactState } from "@/app/actions";
 import { ArrowRightIcon, CheckIcon } from "@/components/icons";
@@ -221,6 +222,13 @@ function Form({ onReset }: { onReset: () => void }) {
           )}
         </button>
       </div>
+
+      <p className="text-xs text-stone sm:col-span-2">
+        I only use your details to reply to you.{" "}
+        <Link href="/privacy" className="text-cream underline decoration-ember underline-offset-4 hover:text-ember">
+          Privacy policy
+        </Link>
+      </p>
     </form>
   );
 }

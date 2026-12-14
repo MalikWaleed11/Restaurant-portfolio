@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { submitReview, type ReviewState } from "@/app/review-actions";
 import { ArrowRightIcon, CheckIcon, StarIcon } from "@/components/icons";
@@ -274,6 +275,13 @@ function Form({ onReset }: { onReset: () => void }) {
           )}
         </button>
       </div>
+
+      <p className="text-xs text-stone sm:col-span-2">
+        I only use your details for your review.{" "}
+        <Link href="/privacy" className="text-cream underline decoration-ember underline-offset-4 hover:text-ember">
+          Privacy policy
+        </Link>
+      </p>
     </form>
   );
 }
