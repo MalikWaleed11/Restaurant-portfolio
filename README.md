@@ -467,7 +467,9 @@ form locally, pull it with `vercel env pull` or put your own key in
 To check the setup, open `/api/contact-status` on the deployment. It says
 whether the form can send and, if not, why (the variable is missing from
 that environment, misnamed, or empty). It never shows the key. It also says
-whether the email address check gets real answers from DNS there.
+whether the email address check gets real answers from DNS there, and
+whether messages go to `CONTACT_TO_EMAIL` or the public address (without
+showing either).
 
 | Variable | What it does |
 | --- | --- |

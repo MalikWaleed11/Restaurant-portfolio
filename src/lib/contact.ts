@@ -117,6 +117,8 @@ export type ContactSetup = {
   environment: string;
   /** What looks wrong, in plain words. Never includes the key itself. */
   problems: string[];
+  /** Where messages are delivered, without naming the address. */
+  inbox: "the address in CONTACT_TO_EMAIL" | "the public address on the site";
 };
 
 /**
@@ -150,5 +152,10 @@ export function describeContactSetup(env: Record<string, string | undefined>): C
     problems.push(`Found a similar variable name: ${lookalikes.join(", ")}. It must be exactly RESEND_API_KEY.`);
   }
 
-  return { ready: findResendKey(env) !== undefined, environment, problems };
+  return {
+    ready: findResendKey(env) !== undefined,
+    environment,
+    problems,
+    inbox: env.CONTACT_TO_EMAIL?.trim() ? "the address in CONTACT_TO_EMAIL" : "the public address on the site",
+  };
 }
