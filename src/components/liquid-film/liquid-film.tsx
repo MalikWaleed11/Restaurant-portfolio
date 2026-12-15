@@ -2,35 +2,37 @@
 
 import Image, { type StaticImageData } from "next/image";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { approach, filmPhases, filmStep, scrollProgress } from "@/lib/liquid-film";
+import {
+  approach,
+  FILM_FRAMES,
+  FILM_SIZES,
+  filmFrame,
+  filmFramePath,
+  filmLoadOrder,
+  filmStep,
+  scrollProgress,
+} from "@/lib/liquid-film";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
-import { createFilm, type Film } from "./renderer";
 import { FILM_LOOKS, type FilmSceneName } from "./scenes";
 
-/**
- * Pixels drawn per frame (before adapting to the device), phone and computer.
- * The liquid is soft and glossy, so a little under the screen's own
- * resolution doesn't show, and it leaves the graphics card room to keep the
- * scroll itself smooth.
- */
-const PIXELS_PHONE = 200_000;
-const PIXELS_COMPUTER = 600_000;
-/** How long frames may take on average before the film draws fewer pixels: about 50 a second. */
-const SLOW_FRAME = 1 / 50;
-/** And how quick they must be before it draws more again. */
-const FAST_FRAME = 1 / 57;
+/** Frames kept ready to show on either side of the current one. */
+const AHEAD = 6;
+/** Downloads at once. */
+const PARALLEL = 6;
 
 /**
  * The liquid film: a scene that plays as you scroll. Black liquid with the
- * site's emblem in it rises into a hand, bursts into spikes, gathers into a
- * ball and builds the site's object piece by piece, which then lights up.
- * The section is tall and the scene holds still (it's sticky) while that
- * plays, with the headline over it.
+ * site's emblem in it throws up drops that circle a big one like moons,
+ * pours them back, bursts into spikes, gathers into a ball and builds the
+ * site's object piece by piece, which then lights up. The section is tall
+ * and the scene holds still (it's sticky) while that plays, with the
+ * headline beside it (below it on tall screens).
  *
- * It's drawn live by the graphics card (see shader.ts), only while it's on
- * screen, at a resolution that drops if the device struggles. With reduced
- * motion, or when the browser can't draw it, the section is one screen tall
- * and shows `poster`: a still of the finished scene.
+ * The frames are pictures drawn ahead of time (scripts/liquid-film), so it
+ * plays smoothly on any phone: they download once the page has loaded, and
+ * the page shows the one for the scroll position, blending into the next.
+ * With reduced motion, data saver on, or if the frames don't arrive, the
+ * section is one screen tall and shows `poster`: the finished scene.
  */
 export function LiquidFilm({
   id,
@@ -40,7 +42,6 @@ export function LiquidFilm({
   steps,
   cta,
   poster,
-  screen,
 }: {
   id: string;
   scene: FilmSceneName;
@@ -51,8 +52,6 @@ export function LiquidFilm({
   steps: [string, string, string, string];
   cta: { href: string; label: string };
   poster: StaticImageData;
-  /** The picture on the laptop's screen (portfolio only). */
-  screen?: StaticImageData;
 }) {
   const reduced = usePrefersReducedMotion();
   const [failed, setFailed] = useState(false);
@@ -64,99 +63,149 @@ export function LiquidFilm({
   const barRef = useRef<HTMLSpanElement>(null);
   const hintRef = useRef<HTMLParagraphElement>(null);
   const stepsKey = steps.join("|");
-  const screenSrc = screen?.src;
 
   useEffect(() => {
     const section = sectionRef.current;
     const canvas = canvasRef.current;
     if (reduced || !section || !canvas) return;
-    const captions = stepsKey.split("|");
-    const look = FILM_LOOKS[scene];
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const phone = window.matchMedia("(pointer: coarse)").matches;
-    const budget = phone ? PIXELS_PHONE : PIXELS_COMPUTER;
-
-    let film: Film | null = null;
-    let raf = 0;
-    let near = false;
-    let alive = true;
-    let shown = false;
-    let progress = -1;
-    let step = -1;
-    let last = 0;
-    let frame = 0;
-    // Adapting to the device: a running average of the frame time. Phones
-    // leave out the floor's shadow and reflection, which nearly halves the
-    // work; computers do too if they struggle.
-    let boost = 1;
-    let quality = phone ? 0 : 1;
-    let average = 1 / 60;
-    let sinceChange = 0;
-    const started = performance.now();
-
-    const fail = () => {
-      alive = false;
+    const ctx = canvas.getContext("2d", { alpha: false });
+    const saveData = (
+      navigator as Navigator & { connection?: { saveData?: boolean } }
+    ).connection?.saveData;
+    if (!ctx || saveData || typeof createImageBitmap !== "function") {
       setFailed(true);
+      return;
+    }
+    const captions = stepsKey.split("|");
+
+    // Small frames on phones (lighter to download and to hold in memory, and
+    // the screen is small), big ones on tablets and computers.
+    const phone = Math.min(window.screen.width, window.screen.height) < 600;
+    const size = phone ? FILM_SIZES[1] : FILM_SIZES[0];
+    canvas.width = canvas.height = size;
+
+    const files: (Blob | undefined)[] = [];
+    const pictures = new Map<number, ImageBitmap>();
+    const decoding = new Set<number>();
+    const abort = new AbortController();
+    let alive = true;
+    let started = false;
+    let missing = 0;
+    let raf = 0;
+    let last = 0;
+    let progress = -1;
+    let direction = 1;
+    let drawn = "";
+    let step = -1;
+
+    const schedule = () => {
+      if (!raf && alive) raf = requestAnimationFrame(tick);
     };
 
-    const fit = () => {
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
-      if (!w || !h) return;
-      const scale = Math.min(dpr, Math.sqrt((budget * boost) / (w * h)));
-      const width = Math.max(1, Math.round(w * scale));
-      const height = Math.max(1, Math.round(h * scale));
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
+    // Download every frame, spread out over the film first (see filmLoadOrder).
+    const download = async () => {
+      const queue = filmLoadOrder(FILM_FRAMES);
+      const worker = async () => {
+        for (
+          let i = queue.shift();
+          i !== undefined && alive;
+          i = queue.shift()
+        ) {
+          try {
+            const response = await fetch(filmFramePath(scene, size, i), {
+              signal: abort.signal,
+            });
+            if (!response.ok) throw new Error(String(response.status));
+            files[i] = await response.blob();
+            schedule();
+          } catch {
+            if (!alive) return;
+            // A few lost frames just mean the neighbours stand in; many, and the still shows.
+            if (++missing > 8) {
+              alive = false;
+              setFailed(true);
+            }
+          }
+        }
+      };
+      await Promise.all(Array.from({ length: PARALLEL }, worker));
+    };
+
+    const decode = (i: number) => {
+      const file = files[i];
+      if (!file || pictures.has(i) || decoding.has(i) || decoding.size >= 3)
+        return;
+      decoding.add(i);
+      createImageBitmap(file)
+        .then((picture) => {
+          if (alive) pictures.set(i, picture);
+          else picture.close();
+        })
+        .catch(() => {
+          files[i] = undefined;
+        })
+        .finally(() => {
+          decoding.delete(i);
+          schedule();
+        });
+    };
+
+    // The nearest frame that's ready to show, looking both ways.
+    const nearest = (i: number) => {
+      for (let d = 0; d < FILM_FRAMES; d++) {
+        if (pictures.has(i - d)) return i - d;
+        if (pictures.has(i + d)) return i + d;
       }
+      return -1;
     };
 
     const tick = (now: number) => {
       raf = 0;
-      if (!alive || !near || !film) return;
-      raf = requestAnimationFrame(tick);
+      if (!alive) return;
       const seconds = last ? Math.min(0.1, (now - last) / 1000) : 0;
       last = now;
-
-      const status = film.status();
-      if (status === "failed") return fail();
-      if (status !== "ready") return;
-
       const rect = section.getBoundingClientRect();
       const target = scrollProgress(rect.top, rect.height, window.innerHeight);
-      const moving = progress < 0 || Math.abs(target - progress) > 1e-4;
-      progress = progress < 0 ? target : approach(progress, target, seconds, 10);
-      // Draw only while it's on screen (the section is tall; the frame is
-      // what shows), except the first frame: drawn as soon as the shader is
-      // ready, it gets the graphics driver's last preparations done while the
-      // page is still, rather than in the middle of a scroll.
-      if (shown && (rect.bottom <= 0 || rect.top >= window.innerHeight)) return;
-      // When nothing's moving, a third of the frame rate is plenty for the
-      // slow ripples, and spares the battery (a hot phone slows down).
-      frame++;
-      if (!moving && shown && frame % 3) return;
+      const before = progress;
+      progress =
+        progress < 0 ? target : approach(progress, target, seconds, 12);
+      if (before >= 0 && progress !== before)
+        direction = progress > before ? 1 : -1;
+      const moving = Math.abs(target - progress) > 1e-4;
 
-      // Adapt the resolution to how fast frames come back while it plays
-      // (frames skipped while it's still would make it look quicker than it
-      // is): drop quickly when frames come late, climb back slowly.
-      if (shown && moving) {
-        average += (seconds - average) * 0.1;
-        sinceChange += seconds;
-        if (sinceChange > 0.6 && average > SLOW_FRAME && boost > 0.3) {
-          boost *= 0.75;
-          sinceChange = 0;
-        } else if (sinceChange > 1.5 && average < FAST_FRAME && boost < 1.2) {
-          boost = Math.min(1.2, boost * 1.1);
-          sinceChange = 0;
-        }
-        quality = phone || boost < 0.6 ? 0 : 1;
+      const { frame, next, mix } = filmFrame(progress, FILM_FRAMES);
+      // Get the frames around this one ready (more of them ahead), and let go of the rest.
+      decode(frame);
+      decode(next);
+      for (let d = 1; d <= AHEAD; d++) {
+        decode(frame + d * direction);
+        if (d <= AHEAD / 2) decode(frame - d * direction);
       }
-      fit();
-      film.draw(filmPhases(progress), progress, (now - started) / 1000, quality);
-      if (!shown) {
-        shown = true;
-        setReady(true);
+      for (const [i, picture] of pictures) {
+        if (Math.abs(i - frame) > AHEAD + 2) {
+          picture.close();
+          pictures.delete(i);
+        }
+      }
+
+      // Draw, if anything changed: this frame, blending into the next.
+      const base = pictures.has(frame) ? frame : nearest(frame);
+      if (base >= 0) {
+        const blend =
+          base === frame && next !== frame && pictures.has(next)
+            ? Math.round(mix * 32) / 32
+            : 0;
+        const key = `${base}:${next}:${blend}`;
+        if (key !== drawn) {
+          drawn = key;
+          ctx.globalAlpha = 1;
+          ctx.drawImage(pictures.get(base)!, 0, 0, size, size);
+          if (blend > 0) {
+            ctx.globalAlpha = blend;
+            ctx.drawImage(pictures.get(next)!, 0, 0, size, size);
+          }
+          setReady(true);
+        }
       }
 
       const nextStep = filmStep(progress);
@@ -165,34 +214,54 @@ export function LiquidFilm({
         if (numberRef.current) numberRef.current.textContent = `0${step + 1}`;
         if (captionRef.current) captionRef.current.textContent = captions[step];
       }
-      if (barRef.current) barRef.current.style.transform = `scaleX(${progress})`;
-      if (hintRef.current) hintRef.current.style.opacity = progress < 0.02 ? "1" : "0";
+      if (barRef.current)
+        barRef.current.style.transform = `scaleX(${progress})`;
+      if (hintRef.current)
+        hintRef.current.style.opacity = progress < 0.02 ? "1" : "0";
+      // Keep going while it catches up with the scroll; then wait for the next scroll.
+      if (moving) schedule();
+      else last = 0;
     };
 
-    // Set up a screen ahead, so the shader has compiled by the time it shows;
-    // draw only while it's around.
+    const start = () => {
+      if (started || !alive) return;
+      started = true;
+      void download();
+    };
+    // Start downloading once the page itself has loaded and the film is a
+    // couple of screens away, so it never holds up anything else.
     const observer = new IntersectionObserver(
       ([entry]) => {
-        near = entry.isIntersecting;
-        if (!near || !alive) return;
-        if (!film) {
-          film = createFilm(canvas, look, screenSrc);
-          if (!film) return fail();
-        }
-        last = 0;
-        if (!raf) raf = requestAnimationFrame(tick);
+        if (!entry.isIntersecting) return;
+        if (document.readyState === "complete") start();
+        else window.addEventListener("load", start, { once: true });
       },
-      { rootMargin: "100% 0px" },
+      { rootMargin: "200% 0px" },
     );
     observer.observe(section);
+    const onScroll = () => {
+      const rect = section.getBoundingClientRect();
+      if (
+        rect.bottom > -window.innerHeight &&
+        rect.top < window.innerHeight * 2
+      )
+        schedule();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
 
     return () => {
       alive = false;
+      abort.abort();
       cancelAnimationFrame(raf);
       observer.disconnect();
-      film?.dispose();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("load", start);
+      for (const picture of pictures.values()) picture.close();
+      pictures.clear();
     };
-  }, [reduced, scene, screenSrc, stepsKey]);
+  }, [reduced, scene, stepsKey]);
 
   const look = FILM_LOOKS[scene];
   return (
@@ -204,23 +273,44 @@ export function LiquidFilm({
       style={{ backgroundColor: look.bg }}
     >
       <div className="sticky top-0 h-svh overflow-clip">
-        {/* The still, for reduced motion or when the browser can't draw the film. */}
-        <div className={failed ? "absolute inset-0" : "absolute inset-0 hidden motion-reduce:block"}>
-          <Image src={poster} alt="" fill sizes="100vw" className="object-cover" />
+        {/*
+          The square stage: on wide screens to the right of the headline, on
+          tall ones below it (wider than the screen: its edges melt into the
+          page, so nothing is cut off).
+        */}
+        <div className="absolute bottom-0 left-1/2 aspect-square w-[min(130vw,calc(100svh-15rem))] -translate-x-1/2 landscape:top-1/2 landscape:right-0 landscape:bottom-auto landscape:left-auto landscape:w-[min(100svh,62vw)] landscape:translate-x-0 landscape:-translate-y-1/2">
+          {/* The still, for reduced motion, data saver, or when the frames don't arrive. */}
+          <div
+            className={
+              failed
+                ? "absolute inset-0"
+                : "absolute inset-0 hidden motion-reduce:block"
+            }
+          >
+            <Image
+              src={poster}
+              alt=""
+              fill
+              sizes="(orientation: landscape) 62vw, 130vw"
+              className="object-cover"
+            />
+          </div>
+          {!failed && (
+            <canvas
+              ref={canvasRef}
+              aria-hidden="true"
+              className={`absolute inset-0 size-full transition-opacity duration-700 motion-reduce:hidden ${
+                ready ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          )}
         </div>
-        {!failed && (
-          <canvas
-            ref={canvasRef}
-            aria-hidden="true"
-            className={`absolute inset-0 size-full transition-opacity duration-1000 motion-reduce:hidden ${
-              ready ? "opacity-100" : "opacity-0"
-            }`}
-          />
-        )}
 
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-between px-6 pt-28 pb-24 sm:pb-8 lg:px-10 lg:pb-10">
           <div className="max-w-md lg:max-w-lg">
-            <p className="text-sm font-semibold tracking-[0.2em] text-ember uppercase">{eyebrow}</p>
+            <p className="text-sm font-semibold tracking-[0.2em] text-ember uppercase">
+              {eyebrow}
+            </p>
             <h2
               id={`${id}-title`}
               data-split
@@ -234,7 +324,10 @@ export function LiquidFilm({
           </div>
 
           {/* Bottom right, and above it on phones: clear of the "Made by" badge on the project sites. */}
-          <div aria-hidden="true" className="flex flex-col items-end gap-3 motion-reduce:hidden">
+          <div
+            aria-hidden="true"
+            className="flex flex-col items-end gap-3 motion-reduce:hidden"
+          >
             <p className="text-sm tracking-[0.18em] text-cream/80 uppercase tabular-nums">
               <span ref={numberRef}>01</span>
               <span className="text-cream/40"> / 04</span>
@@ -242,7 +335,10 @@ export function LiquidFilm({
               <span ref={captionRef}>{steps[0]}</span>
             </p>
             <span className="relative h-px w-40 overflow-hidden bg-cream/15 sm:w-56">
-              <span ref={barRef} className="absolute inset-0 origin-left scale-x-0 bg-ember" />
+              <span
+                ref={barRef}
+                className="absolute inset-0 origin-left scale-x-0 bg-ember will-change-transform"
+              />
             </span>
           </div>
           {!reduced && !failed && (

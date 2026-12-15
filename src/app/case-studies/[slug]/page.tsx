@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { PageMotion } from "@/components/page-motion";
 import {
@@ -12,11 +12,16 @@ import {
   SpeedScores,
 } from "@/components/portfolio/case-study";
 import { PortfolioHeader } from "@/components/portfolio/header";
+import { Studio } from "@/components/portfolio/studio";
 import { Contact, PortfolioFooter } from "@/components/portfolio/sections";
 import { caseStudies, findCaseStudy } from "@/data/case-studies";
 import { projects } from "@/data/portfolio";
 
 /** One page per project. Any other address is a 404. */
+export const viewport: Viewport = {
+  themeColor: "#f4f2ed",
+};
+
 export function generateStaticParams() {
   return caseStudies.map(({ slug }) => ({ slug }));
 }
@@ -51,7 +56,7 @@ export async function generateMetadata({ params }: PageProps<"/case-studies/[slu
 export default async function CaseStudyPage({ params }: PageProps<"/case-studies/[slug]">) {
   const { project, study, next } = load((await params).slug);
   return (
-    <>
+    <Studio>
       <PortfolioHeader onHome={false} />
       <main id="main">
         <CaseStudyHero project={project} study={study} />
@@ -66,6 +71,6 @@ export default async function CaseStudyPage({ params }: PageProps<"/case-studies
       </main>
       <PortfolioFooter />
       <PageMotion />
-    </>
+    </Studio>
   );
 }

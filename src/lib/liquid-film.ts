@@ -3,11 +3,14 @@
  * has got at a given point of the scroll. The film plays as the visitor
  * scrolls through its section, from 0 (top) to 1 (bottom):
  *
- *   puddle with the site's emblem → the emblem sinks → a liquid hand rises
- *   and sinks back → spikes burst out → the liquid gathers into a ball →
- *   the object builds itself, piece by piece → it comes alive (lights on).
+ *   puddle with the site's emblem → the emblem sinks → drops rise out of
+ *   the pool and circle a big drop like moons → they pour back in → spikes
+ *   burst out → the liquid gathers into a ball → the object builds itself,
+ *   piece by piece → it comes alive (lights on).
  *
- * Kept apart from the WebGL code so it can be tested.
+ * The frames are drawn ahead of time from these (scripts/liquid-film), and
+ * the page picks the frame for the scroll position. Kept apart so it can be
+ * tested.
  */
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
@@ -22,10 +25,12 @@ export function smoothstep(a: number, b: number, x: number) {
 export type FilmPhases = {
   /** The emblem standing in the puddle (1), sunk out of sight (0). */
   emblem: number;
-  /** The hand: risen (1) or under the surface (0). */
-  hand: number;
-  /** The hand's fingers: spread (1) or curled (0). */
-  open: number;
+  /** The drops: risen out of the pool (1) or still in it (0). */
+  rise: number;
+  /** How far the drops have circled (0 to 1). */
+  swirl: number;
+  /** The drops pouring back into the pool: all in (1) or still up (0). */
+  merge: number;
   /** The spikes: out (1) or in (0). */
   spikes: number;
   /** The liquid pulled together into a floating ball. */
@@ -40,13 +45,63 @@ export function filmPhases(progress: number): FilmPhases {
   const p = clamp01(progress);
   return {
     emblem: 1 - smoothstep(0.05, 0.15, p),
-    hand: smoothstep(0.1, 0.24, p) * (1 - smoothstep(0.31, 0.41, p)),
-    open: smoothstep(0.16, 0.28, p),
+    rise: smoothstep(0.1, 0.25, p),
+    swirl: smoothstep(0.1, 0.43, p),
+    merge: smoothstep(0.32, 0.42, p),
     spikes: smoothstep(0.39, 0.48, p) * (1 - smoothstep(0.53, 0.61, p)),
     gather: smoothstep(0.5, 0.6, p),
     build: smoothstep(0.58, 0.86, p),
     finish: smoothstep(0.85, 0.96, p),
   };
+}
+
+/** How many frames each film has, spread evenly over the scroll. */
+export const FILM_FRAMES = 97;
+
+/**
+ * The frames come in these sizes (square, in pixels): the big ones for
+ * computers and tablets, the small ones for phones.
+ */
+export const FILM_SIZES = [1080, 720] as const;
+
+/**
+ * Where a frame is (in public/). The number in the path changes whenever the
+ * frames are drawn again, so browsers can keep them for good.
+ */
+export function filmFramePath(scene: string, size: number, frame: number) {
+  return `/film/v1/${scene}/${size}/${String(frame).padStart(3, "0")}.webp`;
+}
+
+/**
+ * Which of `count` frames (spread evenly over the film) shows at this point
+ * of the scroll, the one after it, and how far it is toward that one (0 to
+ * 1), for blending the two.
+ */
+export function filmFrame(progress: number, count: number) {
+  const last = Math.max(0, count - 1);
+  const at = clamp01(progress) * last;
+  const frame = Math.min(last, Math.floor(at));
+  return { frame, next: Math.min(last, frame + 1), mix: frame === last ? 0 : at - frame };
+}
+
+/**
+ * The order to download `count` frames in: a few spread over the whole film
+ * first, then the gaps between them, halving each time. So the whole film
+ * plays early on (jumpier at first), and gets smoother as the rest arrive.
+ */
+export function filmLoadOrder(count: number) {
+  const order: number[] = [];
+  const seen = new Set<number>();
+  const add = (i: number) => {
+    if (i < count && !seen.has(i)) {
+      seen.add(i);
+      order.push(i);
+    }
+  };
+  add(0);
+  add(count - 1);
+  for (let step = 16; step >= 1; step /= 2) for (let i = 0; i < count; i += step) add(i);
+  return order;
 }
 
 /** Where each of the four captions takes over, as a share of the scroll. */

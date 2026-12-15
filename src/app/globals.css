@@ -223,6 +223,69 @@
     --display-tracking: -0.02em;
   }
 
+  /*
+   * The portfolio (homepage, case studies, privacy): light paper and near-black
+   * type by default, with a quiet mono for labels. The visitor can switch it
+   * to dark (html[data-mode="dark"], see components/portfolio/studio.tsx), which
+   * is the same tokens at night. .studio-night is a dark band in either mode
+   * (the liquid film).
+   */
+  .theme-studio {
+    --color-ink: #f4f2ed;
+    --color-coal: #ffffff;
+    --color-ash: #ebe8e1;
+    --color-line: rgb(23 21 18 / 0.1);
+    --color-cream: #171512;
+    --color-stone: #6a655c;
+    --color-ember: #b3540f;
+    --color-ember-deep: #9c470b;
+    --color-thyme: #3f7a3a;
+    --font-display: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+    --font-mono: var(--font-studio-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+    --display-weight: 300;
+    --display-tracking: -0.04em;
+    --scrub-dim: 0.62;
+    color-scheme: light;
+  }
+
+  html[data-mode="dark"] .theme-studio,
+  .theme-studio .studio-night {
+    --color-ink: #0f0d0b;
+    --color-coal: #171411;
+    --color-ash: #221d18;
+    --color-line: rgb(244 236 221 / 0.12);
+    --color-cream: #f4ecdd;
+    --color-stone: #b8ac99;
+    --color-ember: #e8873a;
+    --color-ember-deep: #c4651f;
+    --color-thyme: #9db387;
+    --scrub-dim: 0.5;
+    color-scheme: dark;
+  }
+
+  .theme-studio .studio-night {
+    background-color: var(--color-ink);
+    color: var(--color-cream);
+  }
+
+  html:has(.theme-studio) {
+    color-scheme: light;
+    background-color: #f4f2ed;
+  }
+
+  html[data-mode="dark"]:has(.theme-studio) {
+    color-scheme: dark;
+    background-color: #0f0d0b;
+  }
+
+  .theme-studio :is(input, select, textarea) {
+    color-scheme: light;
+  }
+
+  html[data-mode="dark"] .theme-studio :is(input, select, textarea) {
+    color-scheme: dark;
+  }
+
   /* The page behind it (seen when scrolling past the ends) matches too. */
   html:has(.theme-marlow) {
     color-scheme: light;
@@ -301,6 +364,50 @@
 
   .btn-ghost:focus-visible:not(:disabled) {
     @apply border-cream text-ink;
+  }
+
+  /* On the portfolio, the main button is solid type colour, and fills with the accent on hover. */
+  .theme-studio .btn-primary {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  .theme-studio .btn-primary::before {
+    background-color: var(--color-ember);
+  }
+
+  .theme-studio .btn-ghost {
+    border-color: var(--color-line);
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  /* Section eyebrows on the portfolio become the little boxed labels. */
+  .theme-studio .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 400;
+    letter-spacing: 0.16em;
+    @apply inline-flex items-center rounded-md border border-line bg-ash/70 px-2 py-1 text-stone;
+  }
+
+  /* Small mono capitals: labels, numbers and tags. */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  /* A label in a little box, above each section's heading. */
+  .chip {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    @apply inline-flex items-center rounded-md border border-line bg-ash/70 px-2 py-1 text-stone;
   }
 
   /*
@@ -613,5 +720,36 @@
   .btn-ghost::before,
   .roll > span {
     transition: none;
+  }
+}
+
+/* The reading-progress bar along the top, filled by the scroll itself. */
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: scroll-fill linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+@keyframes scroll-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* The twinkling squares in the portfolio's pixel drawings. Only with a mouse:
+   on phones and tablets they hold still, which keeps scrolling smooth. */
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
+  .pixel-twinkle {
+    animation: twinkle 2.6s steps(2, jump-none) infinite;
+  }
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.15;
   }
 }

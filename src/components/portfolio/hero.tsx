@@ -1,79 +1,90 @@
-import type { CSSProperties } from "react";
-import { ArrowRightIcon } from "@/components/icons";
-import { me, skills } from "@/data/portfolio";
+import { ArrowRightIcon, ArrowUpRightIcon } from "@/components/icons";
 import { RisingTitle } from "@/components/rising-words";
+import { me, skills, stats, tools } from "@/data/portfolio";
+import { ArchShowcase } from "./arch-showcase";
 
 export function PortfolioHero() {
   return (
     <section
       id="top"
       aria-labelledby="hero-title"
-      className="relative isolate flex min-h-svh items-center overflow-hidden pt-28 pb-20"
+      className="relative isolate overflow-hidden pt-28 pb-16 lg:pt-36 lg:pb-24"
     >
-      {/* Glows and grid behind the text. The glows drift on their own (CSS),
-          and GSAP eases the whole layer in and moves it on scroll. They're
-          soft gradients rather than blurred shapes, which are far cheaper
-          for a phone to animate. */}
-      <div data-hero-image aria-hidden="true" className="absolute inset-0 -z-10">
-        <div className="absolute top-[30%] left-[60%] size-[56rem] -translate-x-1/2 -translate-y-1/2">
-          <div className="aurora size-full rounded-full bg-[radial-gradient(closest-side,rgb(232_135_58/0.24),transparent)]" />
-        </div>
-        <div className="absolute top-[12%] left-[86%] size-[34rem] -translate-x-1/2 -translate-y-1/2">
+      {/* A faint grid behind it all, fading out toward the edges. */}
+      <div
+        aria-hidden="true"
+        data-hero-image
+        className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,var(--color-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-line)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_70%_40%,black_10%,transparent_70%)] bg-[size:4.5rem_4.5rem] opacity-60 will-change-transform"
+      />
+
+      <div
+        data-hero-content
+        className="mx-auto grid will-change-[transform,opacity] max-w-7xl items-center gap-14 px-6 lg:grid-cols-[1.15fr_1fr] lg:gap-10 lg:px-10"
+      >
+        <div>
+          <p data-intro="1" className="flex items-center gap-4 text-stone">
+            <span aria-hidden="true" className="h-px w-10 bg-cream/25" />
+            {me.role} — open for new projects
+          </p>
+
+          <RisingTitle
+            id="hero-title"
+            className="mt-7 font-display text-[clamp(2.75rem,5.4vw,5rem)] leading-[1.03] text-balance"
+          >
+            I design &amp; build websites people{" "}
+            <em className="relative text-ember">
+              remember.
+              <Scribble />
+            </em>
+          </RisingTitle>
+
+          <p className="mt-8 max-w-xl text-lg leading-relaxed text-pretty text-stone">
+            I&apos;m {me.name}. I make fast, animated websites for businesses
+            that want to stand out, designed from scratch and built to look
+            great on every phone.
+          </p>
+
           <div
-            style={{ "--aurora-time": "17s" } as CSSProperties}
-            className="aurora size-full rounded-full bg-[radial-gradient(closest-side,rgb(196_101_31/0.22),transparent)]"
-          />
+            data-intro="3"
+            className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4"
+          >
+            <a
+              href="#contact-form"
+              className="btn btn-primary group px-7 py-4 text-base"
+            >
+              Start a project
+              <ArrowUpRightIcon className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </a>
+            <a
+              href="#work"
+              className="group inline-flex items-center gap-2 font-medium text-cream"
+            >
+              See my work
+              <ArrowRightIcon className="text-ember transition-transform group-hover:translate-x-1" />
+            </a>
+          </div>
+
+          <dl
+            data-intro="4"
+            className="mt-14 grid max-w-xl grid-cols-3 gap-6 border-t border-line pt-8"
+          >
+            {stats.map((stat) => (
+              <div key={stat.label} className="flex flex-col-reverse justify-end gap-2">
+                <dt className="label text-[0.625rem] leading-snug text-stone">
+                  {stat.label}
+                </dt>
+                <dd className="font-display text-4xl tabular-nums sm:text-5xl">
+                  {stat.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
-        <div className="absolute top-[78%] left-[12%] size-[40rem] -translate-x-1/2 -translate-y-1/2">
-          <div
-            style={{ "--aurora-time": "26s", animationDirection: "alternate-reverse" } as CSSProperties}
-            className="aurora size-full rounded-full bg-[radial-gradient(closest-side,rgb(157_179_135/0.13),transparent)]"
-          />
-        </div>
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(244_236_221/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(244_236_221/0.05)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)] bg-[size:4.5rem_4.5rem]" />
-      </div>
 
-      <div data-hero-content className="mx-auto w-full max-w-7xl px-6 lg:px-10">
-        <p
-          data-intro="1"
-          className="inline-flex items-center gap-2.5 rounded-full border border-line bg-coal/70 px-4 py-1.5 text-sm text-cream/85"
-        >
-          <span className="relative flex size-2">
-            <span className="absolute inline-flex size-full rounded-full bg-thyme opacity-70 motion-safe:animate-ping" />
-            <span className="relative inline-flex size-2 rounded-full bg-thyme" />
-          </span>
-          Available for new projects
-        </p>
-
-        <RisingTitle
-          id="hero-title"
-          className="mt-8 max-w-6xl font-display text-[clamp(3rem,9.4vw,8.25rem)] leading-[0.96] text-balance"
-        >
-          I design &amp; build websites people{" "}
-          <em className="relative text-ember">
-            remember.
-            <Scribble />
-          </em>
-        </RisingTitle>
-
-        <p className="mt-8 max-w-xl text-lg leading-relaxed text-pretty text-stone">
-          I&apos;m {me.name}, a web designer and developer. I make fast,
-          animated websites for businesses that want to stand out, designed
-          from scratch and built to look great on every phone.
-        </p>
-
-        <div data-intro="3" className="mt-10 flex flex-wrap gap-4">
-          <a href="#work" className="btn btn-primary group">
-            See my work
-            <ArrowRightIcon className="transition-transform group-hover:translate-x-1" />
-          </a>
-          <a href="#contact-form" className="btn btn-ghost">
-            Hire me
-          </a>
+        <div data-intro="2">
+          <ArchShowcase />
         </div>
       </div>
-
-      <ScrollBadge />
     </section>
   );
 }
@@ -85,7 +96,7 @@ function Scribble() {
       aria-hidden="true"
       viewBox="0 0 400 22"
       preserveAspectRatio="none"
-      className="pointer-events-none absolute -bottom-[0.06em] left-[2%] h-[0.2em] w-[94%] overflow-visible"
+      className="pointer-events-none absolute -bottom-[0.06em] left-[2%] h-[0.16em] w-[94%] overflow-visible"
     >
       <path
         className="scribble"
@@ -93,7 +104,7 @@ function Scribble() {
         pathLength={1}
         fill="none"
         stroke="currentColor"
-        strokeWidth={3.5}
+        strokeWidth={3}
         strokeLinecap="round"
       />
     </svg>
@@ -101,52 +112,38 @@ function Scribble() {
 }
 
 /**
- * A round badge in the corner of the hero, its words turning slowly around an
- * arrow, that glides down to the work. Large screens only.
+ * Two thin strips under the hero, sliding opposite ways: what I do, and what
+ * I build with. They loop on their own and speed up as you scroll.
  */
-function ScrollBadge() {
-  return (
-    <a
-      href="#work"
-      data-intro="4"
-      data-magnetic
-      aria-label="Scroll down to my work"
-      className="group absolute right-10 bottom-10 hidden size-36 place-items-center lg:grid xl:right-16"
-    >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 100 100"
-        className="absolute inset-0 size-full text-cream/70 motion-safe:animate-[spin_20s_linear_infinite]"
-      >
-        <defs>
-          <path id="scroll-badge-circle" d="M50,50 m-39,0 a39,39 0 1,1 78,0 a39,39 0 1,1 -78,0" />
-        </defs>
-        <text className="fill-current text-[8.5px] font-semibold tracking-[0.2em] uppercase">
-          <textPath href="#scroll-badge-circle" textLength="243" lengthAdjust="spacing">
-            Scroll to my work ✦ Scroll to my work ✦
-          </textPath>
-        </text>
-      </svg>
-      <span className="grid size-14 place-items-center rounded-full bg-ember text-ink transition duration-500 group-hover:scale-110 group-hover:bg-cream">
-        <ArrowRightIcon className="rotate-90 text-lg" />
-      </span>
-    </a>
-  );
-}
-
-/** A strip of what I do. It loops on its own and reacts to scrolling. */
 export function SkillsMarquee() {
-  // Rendered twice so the -50% translate loops seamlessly.
+  const rows = [
+    { items: skills, reverse: false },
+    { items: tools, reverse: true },
+  ];
   return (
-    <div className="overflow-hidden border-y border-line bg-coal py-5" aria-hidden="true">
-      <div data-marquee className="flex w-max animate-marquee gap-12 pr-12 font-display text-2xl text-cream/80 uppercase">
-        {[...skills, ...skills].map((skill, i) => (
-          <span key={i} className="flex items-center gap-12 whitespace-nowrap">
-            {skill}
-            <span className="text-base text-ember not-italic">✦</span>
-          </span>
-        ))}
-      </div>
+    <div aria-hidden="true" className="border-y border-line">
+      {rows.map(({ items, reverse }, r) => (
+        <div
+          key={r}
+          className={`overflow-hidden py-3.5 ${r ? "border-t border-line" : ""}`}
+        >
+          {/* Rendered four times so the -50% translate loops seamlessly on wide screens. */}
+          <div
+            data-marquee={reverse ? "reverse" : ""}
+            className={`flex w-max gap-10 pr-10 text-sm text-stone ${reverse ? "animate-[marquee_45s_linear_infinite_reverse]" : "animate-marquee"}`}
+          >
+            {[...items, ...items, ...items, ...items].map((item, i) => (
+              <span
+                key={i}
+                className="flex items-center gap-10 whitespace-nowrap"
+              >
+                {item}
+                <span className="text-[0.6rem] text-ember">✦</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

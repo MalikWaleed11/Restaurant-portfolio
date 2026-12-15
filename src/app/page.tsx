@@ -1,48 +1,57 @@
+import type { Viewport } from "next";
 import filmStill from "@/assets/film/studio.jpg";
-import portfolioShot from "@/assets/portfolio/portfolio-desktop.jpg";
 import { LiquidFilm } from "@/components/liquid-film/liquid-film";
 import { PageMotion } from "@/components/page-motion";
 import { BeforeAfter } from "@/components/portfolio/before-after";
+import { Faq } from "@/components/portfolio/faq";
 import { PortfolioHeader } from "@/components/portfolio/header";
 import { PortfolioHero, SkillsMarquee } from "@/components/portfolio/hero";
-import { Faq } from "@/components/portfolio/faq";
 import { Packages } from "@/components/portfolio/packages";
 import { Reviews } from "@/components/portfolio/reviews";
-import { About, Contact, PortfolioFooter, Services } from "@/components/portfolio/sections";
+import { About, ClosingCall, Contact, PortfolioFooter, Process, Services } from "@/components/portfolio/sections";
+import { Studio } from "@/components/portfolio/studio";
 import { Work } from "@/components/portfolio/work";
+
+export const viewport: Viewport = {
+  themeColor: "#f4f2ed",
+};
 
 export default function Portfolio() {
   return (
-    <>
+    <Studio>
       <PortfolioHeader />
       <main id="main">
         <PortfolioHero />
-        <LiquidFilm
-          id="film"
-          scene="studio"
-          eyebrow="From idea to launch"
-          title={
-            <>
-              Ideas, <em className="text-ember">made solid.</em>
-            </>
-          }
-          steps={["Idea", "Shape", "Build", "Launch"]}
-          cta={{ href: "#contact-form", label: "Start your project" }}
-          poster={filmStill}
-          screen={portfolioShot}
-        />
         <SkillsMarquee />
-        <Work />
-        <BeforeAfter />
-        <Services />
-        <Packages />
         <About />
+        <Work />
+        <Services />
+        {/* A dark band in the light page: the film plays the four steps below. */}
+        <div className="studio-night">
+          <LiquidFilm
+            id="film"
+            scene="studio"
+            eyebrow="From idea to launch"
+            title={
+              <>
+                Ideas, <em className="text-ember">made solid.</em>
+              </>
+            }
+            steps={["Idea", "Shape", "Build", "Launch"]}
+            cta={{ href: "#contact-form", label: "Start your project" }}
+            poster={filmStill}
+          />
+        </div>
+        <Process />
+        <BeforeAfter />
+        <Packages />
         <Reviews />
-        <Faq />
         <Contact />
+        <Faq />
+        <ClosingCall />
       </main>
       <PortfolioFooter />
       <PageMotion />
-    </>
+    </Studio>
   );
 }

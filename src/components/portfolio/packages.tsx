@@ -5,7 +5,7 @@ import { packages } from "@/data/portfolio";
 
 export function Packages() {
   return (
-    <section id="packages" aria-labelledby="packages-title" className="py-24 lg:py-36">
+    <section id="packages" aria-labelledby="packages-title" className="border-t border-line py-24 lg:py-32">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <SectionHeading
           id="packages-title"

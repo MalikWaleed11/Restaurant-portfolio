@@ -124,13 +124,18 @@ export function PageMotion() {
     <div
       ref={progressRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-ember"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-ember will-change-transform"
       style={{ transform: "scaleX(0)" }}
     />
   );
 }
 
 type Cleanup = (() => void) | void;
+
+/** Several cleanups as one. */
+function combine(cleanups: Cleanup[]): Cleanup {
+  return () => cleanups.forEach((cleanup) => cleanup?.());
+}
 
 const all = <T extends Element = HTMLElement>(selector: string) =>
   gsap.utils.toArray<T>(selector);
@@ -211,6 +216,12 @@ function heroScroll() {
 
 function scrollProgress(bar: HTMLElement | null) {
   if (!bar) return;
+  // Where the browser can tie the bar to the scroll itself, it fills it off
+  // the main thread, so the page needn't redo a frame for it as you scroll.
+  if (CSS.supports("animation-timeline: scroll()")) {
+    bar.classList.add("scroll-progress");
+    return () => bar.classList.remove("scroll-progress");
+  }
   gsap.fromTo(
     bar,
     { scaleX: 0 },
@@ -228,9 +239,14 @@ function scrollProgress(bar: HTMLElement | null) {
  * while the page is still; scrolling only changes its speed.
  */
 function marquee() {
-  const row = document.querySelector<HTMLElement>("[data-marquee]");
-  if (!row) return;
+  const rows = [...document.querySelectorAll<HTMLElement>("[data-marquee]")];
+  return combine(rows.map(marqueeRow));
+}
+
+/** One strip: data-marquee="reverse" slides the other way. */
+function marqueeRow(row: HTMLElement) {
   row.style.animation = "none";
+  const way = row.dataset.marquee === "reverse" ? -1 : 1;
 
   const LAP = 40_000;
   const loop = row.animate([{ transform: "translateX(0)" }, { transform: "translateX(-50%)" }], {
@@ -240,10 +256,11 @@ function marquee() {
   // Start deep into the repeats so playing backwards never hits the start.
   loop.currentTime = LAP * 1000;
 
-  const speed = { rate: 1 };
+  const speed = { rate: way };
   const apply = () => {
     if (loop.playbackRate !== speed.rate) loop.playbackRate = speed.rate;
   };
+  apply();
   const settle = gsap.quickTo(speed, "rate", { duration: 1.2, ease: "power2.out", onUpdate: apply });
   const trigger = ScrollTrigger.create({
     trigger: row,
@@ -252,9 +269,9 @@ function marquee() {
     onToggle: (self) => (self.isActive ? loop.play() : loop.pause()),
     onUpdate: (self) => {
       const boost = Math.min(Math.abs(self.getVelocity()) / 250, 8);
-      speed.rate = self.direction * (1 + boost);
+      speed.rate = way * self.direction * (1 + boost);
       apply();
-      settle(self.direction);
+      settle(way * self.direction);
     },
   });
   return () => {

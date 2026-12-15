@@ -29,10 +29,9 @@ export const hireHref = `mailto:${me.email}?subject=${encodeURIComponent("New we
 export const portfolioNav = [
   { href: "#work", label: "Work" },
   { href: "#services", label: "Services" },
-  { href: "#packages", label: "Packages" },
+  { href: "#process", label: "Process" },
   { href: "#about", label: "About" },
   { href: "#reviews", label: "Reviews" },
-  { href: "#faq", label: "FAQ" },
   { href: "#contact", label: "Contact" },
 ] as const;
 
@@ -50,25 +49,84 @@ export const services = [
   {
     title: "Custom design",
     text: "No templates. Every site is designed from scratch around your brand, your photos and your customers.",
+    icon: "design",
   },
   {
     title: "Built to be fast",
-    text: "Modern code (Next.js and React) that loads in a blink and is set up for Google from day one.",
+    text: "Modern code (Next.js and React) that loads in a blink, so people stay instead of waiting.",
+    icon: "speed",
   },
   {
     title: "Motion that stops the scroll",
     text: "Smooth, tasteful animation that brings the page to life, and switches off for anyone who prefers less motion.",
+    icon: "motion",
   },
   {
     title: "Made for phones",
     text: "Most of your customers are on their phone, so every layout is designed for small screens first.",
+    icon: "phone",
+  },
+  {
+    title: "Bookings and forms",
+    text: "Table bookings, class sign-ups, orders and enquiries, with forms that check every field before they're sent.",
+    icon: "booking",
+  },
+  {
+    title: "Found on Google",
+    text: "Page titles, share previews, a sitemap and details Google understands, set up from day one.",
+    icon: "search",
   },
 ] as const;
 
+/** How a project goes, step by step (the same four the liquid film plays). */
 export const steps = [
-  { title: "Tell me about your business", text: "What you do, who your customers are and what the site needs to do." },
-  { title: "I design and build it", text: "You see it take shape and give feedback along the way." },
-  { title: "Launch", text: "Your site goes live, fast and ready for customers." },
+  {
+    title: "Idea",
+    text: "You tell me about your business: what you do, who your customers are and what the site needs to do.",
+  },
+  {
+    title: "Shape",
+    text: "I design it around your brand and your customers, phones first, and you see it before anything is built.",
+  },
+  {
+    title: "Build",
+    text: "I build it fast and animated, and you see it take shape along the way and give feedback.",
+  },
+  {
+    title: "Launch",
+    text: "Your site goes live on your own address, set up for Google and ready for customers.",
+  },
+] as const;
+
+/** The tools behind the sites, for the second strip under the hero. */
+export const tools = [
+  "Next.js",
+  "React",
+  "TypeScript",
+  "Tailwind CSS",
+  "GSAP",
+  "WebGL",
+  "Postgres",
+  "Vercel",
+] as const;
+
+/**
+ * Numbers under the hero. Only true ones: the sites are on this domain, and
+ * the scores are the live Lighthouse results in data/case-studies.ts.
+ */
+export const stats = [
+  { value: "3", label: "Working demo sites" },
+  { value: "100", label: "Accessibility score, every site" },
+  { value: "0", label: "Templates used" },
+] as const;
+
+/** The "at a glance" card in the About section. */
+export const glance = [
+  { label: "Role", value: "Web designer & developer" },
+  { label: "Builds with", value: "Next.js, React, TypeScript" },
+  { label: "Known for", value: "Fast, animated sites" },
+  { label: "Made for", value: "Restaurants, gyms, real estate & more" },
+  { label: "Status", value: "Open to new projects" },
 ] as const;
 
 /**
