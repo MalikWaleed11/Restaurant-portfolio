@@ -3,7 +3,8 @@
 import { useEffect, useRef } from "react";
 import { BoltIcon } from "@/components/icons";
 import { gym } from "@/data/gym";
-import { gsap, MOTION_OK } from "@/lib/gsap";
+import { gsap, MOTION_OK, ScrollTrigger } from "@/lib/gsap";
+import { onceNear } from "@/lib/once-near";
 import { useInView } from "@/lib/use-in-view";
 
 /**
@@ -14,8 +15,9 @@ import { useInView } from "@/lib/use-in-view";
  *
  * Three nested layers each own one motion (scroll fly-in, pointer tilt,
  * idle float), so they never fight over the same transform. The float,
- * sheen and rings are CSS and stop while the card is off screen. With
- * reduced motion it rests at a slight angle and nothing moves.
+ * sheen and rings are CSS and stop while the card is off screen. The motion
+ * is set up as the card comes within a screen of view. With reduced motion
+ * it rests at a slight angle and nothing moves.
  */
 export function PassCard() {
   const ref = useRef<HTMLDivElement>(null);
@@ -27,43 +29,46 @@ export function PassCard() {
     const tilt = area?.querySelector<HTMLElement>("[data-pass-tilt]");
     if (!area || !fly || !tilt) return;
 
-    const mm = gsap.matchMedia();
-    mm.add(MOTION_OK, () => {
-      gsap.fromTo(
-        fly,
-        { rotateX: 62, rotateY: -38, rotateZ: 24, y: 170, z: -260, opacity: 0 },
-        {
-          rotateX: 10,
-          rotateY: -16,
-          rotateZ: -7,
-          y: 0,
-          z: 0,
-          opacity: 1,
-          ease: "power2.out",
-          scrollTrigger: { trigger: area, start: "top 98%", end: "top 45%", scrub: 0.6 },
-        },
-      );
+    return onceNear(area, () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        gsap.fromTo(
+          fly,
+          { rotateX: 62, rotateY: -38, rotateZ: 24, y: 170, z: -260, opacity: 0 },
+          {
+            rotateX: 10,
+            rotateY: -16,
+            rotateZ: -7,
+            y: 0,
+            z: 0,
+            opacity: 1,
+            ease: "power2.out",
+            scrollTrigger: { trigger: area, start: "top 98%", end: "top 45%", scrub: 0.6 },
+          },
+        );
+        ScrollTrigger.sort();
+      });
+      mm.add(`${MOTION_OK} and (hover: hover) and (pointer: fine)`, () => {
+        const toX = gsap.quickTo(tilt, "rotateX", { duration: 0.6, ease: "power3.out" });
+        const toY = gsap.quickTo(tilt, "rotateY", { duration: 0.6, ease: "power3.out" });
+        const move = (e: PointerEvent) => {
+          const r = area.getBoundingClientRect();
+          toY(((e.clientX - r.left) / r.width - 0.5) * 26);
+          toX(((e.clientY - r.top) / r.height - 0.5) * -22);
+        };
+        const leave = () => {
+          toX(0);
+          toY(0);
+        };
+        area.addEventListener("pointermove", move);
+        area.addEventListener("pointerleave", leave);
+        return () => {
+          area.removeEventListener("pointermove", move);
+          area.removeEventListener("pointerleave", leave);
+        };
+      });
+      return () => mm.revert();
     });
-    mm.add(`${MOTION_OK} and (hover: hover) and (pointer: fine)`, () => {
-      const toX = gsap.quickTo(tilt, "rotateX", { duration: 0.6, ease: "power3.out" });
-      const toY = gsap.quickTo(tilt, "rotateY", { duration: 0.6, ease: "power3.out" });
-      const move = (e: PointerEvent) => {
-        const r = area.getBoundingClientRect();
-        toY(((e.clientX - r.left) / r.width - 0.5) * 26);
-        toX(((e.clientY - r.top) / r.height - 0.5) * -22);
-      };
-      const leave = () => {
-        toX(0);
-        toY(0);
-      };
-      area.addEventListener("pointermove", move);
-      area.addEventListener("pointerleave", leave);
-      return () => {
-        area.removeEventListener("pointermove", move);
-        area.removeEventListener("pointerleave", leave);
-      };
-    });
-    return () => mm.revert();
   }, []);
 
   return (

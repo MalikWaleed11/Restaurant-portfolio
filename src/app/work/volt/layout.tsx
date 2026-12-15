@@ -12,7 +12,6 @@ const display = Anton({
 const body = Archivo({
   variable: "--font-gym-body",
   subsets: ["latin"],
-  axes: ["wdth"],
 });
 
 export const viewport: Viewport = {

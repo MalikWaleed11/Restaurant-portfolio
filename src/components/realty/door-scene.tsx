@@ -2,7 +2,8 @@
 
 import Image, { type StaticImageData } from "next/image";
 import { useEffect, useRef } from "react";
-import { gsap, MOTION_OK } from "@/lib/gsap";
+import { gsap, MOTION_OK, ScrollTrigger } from "@/lib/gsap";
+import { onceNear } from "@/lib/once-near";
 
 /**
  * A scroll scene between sections: a front door on a dark porch. While the
@@ -17,7 +18,8 @@ import { gsap, MOTION_OK } from "@/lib/gsap";
  *
  * It's decoration (the words are a slogan, the room is mood), so it's
  * hidden from screen readers. With reduced motion it's one screen tall and
- * stays as it starts: the closed door with the words across it.
+ * stays as it starts: the closed door with the words across it. The scene
+ * is set up as it comes within a screen of view, not while the page opens.
  */
 export function DoorScene({ image, words: [first, second] }: { image: StaticImageData; words: [string, string] }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -37,54 +39,57 @@ export function DoorScene({ image, words: [first, second] }: { image: StaticImag
       return `inset(${r.top - box.top}px ${box.right - r.right}px ${box.bottom - r.bottom}px ${r.left - box.left}px round 2px)`;
     };
 
-    const mm = gsap.matchMedia();
-    mm.add(MOTION_OK, () => {
-      const tl = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: { trigger: scene, start: "top top", end: "bottom bottom", scrub: 0.6, invalidateOnRefresh: true },
-      });
-      tl.fromTo(room, { clipPath: doorway }, { clipPath: doorway, duration: 0 }, 0)
-        // A code goes in, the light turns green, the handle goes down.
-        .to(
-          q("[data-door-pad]"),
-          {
-            keyframes: [
-              { backgroundColor: "#ffdca6", duration: 0.012 },
-              { backgroundColor: "rgb(255 255 255 / 0.25)", duration: 0.012 },
-            ],
-            stagger: 0.025,
-          },
-          0.03,
-        )
-        .fromTo(q("[data-door-led]"), { opacity: 0 }, { opacity: 1, duration: 0.02 }, 0.15)
-        .fromTo(
-          q("[data-door-click]"),
-          { scale: 0.4, opacity: 0 },
-          {
-            keyframes: [
-              { opacity: 0.9, scale: 1, duration: 0.03 },
-              { opacity: 0, scale: 2.6, duration: 0.07 },
-            ],
-          },
-          0.15,
-        )
-        .to(q("[data-door-lever]"), { rotate: -32, duration: 0.06, ease: "power1.inOut" }, 0.19)
-        // The door swings open, and light pours out.
-        .fromTo(q("[data-door-panel]"), { rotateY: 0 }, { rotateY: 82, duration: 0.3, ease: "power2.inOut" }, 0.25)
-        .fromTo(q("[data-door-dim]"), { opacity: 0.55 }, { opacity: 0, duration: 0.3 }, 0.26)
-        .fromTo(q("[data-door-spill]"), { opacity: 0, scaleY: 0.3 }, { opacity: 1, scaleY: 1, duration: 0.28, ease: "power2.out" }, 0.28)
-        // Then the room grows to fill the screen.
-        .to(q("[data-door-porch], [data-door-panel]"), { opacity: 0, duration: 0.12 }, 0.56)
-        .to(room, { clipPath: "inset(0px 0px 0px 0px round 0px)", duration: 0.3, ease: "power2.inOut" }, 0.56)
-        .fromTo(room.querySelector("img"), { scale: 1.35 }, { scale: 1, duration: 0.3, ease: "power2.inOut" }, 0.56)
-        .to({}, { duration: 0.08 }, 0.92);
+    return onceNear(scene, () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        const tl = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: { trigger: scene, start: "top top", end: "bottom bottom", scrub: 0.6, invalidateOnRefresh: true },
+        });
+        tl.fromTo(room, { clipPath: doorway }, { clipPath: doorway, duration: 0 }, 0)
+          // A code goes in, the light turns green, the handle goes down.
+          .to(
+            q("[data-door-pad]"),
+            {
+              keyframes: [
+                { backgroundColor: "#ffdca6", duration: 0.012 },
+                { backgroundColor: "rgb(255 255 255 / 0.25)", duration: 0.012 },
+              ],
+              stagger: 0.025,
+            },
+            0.03,
+          )
+          .fromTo(q("[data-door-led]"), { opacity: 0 }, { opacity: 1, duration: 0.02 }, 0.15)
+          .fromTo(
+            q("[data-door-click]"),
+            { scale: 0.4, opacity: 0 },
+            {
+              keyframes: [
+                { opacity: 0.9, scale: 1, duration: 0.03 },
+                { opacity: 0, scale: 2.6, duration: 0.07 },
+              ],
+            },
+            0.15,
+          )
+          .to(q("[data-door-lever]"), { rotate: -32, duration: 0.06, ease: "power1.inOut" }, 0.19)
+          // The door swings open, and light pours out.
+          .fromTo(q("[data-door-panel]"), { rotateY: 0 }, { rotateY: 82, duration: 0.3, ease: "power2.inOut" }, 0.25)
+          .fromTo(q("[data-door-dim]"), { opacity: 0.55 }, { opacity: 0, duration: 0.3 }, 0.26)
+          .fromTo(q("[data-door-spill]"), { opacity: 0, scaleY: 0.3 }, { opacity: 1, scaleY: 1, duration: 0.28, ease: "power2.out" }, 0.28)
+          // Then the room grows to fill the screen.
+          .to(q("[data-door-porch], [data-door-panel]"), { opacity: 0, duration: 0.12 }, 0.56)
+          .to(room, { clipPath: "inset(0px 0px 0px 0px round 0px)", duration: 0.3, ease: "power2.inOut" }, 0.56)
+          .fromTo(room.querySelector("img"), { scale: 1.35 }, { scale: 1, duration: 0.3, ease: "power2.inOut" }, 0.56)
+          .to({}, { duration: 0.08 }, 0.92);
 
-      // The words rise one after the other. (Separate tweens, so both start hidden.)
-      q("[data-door-word]").forEach((word, i) => {
-        tl.fromTo(word, { opacity: 0, yPercent: 40 }, { opacity: 1, yPercent: 0, duration: 0.14, ease: "power2.out" }, 0.7 + i * 0.05);
+        // The words rise one after the other. (Separate tweens, so both start hidden.)
+        q("[data-door-word]").forEach((word, i) => {
+          tl.fromTo(word, { opacity: 0, yPercent: 40 }, { opacity: 1, yPercent: 0, duration: 0.14, ease: "power2.out" }, 0.7 + i * 0.05);
+        });
+        ScrollTrigger.sort();
       });
+      return () => mm.revert();
     });
-    return () => mm.revert();
   }, []);
 
   return (

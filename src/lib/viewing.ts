@@ -87,13 +87,15 @@ export function validateViewing(
   return { ok: true, data: input };
 }
 
+const viewingDate = new Intl.DateTimeFormat("en-US", {
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+  timeZone: "UTC",
+});
+
 /** "Saturday, December 12" for an ISO date, with no time-zone drift. */
 export function formatViewingDate(isoDate: string): string {
   const [y, m, d] = isoDate.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(y, m - 1, d)));
+  return viewingDate.format(new Date(Date.UTC(y, m - 1, d)));
 }
