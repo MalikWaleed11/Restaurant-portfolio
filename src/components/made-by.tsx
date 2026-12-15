@@ -10,7 +10,7 @@ export function MadeBy() {
     <Link
       href="/"
       data-intro="5"
-      className="group fixed bottom-4 left-4 z-40 inline-flex items-center gap-2.5 rounded-full border border-line bg-ink/85 py-1.5 pr-4 pl-1.5 text-xs font-medium text-cream shadow-lg shadow-black/40 backdrop-blur-md transition-colors hover:border-ember/60 sm:bottom-6 sm:left-6 sm:text-sm"
+      className="group fixed bottom-4 left-4 z-40 inline-flex items-center gap-2.5 rounded-full border border-line bg-ink/85 py-1.5 pr-4 pl-1.5 text-xs font-medium text-cream shadow-lg shadow-black/40 backdrop-blur-md transition-colors pointer-coarse:bg-ink/95 pointer-coarse:backdrop-blur-none hover:border-ember/60 sm:bottom-6 sm:left-6 sm:text-sm"
     >
       <span
         aria-hidden="true"

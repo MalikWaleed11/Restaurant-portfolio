@@ -10,7 +10,7 @@ import { me, portfolioNav } from "@/data/portfolio";
 export function PortfolioHeader({ onHome = true }: { onHome?: boolean }) {
   const NavLink = onHome ? "a" : Link;
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-ink/70 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-ink/70 backdrop-blur-md pointer-coarse:bg-ink/95 pointer-coarse:backdrop-blur-none">
       <div data-intro className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-6 lg:h-20 lg:px-10">
         <NavLink
           href={onHome ? "#top" : "/"}

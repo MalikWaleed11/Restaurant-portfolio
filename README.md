@@ -23,9 +23,10 @@ animated websites for businesses.
   together and builds a laptop whose screen switches on to show this site.
   It's drawn live in WebGL (a shader in `src/components/liquid-film/`), and
   each project site has its own version. The scroll drives it, so it plays
-  backwards too. It draws only while on screen, lowers its resolution on slow
-  devices, and shows a still picture instead for visitors who prefer reduced
-  motion, or whose browser has no WebGL or no graphics card to draw it with.
+  backwards too. It draws only while on screen, uses lighter lighting on
+  phones, lowers its resolution whenever a device can't keep up, and shows a
+  still picture instead for visitors who prefer reduced motion, or whose
+  browser has no WebGL or no graphics card to draw it with.
 - **Project cards** pair a desktop screenshot with a phone screen recording.
   The video plays muted while it's on screen and only downloads once it's
   near. Visitors who prefer reduced motion get the poster and play controls
@@ -193,12 +194,15 @@ Bricolage Grotesque headlines in capitals, over dark, with ember orange.
   - the menu's tab highlight sliding between tabs (Flip);
   - a scroll progress bar.
 - **Motion shared by every page** (the homepage and all three projects):
-  - smooth scrolling with [Lenis](https://lenis.darkroom.engineering), kept
-    in step with ScrollTrigger, which also glides in-page links to their
-    section and moves focus there;
+  - smooth mouse and trackpad scrolling with
+    [Lenis](https://lenis.darkroom.engineering), kept in step with
+    ScrollTrigger (phones and tablets keep their own native scrolling, which
+    stays smooth however busy the page is); in-page links glide to their
+    section everywhere and move focus there;
   - buttons that lean toward the mouse (magnetic);
   - a hero photo that drifts with the mouse;
-  - photos that lean slightly with scroll speed and settle when you stop;
+  - photos that lean slightly with mouse-wheel scroll speed and settle when
+    you stop (only the ones on screen, and not on phones);
   - intro paragraphs that light up word by word as you scroll past.
 - **Motion that respects the visitor**: every animation sits inside
   `gsap.matchMedia()`, so people who prefer reduced motion, or who have
@@ -357,7 +361,7 @@ fills in the viewing form.
 
 | Area | What I did |
 | --- | --- |
-| **Performance** | Every page is prerendered as static HTML. Only interactive pieces are Client Components. Sections stay Server Components and opt in to animation with `data-` attributes, which one small client component (`page-motion.tsx`) picks up. The hero intro is plain CSS, so the main content shows at first paint, and the scroll animations are set up in small slices so the page never freezes. Images go through `next/image` with blur placeholders and responsive `sizes`. The WebGL liquid film compiles its shader without blocking the page, draws only while it's on screen, and adjusts its resolution to keep the frame rate smooth. Fonts are self-hosted with `next/font`. |
+| **Performance** | Every page is prerendered as static HTML. Only interactive pieces are Client Components. Sections stay Server Components and opt in to animation with `data-` attributes, which one small client component (`page-motion.tsx`) picks up. The hero intro is plain CSS, so the main content shows at first paint, and the scroll animations are set up in small slices so the page never freezes. Images go through `next/image` with blur placeholders and responsive `sizes`. The WebGL liquid film compiles its shader without blocking the page, draws only while it's on screen, and adjusts its resolution to keep the frame rate smooth. Scroll effects touch only what's on screen, endless loops (the word strip, the map's glow) are played by the browser or paused out of sight, and finished entrance animations clear their transforms, so a phone has little to redo on each frame of a scroll. Fonts are self-hosted with `next/font`. |
 | **Accessibility** | Semantic landmarks, a skip link, labelled form controls with `aria-invalid` and `aria-describedby`, keyboard support for every widget, visible focus styles and `prefers-reduced-motion` support. |
 | **SEO** | Metadata API, an Open Graph image per page, `sitemap.xml`, `robots.txt`, and JSON-LD structured data with opening hours (`Restaurant`, `ExerciseGym` and `RealEstateAgent`). |
 | **Testing** | Unit tests in Vitest for the liquid film's scroll timing, the opening-hours logic, booking, the tasting menu's prices and booking note, pickup orders, newsletter, contact and review validation, menu filtering, the contact form's server action (with Resend mocked), email typo suggestions and the email domain check, which links play the page curtain, the gym's timetable booking, pricing, plan quiz and free-week validation, and the real estate site's listing filters, map, mortgage maths, home value estimate and viewing-request rules. |
@@ -468,7 +472,7 @@ src/
 │   ├── rising-words.tsx   # Hero titles whose letters fly in (CSS, no JavaScript needed)
 │   ├── expand-scene.tsx   # A photo that grows to fill the screen as two words slide apart
 │   ├── liquid-film/       # The WebGL liquid film: shader and scenes, renderer, and the scroll section
-│   ├── smooth-scroll.tsx  # Lenis smooth scrolling and in-page link glides
+│   ├── smooth-scroll.tsx  # Lenis smooth scrolling (mouse and trackpad) and in-page link glides
 │   └── …                  # One file per restaurant section, shared UI and icons
 ├── data/
 │   ├── portfolio.ts       # My details, services, packages, FAQ and the list of projects
