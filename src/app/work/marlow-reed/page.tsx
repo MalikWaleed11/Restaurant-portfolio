@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import filmStill from "@/assets/film/home.jpg";
 import livingBright from "@/assets/realty/living-bright.jpg";
-import { ExpandScene } from "@/components/expand-scene";
 import { LiquidFilm } from "@/components/liquid-film/liquid-film";
 import { MadeBy } from "@/components/made-by";
 import { PageMotion } from "@/components/page-motion";
 import { Agents, SellBand } from "@/components/realty/agents";
 import { Contact } from "@/components/realty/contact";
+import { DoorScene } from "@/components/realty/door-scene";
 import { FeaturedHome } from "@/components/realty/featured";
 import { RealtyFooter } from "@/components/realty/footer";
 import { RealtyHeader } from "@/components/realty/header";
@@ -90,7 +90,7 @@ export default function MarlowReed() {
         <Neighborhoods />
         <AreaWords />
         <MortgageCalculator />
-        <ExpandScene image={livingBright} words={["Welcome", "home."]} />
+        <DoorScene image={livingBright} words={["Welcome", "home."]} />
         <Agents />
         <SellBand />
         <Contact />

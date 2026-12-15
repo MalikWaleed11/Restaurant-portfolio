@@ -6,6 +6,7 @@ import trialImage from "@/assets/gym/trial.jpg";
 import { claimFreeWeek, type TrialState } from "@/app/work/volt/actions";
 import { ArrowRightIcon, BoltIcon, CheckIcon } from "@/components/icons";
 import { gym, TRIAL_GOALS, TRIAL_STARTS } from "@/data/gym";
+import { PassCard } from "@/components/gym/pass-card";
 import { GOAL_EVENT } from "@/lib/plan-finder";
 import type { TrialField } from "@/lib/trial";
 
@@ -53,6 +54,7 @@ export function GymTrial() {
               </li>
             ))}
           </ul>
+          <PassCard />
         </div>
 
         <div className="reveal rounded-[2rem] border border-line bg-ink/85 p-6 backdrop-blur-md sm:p-10">

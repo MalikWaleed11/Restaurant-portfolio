@@ -13,10 +13,12 @@ import {
   SearchIcon,
 } from "@/components/icons";
 import { ContactForm } from "@/components/portfolio/contact-form";
-import { copyright, glance, hireHref, me, portfolioNav, projects, services, steps } from "@/data/portfolio";
+import { copyright, glance, hireHref, me, portfolioNav, projects, services } from "@/data/portfolio";
 import { Mark } from "./header";
 import { StudioHeading } from "./heading";
 import { Scribble } from "./hero";
+import { LampRoom } from "./lamp";
+import { ProcessRoad } from "./process-road";
 
 const SERVICE_ICONS: Record<(typeof services)[number]["icon"], ReactNode> = {
   design: <GridIcon />,
@@ -196,15 +198,7 @@ export function Process() {
           }
           note="You see the site at every step, so there are no surprises at the end."
         />
-        <ol className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map((step, i) => (
-            <li key={step.title} className="reveal flex min-h-64 flex-col rounded-2xl border border-line bg-coal p-6 sm:p-7">
-              <span className="font-display text-5xl text-ember tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-              <h3 className="mt-auto pt-12 font-display text-3xl">{step.title}</h3>
-              <p className="mt-3 text-sm leading-relaxed text-pretty text-stone">{step.text}</p>
-            </li>
-          ))}
-        </ol>
+        <ProcessRoad />
       </div>
     </section>
   );
@@ -274,10 +268,7 @@ export function Contact() {
 /** The last word before the footer: one more nudge to get in touch. */
 export function ClosingCall() {
   return (
-    <section
-      aria-labelledby="closing-title"
-      className="relative isolate overflow-hidden border-t border-line bg-[radial-gradient(ellipse_at_50%_100%,rgb(232_135_58/0.18),transparent_60%)] px-6 py-28 text-center lg:py-40"
-    >
+    <LampRoom labelledBy="closing-title">
       <p className="eyebrow reveal">Your turn</p>
       <h2 id="closing-title" data-split className="mt-8 font-display text-[clamp(2.5rem,6vw,4.75rem)] leading-[1.02] text-balance">
         Got a business?
@@ -300,7 +291,7 @@ export function ClosingCall() {
           Email me
         </a>
       </div>
-    </section>
+    </LampRoom>
   );
 }
 
