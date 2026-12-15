@@ -8,6 +8,7 @@ import {
   composeContactEmail,
   describeContactSetup,
   findResendKey,
+  inboxFor,
   readContactForm,
   validateContactMessage,
   type ContactErrors,
@@ -146,7 +147,8 @@ export type ContactState =
  *
  * RESEND_API_KEY is added to the Vercel project by the Resend integration.
  * Until a domain is verified in Resend, mail goes out from Resend's own
- * onboarding address, which can only deliver to the Resend account's email.
+ * onboarding address, which can only deliver to the Resend account's email:
+ * CONTACT_TO_EMAIL points the form there when that isn't my public address.
  * After verifying one, set CONTACT_FROM_EMAIL to an address on it.
  */
 export async function sendContactMessage(
@@ -202,7 +204,7 @@ export async function sendContactMessage(
   const { error } = await new Resend(apiKey).emails.send(
     {
       from: `Portfolio contact form <${from}>`,
-      to: [me.email],
+      to: [inboxFor(process.env, me.email)],
       replyTo: email,
       ...composeContactEmail(result.data),
     },

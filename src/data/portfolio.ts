@@ -10,7 +10,7 @@ import voltDesktop from "@/assets/portfolio/volt-desktop.jpg";
 export const me = {
   name: "Malik Waleed",
   role: "Web designer & developer",
-  email: "malikmahxfv@gmail.com",
+  email: "malikwaleed.design@gmail.com",
   github: "https://github.com/malikwaleed11",
   repo: "https://github.com/malikwaleed11/restaurant-portfolio",
   description:

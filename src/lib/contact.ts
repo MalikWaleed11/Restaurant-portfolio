@@ -100,6 +100,16 @@ export function findResendKey(env: Record<string, string | undefined>): string |
   return Object.keys(env).find((name) => RESEND_KEY.test(name));
 }
 
+/**
+ * Where the contact form and new-review notices are delivered: my public
+ * address, unless CONTACT_TO_EMAIL names another inbox. Until a domain is
+ * verified in Resend, its onboarding sender only delivers to the Resend
+ * account's own email, so if that isn't the public address, put it there.
+ */
+export function inboxFor(env: Record<string, string | undefined>, shown: string): string {
+  return env.CONTACT_TO_EMAIL?.trim() || shown;
+}
+
 export type ContactSetup = {
   /** True when the form can send: a Resend key was found. */
   ready: boolean;
