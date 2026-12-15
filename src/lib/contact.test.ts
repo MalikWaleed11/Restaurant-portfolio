@@ -3,6 +3,7 @@ import {
   composeContactEmail,
   describeContactSetup,
   findResendKey,
+  inboxFor,
   isValidPhone,
   MESSAGE_MAX,
   NAME_MAX,
@@ -136,13 +137,28 @@ describe("composeContactEmail", () => {
   });
 });
 
+describe("inboxFor", () => {
+  it("uses the public address unless CONTACT_TO_EMAIL is set", () => {
+    expect(inboxFor({}, "me@example.com")).toBe("me@example.com");
+    expect(inboxFor({ CONTACT_TO_EMAIL: "  " }, "me@example.com")).toBe("me@example.com");
+    expect(inboxFor({ CONTACT_TO_EMAIL: " inbox@example.com " }, "me@example.com")).toBe("inbox@example.com");
+  });
+});
+
 describe("describeContactSetup", () => {
   it("is ready when the key is set", () => {
     expect(describeContactSetup({ VERCEL_ENV: "production", RESEND_API_KEY: "re_abc123" })).toEqual({
       ready: true,
       environment: "production",
       problems: [],
+      inbox: "the public address on the site",
     });
+  });
+
+  it("says when messages go to the CONTACT_TO_EMAIL inbox, without naming it", () => {
+    const setup = describeContactSetup({ RESEND_API_KEY: "re_abc123", CONTACT_TO_EMAIL: "inbox@example.com" });
+    expect(setup.inbox).toBe("the address in CONTACT_TO_EMAIL");
+    expect(JSON.stringify(setup)).not.toContain("inbox@example.com");
   });
 
   it("says when the key is missing from this environment", () => {

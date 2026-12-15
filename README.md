@@ -467,11 +467,14 @@ form locally, pull it with `vercel env pull` or put your own key in
 To check the setup, open `/api/contact-status` on the deployment. It says
 whether the form can send and, if not, why (the variable is missing from
 that environment, misnamed, or empty). It never shows the key. It also says
-whether the email address check gets real answers from DNS there.
+whether the email address check gets real answers from DNS there, and
+whether messages go to `CONTACT_TO_EMAIL` or the public address (without
+showing either).
 
 | Variable | What it does |
 | --- | --- |
 | `RESEND_API_KEY` | Lets the site send email through Resend. Required for the form to send. |
+| `CONTACT_TO_EMAIL` | Optional. The inbox that form messages and new-review emails go to. Leave it unset to use the public address in `src/data/portfolio.ts`. Until you verify a domain in Resend, set it to the email on your Resend account if that's a different address: Resend's test sender delivers nowhere else. |
 | `CONTACT_FROM_EMAIL` | Optional. The address the emails come from. Until you verify a domain in Resend, leave it unset: mail comes from `onboarding@resend.dev`, which Resend only delivers to the email on your Resend account. |
 
 ### Client reviews
@@ -481,7 +484,8 @@ create a **Neon** database and connect it to the project: that adds
 `DATABASE_URL`. Then redeploy. The reviews table is created on first use;
 there's nothing to run by hand.
 
-New reviews email a link to the address in `src/data/portfolio.ts`, through
+New reviews email a link to the address in `src/data/portfolio.ts` (or
+`CONTACT_TO_EMAIL`, if set), through
 the same Resend setup as the contact form. The link opens a page where you
 publish or delete the review. Keep those emails to yourself: anyone with the
 link can do the same.

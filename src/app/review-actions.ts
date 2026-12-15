@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { updateTag } from "next/cache";
 import { Resend } from "resend";
 import { me } from "@/data/portfolio";
-import { describeContactSetup, findResendKey } from "@/lib/contact";
+import { describeContactSetup, findResendKey, inboxFor } from "@/lib/contact";
 import { canReceiveMail } from "@/lib/mail-domain";
 import { hashToken } from "@/lib/review-tokens";
 import {
@@ -96,7 +96,7 @@ export async function submitReview(_previous: ReviewState, formData: FormData): 
   const { error } = await new Resend(apiKey).emails.send(
     {
       from: `Portfolio reviews <${from}>`,
-      to: [me.email],
+      to: [inboxFor(process.env, me.email)],
       replyTo: result.data.email,
       ...composeReviewEmail(result.data, moderateUrl),
     },

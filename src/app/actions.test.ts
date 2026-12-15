@@ -34,6 +34,7 @@ describe("sendContactMessage", () => {
   beforeEach(() => {
     vi.stubEnv("RESEND_API_KEY", "re_test");
     vi.stubEnv("CONTACT_FROM_EMAIL", "");
+    vi.stubEnv("CONTACT_TO_EMAIL", "");
     vi.spyOn(console, "error").mockImplementation(() => {});
     send.mockReset();
     canReceiveMail.mockReset().mockResolvedValue(true);
@@ -68,6 +69,25 @@ describe("sendContactMessage", () => {
     await sendContactMessage(idle, form(good));
 
     expect(send.mock.calls[0][0].from).toBe("Portfolio contact form <hello@example.com>");
+  });
+
+  it("delivers to another inbox when CONTACT_TO_EMAIL is set", async () => {
+    vi.stubEnv("CONTACT_TO_EMAIL", " inbox@example.com ");
+    send.mockResolvedValue({ data: { id: "email_1" }, error: null });
+
+    const state = await sendContactMessage(idle, form(good));
+
+    expect(state.status).toBe("success");
+    expect(send.mock.calls[0][0].to).toEqual(["inbox@example.com"]);
+  });
+
+  it("tells visitors my public address if it can't send", async () => {
+    vi.stubEnv("CONTACT_TO_EMAIL", "inbox@example.com");
+    send.mockResolvedValue({ data: null, error: { name: "validation_error", message: "nope" } });
+
+    const state = await sendContactMessage(idle, form(good));
+
+    expect(state).toMatchObject({ status: "error", message: expect.stringContaining("owner@example.com") });
   });
 
   it("returns field errors without sending anything", async () => {
