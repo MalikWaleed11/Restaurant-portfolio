@@ -1,19 +1,26 @@
 import Link from "next/link";
+import { RollText } from "@/components/roll-text";
 import { me, portfolioNav } from "@/data/portfolio";
 import { ModeToggle } from "./mode-toggle";
 
-/** The mark beside my name: a pixel "M" in a dark square. */
+/**
+ * The mark beside my name: the site's icon (src/app/icon.svg), an "M" in one
+ * stroke with an ember dot, drawn in the page's colours so it turns over
+ * with dark mode.
+ */
 export function Mark() {
-  // Five by five, like the pixel drawings by each section.
-  const pixels = ["#...#", "##.##", "#.#.#", "#...#", "#...#"];
   return (
-    <svg aria-hidden="true" viewBox="0 0 9 9" shapeRendering="crispEdges" className="size-9 shrink-0">
-      <rect width="9" height="9" rx="1.6" className="fill-cream" />
-      {pixels.flatMap((row, y) =>
-        [...row].map((cell, x) =>
-          cell === "#" ? <rect key={`${x}-${y}`} x={2 + x} y={2 + y} width={1} height={1} className="fill-ink" /> : null,
-        ),
-      )}
+    <svg aria-hidden="true" viewBox="0 0 64 64" className="size-9 shrink-0">
+      <rect width="64" height="64" rx="16" className="fill-cream" />
+      <path
+        d="M13 45V19l15 17 15-17v26"
+        fill="none"
+        strokeWidth="6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="stroke-ink"
+      />
+      <circle cx="52" cy="45" r="4.5" className="fill-ember" />
     </svg>
   );
 }
@@ -42,17 +49,11 @@ export function PortfolioHeader({ onHome = true, formHere = true }: { onHome?: b
           </span>
         </NavLink>
         <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex gap-7 text-sm text-cream/75 xl:gap-9">
-            {portfolioNav.map((link, i) => (
+          <ul className="flex gap-8 text-sm font-medium text-cream/80 xl:gap-10">
+            {portfolioNav.map((link) => (
               <li key={link.href}>
-                <NavLink
-                  href={onHome ? link.href : `/${link.href}`}
-                  className="group inline-flex items-baseline gap-1.5 py-1 transition-colors hover:text-cream"
-                >
-                  {link.label}
-                  <span className="label text-[0.625rem] tracking-normal text-stone/70 transition-colors group-hover:text-ember">
-                    ({String(i + 1).padStart(2, "0")})
-                  </span>
+                <NavLink href={onHome ? link.href : `/${link.href}`} className="block py-1">
+                  <RollText>{link.label}</RollText>
                 </NavLink>
               </li>
             ))}

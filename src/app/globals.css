@@ -230,20 +230,23 @@
    * is the same tokens at night. .studio-night is a dark band in either mode
    * (the liquid film).
    */
+  /*
+   * The portfolio's light look is its dark one turned over: the cream type
+   * becomes the paper and the near-black background becomes the type, with
+   * the ember a shade deeper so it still reads at 4.5:1 on the paper.
+   */
   .theme-studio {
-    --color-ink: #f4f2ed;
-    --color-coal: #ffffff;
-    --color-ash: #ebe8e1;
-    --color-line: rgb(23 21 18 / 0.1);
-    --color-cream: #171512;
-    --color-stone: #6a655c;
-    --color-ember: #b3540f;
-    --color-ember-deep: #9c470b;
-    --color-thyme: #3f7a3a;
-    --font-display: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-    --font-mono: var(--font-studio-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
-    --display-weight: 300;
-    --display-tracking: -0.04em;
+    --color-ink: #f4ecdd;
+    --color-coal: #fbf7f0;
+    --color-ash: #ebe1d0;
+    --color-line: rgb(15 13 11 / 0.12);
+    --color-cream: #0f0d0b;
+    --color-stone: #655d51;
+    --color-ember: #a24a0b;
+    --color-ember-deep: #8a3f09;
+    --color-thyme: #3d6b33;
+    --display-weight: 600;
+    --display-tracking: -0.03em;
     --scrub-dim: 0.62;
     color-scheme: light;
   }
@@ -259,6 +262,8 @@
     --color-ember: #e8873a;
     --color-ember-deep: #c4651f;
     --color-thyme: #9db387;
+    --display-weight: 700;
+    --display-tracking: -0.035em;
     --scrub-dim: 0.5;
     color-scheme: dark;
   }
@@ -270,7 +275,7 @@
 
   html:has(.theme-studio) {
     color-scheme: light;
-    background-color: #f4f2ed;
+    background-color: #f4ecdd;
   }
 
   html[data-mode="dark"]:has(.theme-studio) {
@@ -366,48 +371,35 @@
     @apply border-cream text-ink;
   }
 
-  /* On the portfolio, the main button is solid type colour, and fills with the accent on hover. */
-  .theme-studio .btn-primary {
-    background-color: var(--color-cream);
-    color: var(--color-ink);
-    font-weight: 500;
-    letter-spacing: 0;
-  }
-
-  .theme-studio .btn-primary::before {
-    background-color: var(--color-ember);
-  }
-
   .theme-studio .btn-ghost {
     border-color: var(--color-line);
-    font-weight: 500;
-    letter-spacing: 0;
   }
 
-  /* Section eyebrows on the portfolio become the little boxed labels. */
+  /* On the portfolio, an eyebrow starts with a short line, like the hero's. */
   .theme-studio .eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    font-weight: 400;
-    letter-spacing: 0.16em;
-    @apply inline-flex items-center rounded-md border border-line bg-ash/70 px-2 py-1 text-stone;
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 0.75rem;
   }
 
-  /* Small mono capitals: labels, numbers and tags. */
+  .theme-studio .text-center > .eyebrow {
+    margin-inline: auto;
+  }
+
+  .theme-studio .eyebrow::before {
+    content: "";
+    width: 2rem;
+    height: 1px;
+    background-color: currentColor;
+  }
+
+  /* Small capitals for labels and tags. */
   .label {
-    font-family: var(--font-mono);
     font-size: 0.6875rem;
-    letter-spacing: 0.16em;
+    font-weight: 500;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-  }
-
-  /* A label in a little box, above each section's heading. */
-  .chip {
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    @apply inline-flex items-center rounded-md border border-line bg-ash/70 px-2 py-1 text-stone;
   }
 
   /*
@@ -652,6 +644,17 @@
   }
 }
 
+/* Further down the page, the line draws itself as it scrolls into view. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scribble.scribble-view {
+      animation: scribble linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 45%;
+    }
+  }
+}
+
 @keyframes aurora {
   33% {
     transform: translate(9%, -7%) scale(1.12);
@@ -737,19 +740,5 @@
   }
   to {
     transform: scaleX(1);
-  }
-}
-
-/* The twinkling squares in the portfolio's pixel drawings. Only with a mouse:
-   on phones and tablets they hold still, which keeps scrolling smooth. */
-@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
-  .pixel-twinkle {
-    animation: twinkle 2.6s steps(2, jump-none) infinite;
-  }
-}
-
-@keyframes twinkle {
-  50% {
-    opacity: 0.15;
   }
 }

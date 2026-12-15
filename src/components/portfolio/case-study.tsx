@@ -371,7 +371,7 @@ export function NextStudy({ project }: { project: Project }) {
         className="group mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-16 lg:px-10 lg:py-24"
       >
         <span>
-          <span className="eyebrow block">Next case study</span>
+          <span className="eyebrow">Next case study</span>
           <span className="mt-4 block font-display text-5xl leading-none tracking-tight transition group-hover:text-ember sm:text-7xl">
             {project.name}
           </span>

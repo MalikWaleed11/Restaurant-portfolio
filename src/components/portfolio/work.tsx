@@ -11,7 +11,6 @@ export function Work() {
       <div className="mx-auto max-w-7xl">
         <StudioHeading
           id="work-title"
-          icon="window"
           label="Selected work"
           title={
             <>
@@ -33,7 +32,7 @@ export function Work() {
 
         <aside className="reveal mt-6 flex flex-col gap-6 rounded-2xl border border-dashed border-cream/20 p-8 sm:p-10 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="chip">Project {String(projects.length + 1).padStart(2, "0")} — Yours?</p>
+            <p className="eyebrow">Project {String(projects.length + 1).padStart(2, "0")}: yours?</p>
             <h3 className="mt-4 font-display text-3xl text-balance">Your website could be next.</h3>
             <p className="mt-2 max-w-xl text-pretty text-stone">
               Restaurants, gyms, real estate agents, shops: tell me what you do
@@ -61,17 +60,16 @@ function ProjectCard({ project, number }: { project: Project; number: number }) 
       className="relative overflow-hidden rounded-3xl border border-line bg-coal shadow-[0_30px_60px_-45px_rgb(0_0_0/0.4)] lg:grid lg:grid-cols-[1fr_1.15fr]"
     >
       <div className="flex flex-col justify-center p-7 sm:p-10 lg:p-12">
-        <p className="flex flex-wrap gap-2">
-          <span className="chip">Project {String(number).padStart(2, "0")}</span>
-          <span className="chip">{project.kind}</span>
+        <p className="label text-stone">
+          <span className="text-ember">{String(number).padStart(2, "0")}</span> · {project.kind}
         </p>
         <h3 id={titleId} className="mt-5 font-display text-4xl sm:text-5xl">
           {project.name}
         </h3>
         <p className="mt-4 leading-relaxed text-pretty text-stone">{project.summary}</p>
-        <ul aria-label="Highlights" className="mt-6 flex flex-wrap gap-x-4 gap-y-2 border-t border-line pt-5">
+        <ul aria-label="Highlights" className="mt-6 flex flex-wrap gap-2">
           {project.features.map((feature) => (
-            <li key={feature} className="label text-[0.625rem] text-stone">
+            <li key={feature} className="rounded-full border border-line px-3 py-1 text-xs text-stone">
               {feature}
             </li>
           ))}
