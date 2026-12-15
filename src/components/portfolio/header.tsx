@@ -14,14 +14,14 @@ export function PortfolioHeader({ onHome = true }: { onHome?: boolean }) {
       <div data-intro className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-6 lg:h-20 lg:px-10">
         <NavLink
           href={onHome ? "#top" : "/"}
-          className="font-display text-xl tracking-tight"
+          className="font-display text-xl tracking-tight whitespace-nowrap"
           aria-label={onHome ? `${me.name} — back to top` : `${me.name} — home`}
         >
           {me.name}
           <span className="text-ember">.</span>
         </NavLink>
         <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex gap-8 text-sm text-stone">
+          <ul className="flex gap-4 text-sm text-stone lg:gap-8">
             {portfolioNav.map((link) => (
               <li key={link.href}>
                 <NavLink
@@ -34,7 +34,7 @@ export function PortfolioHeader({ onHome = true }: { onHome?: boolean }) {
             ))}
           </ul>
         </nav>
-        <a href="#contact-form" className="btn btn-primary px-5 py-2.5">
+        <a href="#contact-form" className="btn btn-primary shrink-0 px-5 py-2.5 whitespace-nowrap">
           Hire me
         </a>
       </div>

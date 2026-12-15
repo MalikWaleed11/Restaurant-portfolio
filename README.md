@@ -18,6 +18,14 @@ animated websites for businesses.
 
 ## The homepage
 
+- **A liquid film under the hero.** As you scroll, a pool of black liquid
+  with my "M" in it rises into a hand, opens, bursts into spikes, then pulls
+  together and builds a laptop whose screen switches on to show this site.
+  It's drawn live in WebGL (a shader in `src/components/liquid-film/`), and
+  each project site has its own version. The scroll drives it, so it plays
+  backwards too. It draws only while on screen, lowers its resolution on slow
+  devices, and shows a still picture instead for visitors who prefer reduced
+  motion, or whose browser has no WebGL or no graphics card to draw it with.
 - **Project cards** pair a desktop screenshot with a phone screen recording.
   The video plays muted while it's on screen and only downloads once it's
   near. Visitors who prefer reduced motion get the poster and play controls
@@ -129,6 +137,10 @@ Bricolage Grotesque headlines in capitals, over dark, with ember orange.
 
 ### Features
 
+- **Born of fire**: under the hero, a pool of black liquid with the flame
+  logo in it rises into a hand, bursts into spikes, then builds a plate under
+  a cloche. The cloche lifts on a glowing flame. It's the same WebGL liquid
+  film as the homepage, in the restaurant's colours.
 - **Interactive menu**: category tabs that follow the WAI-ARIA tabs pattern
   (arrow keys, Home and End), dietary filters (vegetarian, vegan,
   gluten-free) with live counts, and an empty state.
@@ -222,6 +234,9 @@ building blocks as the restaurant.
 
 ### Features
 
+- **Forged, not born**: the liquid film in VOLT's colours. The bolt logo
+  rises out of a black pool, becomes a hand and then spikes, and the liquid
+  forges itself into a kettlebell with a glowing bolt.
 - **Class timetable**: 31 classes across the week, with day tabs (WAI-ARIA
   tabs, arrow keys, and a pill that slides between days with Flip), filters by
   class type with live counts, and a Book button on every class. Spots left
@@ -278,6 +293,9 @@ fills in the viewing form.
 
 ### Features
 
+- **From the ground up**: the liquid film on the agency's light page. The
+  house logo rises from the pool, becomes a hand and spikes, then the liquid
+  builds a house piece by piece, and its windows light up at the end.
 - **Home search**: 12 homes across four neighborhoods, filtered by
   neighborhood, home type, bedrooms and price, and sorted by newest, price or
   size. A live count says how many match, and there's an empty state with a
@@ -333,10 +351,10 @@ fills in the viewing form.
 
 | Area | What I did |
 | --- | --- |
-| **Performance** | Every page is prerendered as static HTML. Only interactive pieces are Client Components. Sections stay Server Components and opt in to animation with `data-` attributes, which one small client component (`page-motion.tsx`) picks up. The hero intro is plain CSS, so the main content shows at first paint, and the scroll animations are set up in small slices so the page never freezes. Images go through `next/image` with blur placeholders and responsive `sizes`. Fonts are self-hosted with `next/font`. |
+| **Performance** | Every page is prerendered as static HTML. Only interactive pieces are Client Components. Sections stay Server Components and opt in to animation with `data-` attributes, which one small client component (`page-motion.tsx`) picks up. The hero intro is plain CSS, so the main content shows at first paint, and the scroll animations are set up in small slices so the page never freezes. Images go through `next/image` with blur placeholders and responsive `sizes`. The WebGL liquid film compiles its shader without blocking the page, draws only while it's on screen, and adjusts its resolution to keep the frame rate smooth. Fonts are self-hosted with `next/font`. |
 | **Accessibility** | Semantic landmarks, a skip link, labelled form controls with `aria-invalid` and `aria-describedby`, keyboard support for every widget, visible focus styles and `prefers-reduced-motion` support. |
 | **SEO** | Metadata API, an Open Graph image per page, `sitemap.xml`, `robots.txt`, and JSON-LD structured data with opening hours (`Restaurant`, `ExerciseGym` and `RealEstateAgent`). |
-| **Testing** | Unit tests in Vitest for the opening-hours logic, booking, the tasting menu's prices and booking note, pickup orders, newsletter, contact and review validation, menu filtering, the contact form's server action (with Resend mocked), email typo suggestions and the email domain check, which links play the page curtain, the gym's timetable booking, pricing, plan quiz and free-week validation, and the real estate site's listing filters, map, mortgage maths, home value estimate and viewing-request rules. |
+| **Testing** | Unit tests in Vitest for the liquid film's scroll timing, the opening-hours logic, booking, the tasting menu's prices and booking note, pickup orders, newsletter, contact and review validation, menu filtering, the contact form's server action (with Resend mocked), email typo suggestions and the email domain check, which links play the page curtain, the gym's timetable booking, pricing, plan quiz and free-week validation, and the real estate site's listing filters, map, mortgage maths, home value estimate and viewing-request rules. |
 | **Maintainability** | Content is kept apart from the UI. Restaurant details live in `src/data/site.ts` and menu items in `src/data/menu.ts`; the gym's details, classes, timetable and plans live in `src/data/gym.ts`; the agency's homes, neighborhoods and agents live in `src/data/realty.ts`. Business rules are pure functions in `src/lib`, shared by the server action and the tests. |
 
 ## Tech stack
@@ -442,6 +460,7 @@ src/
 │   ├── embers.tsx         # The sparks over the restaurant's hero
 │   ├── rising-words.tsx   # Hero titles whose letters fly in (CSS, no JavaScript needed)
 │   ├── expand-scene.tsx   # A photo that grows to fill the screen as two words slide apart
+│   ├── liquid-film/       # The WebGL liquid film: shader and scenes, renderer, and the scroll section
 │   ├── smooth-scroll.tsx  # Lenis smooth scrolling and in-page link glides
 │   └── …                  # One file per restaurant section, shared UI and icons
 ├── data/
@@ -451,7 +470,7 @@ src/
 │   ├── gym.ts             # The gym's details, classes, coaches, timetable and plans
 │   └── realty.ts          # The agency's details, homes, neighborhoods and agents
 ├── lib/                   # Pure logic (hours, validation, filters), tests, the GSAP setup and the reviews database
-└── assets/                # Photos and screenshots (case-studies/ has the feature shots), imported statically for blur placeholders
+└── assets/                # Photos and screenshots (case-studies/ has the feature shots, film/ the liquid film's stills), imported statically for blur placeholders
 public/work/               # Each project's phone screen recording and its poster
 ```
 

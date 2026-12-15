@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import filmStill from "@/assets/film/home.jpg";
 import livingBright from "@/assets/realty/living-bright.jpg";
 import { ExpandScene } from "@/components/expand-scene";
+import { LiquidFilm } from "@/components/liquid-film/liquid-film";
 import { MadeBy } from "@/components/made-by";
 import { PageMotion } from "@/components/page-motion";
 import { Agents, SellBand } from "@/components/realty/agents";
@@ -70,6 +72,19 @@ export default function MarlowReed() {
       <RealtyHeader />
       <main id="main">
         <RealtyHero />
+        <LiquidFilm
+          id="film"
+          scene="home"
+          eyebrow="Ground to home"
+          title={
+            <>
+              From the ground <em className="text-ember">up.</em>
+            </>
+          }
+          steps={["Ground", "Frame", "Build", "Home"]}
+          cta={{ href: "#homes", label: "Browse homes" }}
+          poster={filmStill}
+        />
         <Listings />
         <FeaturedHome />
         <Neighborhoods />

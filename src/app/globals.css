@@ -27,6 +27,27 @@
   --animate-ring: ring 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-tour: tour linear forwards;
   --animate-kenburns: kenburns 9s ease-out both;
+  --animate-scrollcue: scrollcue 1.8s ease-in-out infinite;
+
+  /* A short line that draws down and away: "keep scrolling". */
+  @keyframes scrollcue {
+    0% {
+      transform: scaleY(0);
+      transform-origin: top;
+    }
+    45% {
+      transform: scaleY(1);
+      transform-origin: top;
+    }
+    55% {
+      transform: scaleY(1);
+      transform-origin: bottom;
+    }
+    100% {
+      transform: scaleY(0);
+      transform-origin: bottom;
+    }
+  }
 
   @keyframes marquee {
     to {
