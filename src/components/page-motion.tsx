@@ -21,8 +21,9 @@ import { jumpTo } from "@/lib/smooth-scroll";
  * - `data-stack`     cards that shrink as the next one slides over them
  * - `data-draw`      SVG paths that draw themselves
  * - `data-scrub`     text that lights up word by word as it scrolls past
- * - `data-skew`      blocks that lean with the speed of the scroll (images
- *                    with `data-clip` or `data-parallax` do this too)
+ * - `data-skew`      blocks that lean with the speed of a mouse or trackpad
+ *                    scroll (images with `data-clip` or `data-parallax` do
+ *                    this too)
  * - `data-tilt`      blocks that tilt in 3D toward the mouse, while anything
  *                    inside marked `data-depth` floats the other way
  * - `data-hscroll`   rows of big type that slide sideways with the scroll
@@ -37,8 +38,9 @@ import { jumpTo } from "@/lib/smooth-scroll";
  *                    slide apart (components/expand-scene.tsx)
  *
  * On top of that, every page gets buttons that lean toward the cursor and a
- * hero that follows the mouse. Scrolling itself is smoothed by Lenis
- * (`smooth-scroll.tsx`), which runs on the same GSAP clock.
+ * hero that follows the mouse. Mouse and trackpad scrolling is smoothed by
+ * Lenis (`smooth-scroll.tsx`), which runs on the same GSAP clock; phones
+ * scroll natively.
  *
  * Everything sits inside a matchMedia check, so visitors who prefer reduced
  * motion (and anyone without JavaScript) get the finished page straight away.
@@ -220,34 +222,47 @@ function scrollProgress(bar: HTMLElement | null) {
   );
 }
 
-/** The word strip loops on its own and speeds up (or reverses) with scrolling. */
+/**
+ * The word strip loops on its own and speeds up (or reverses) with scrolling.
+ * The browser plays the loop itself, off the main thread, so it costs nothing
+ * while the page is still; scrolling only changes its speed.
+ */
 function marquee() {
   const row = document.querySelector<HTMLElement>("[data-marquee]");
   if (!row) return;
   row.style.animation = "none";
 
-  const loop = gsap.to(row, { xPercent: -50, ease: "none", duration: 40, repeat: -1 });
-  const restore = () => {
-    row.style.animation = "";
-  };
+  const LAP = 40_000;
+  const loop = row.animate([{ transform: "translateX(0)" }, { transform: "translateX(-50%)" }], {
+    duration: LAP,
+    iterations: Infinity,
+  });
   // Start deep into the repeats so playing backwards never hits the start.
-  loop.totalTime(loop.duration() * 1000);
+  loop.currentTime = LAP * 1000;
 
-  let direction = 1;
-  const settle = gsap.quickTo(loop, "timeScale", { duration: 1.2, ease: "power2.out" });
-  ScrollTrigger.create({
+  const speed = { rate: 1 };
+  const apply = () => {
+    if (loop.playbackRate !== speed.rate) loop.playbackRate = speed.rate;
+  };
+  const settle = gsap.quickTo(speed, "rate", { duration: 1.2, ease: "power2.out", onUpdate: apply });
+  const trigger = ScrollTrigger.create({
     trigger: row,
     start: "top bottom",
     end: "bottom top",
-    onToggle: (self) => (self.isActive ? loop.resume() : loop.pause()),
+    onToggle: (self) => (self.isActive ? loop.play() : loop.pause()),
     onUpdate: (self) => {
-      direction = self.direction;
       const boost = Math.min(Math.abs(self.getVelocity()) / 250, 8);
-      loop.timeScale(direction * (1 + boost));
-      settle(direction);
+      speed.rate = self.direction * (1 + boost);
+      apply();
+      settle(self.direction);
     },
   });
-  return restore;
+  return () => {
+    trigger.kill();
+    gsap.killTweensOf(speed);
+    loop.cancel();
+    row.style.animation = "";
+  };
 }
 
 /**
@@ -291,7 +306,8 @@ function heroPointer() {
 /**
  * Section headings fly in letter by letter as they scroll into view, each
  * line in its own mask. However long the heading, its letters all set off
- * within about 0.7 seconds.
+ * within about 0.7 seconds. Once they've landed their moves are cleared, so
+ * the browser isn't left tracking hundreds of letters that no longer move.
  */
 function splitHeading(heading: HTMLElement) {
   SplitText.create(heading, {
@@ -306,6 +322,7 @@ function splitHeading(heading: HTMLElement) {
         duration: 1,
         stagger: Math.min(0.03, 0.7 / self.chars.length),
         ease: "power4.out",
+        clearProps: "transform",
         scrollTrigger: { trigger: heading, start: "top 88%", once: true },
       }),
   });
@@ -344,7 +361,8 @@ function scrubText(el: HTMLElement) {
 /**
  * Waiting blocks are transparent, not hidden, so keyboard and screen reader
  * users can still reach everything. If focus lands in one before it has
- * scrolled far enough to appear, it's shown straight away.
+ * scrolled far enough to appear, it's shown straight away. Once a block is
+ * in place its move is cleared, like the headings' letters.
  */
 function reveals() {
   const items = all(".reveal").filter((el) => !el.hasAttribute("data-scrub"));
@@ -357,6 +375,7 @@ function reveals() {
       stagger: 0.1,
       ease: "power3.out",
       overwrite: "auto",
+      clearProps: "transform",
     });
 
   gsap.set(items, { opacity: 0, y: 40 });
@@ -718,13 +737,22 @@ function mapDrawing() {
       "-=0.3",
     );
 
+  // The glow around the pin pulses while the map is on screen. (It's part of
+  // a drawing, so every pulse makes the browser lay the drawing out again:
+  // not something to keep doing out of sight.)
   const glow = map.querySelector("[data-map-glow]");
   if (glow) {
-    gsap.fromTo(
+    const pulse = gsap.fromTo(
       glow,
       { scale: 0.75, transformOrigin: "50% 50%" },
-      { scale: 1.15, duration: 1.8, ease: "sine.inOut", repeat: -1, yoyo: true },
+      { scale: 1.15, duration: 1.8, ease: "sine.inOut", repeat: -1, yoyo: true, paused: true },
     );
+    ScrollTrigger.create({
+      trigger: map,
+      start: "top bottom",
+      end: "bottom top",
+      onToggle: (self) => (self.isActive ? pulse.play() : pulse.pause()),
+    });
   }
 }
 
@@ -751,37 +779,63 @@ function wordmark() {
 /**
  * Images and cards lean a little with the speed of the scroll, then settle
  * when it stops. Wide ones lean less, so their edges never swing far.
+ *
+ * Mouse and trackpad only, and only what's on screen leans: restyling and
+ * repainting every image on every frame of a flick is what made phones
+ * stutter, and nobody sees the ones off screen.
  */
 function velocitySkew() {
-  const items = all("[data-clip], [data-parallax], [data-skew]");
-  if (!items.length) return;
-  let limits: number[] = [];
-  const measure = () => {
-    limits = items.map((el) => Math.min(3, (Math.atan(16 / Math.max(el.offsetWidth, 1)) * 180) / Math.PI));
-  };
-  measure();
-  // One eased value drives every element. Setting them each frame (rather
-  // than a tween per element) means other animations on the same elements,
-  // like the fade-up, can't cut the lean off halfway.
-  const lean = { amount: 0 };
-  const apply = () => items.forEach((el, i) => gsap.set(el, { skewY: lean.amount * limits[i] }));
-  const setLean = gsap.quickTo(lean, "amount", { duration: 0.6, ease: "power3", onUpdate: apply });
+  const mm = gsap.matchMedia();
+  mm.add("(hover: hover) and (pointer: fine)", () => {
+    const items = all("[data-clip], [data-parallax], [data-skew]");
+    if (!items.length) return;
+    const limits = new Map<HTMLElement, number>();
+    const measure = () =>
+      items.forEach((el) => limits.set(el, Math.min(3, (Math.atan(16 / Math.max(el.offsetWidth, 1)) * 180) / Math.PI)));
+    measure();
 
-  // Straighten up once the scroll has been still for a moment.
-  const settle = gsap.delayedCall(0.15, () => setLean(0)).pause();
-  const trigger = ScrollTrigger.create({
-    start: 0,
-    end: "max",
-    onUpdate: (self) => {
-      setLean(gsap.utils.clamp(-1, 1, self.getVelocity() / -2500));
-      settle.restart(true);
-    },
-    onRefresh: measure,
+    const onScreen = new Set<HTMLElement>();
+    const watcher = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        const el = target as HTMLElement;
+        if (isIntersecting) onScreen.add(el);
+        else if (onScreen.delete(el)) gsap.set(el, { skewY: 0 });
+      }
+    });
+    items.forEach((el) => watcher.observe(el));
+
+    // One eased value drives every element. Setting them each frame (rather
+    // than a tween per element) means other animations on the same elements,
+    // like the fade-up, can't cut the lean off halfway.
+    const lean = { amount: 0 };
+    let shown = 0;
+    const apply = () => {
+      // Skip changes too small to see (a thousandth of a degree or so).
+      if (lean.amount === shown || (lean.amount !== 0 && Math.abs(lean.amount - shown) < 0.0005)) return;
+      shown = lean.amount;
+      onScreen.forEach((el) => gsap.set(el, { skewY: shown * (limits.get(el) ?? 0) }));
+    };
+    const setLean = gsap.quickTo(lean, "amount", { duration: 0.6, ease: "power3", onUpdate: apply });
+
+    // Straighten up once the scroll has been still for a moment.
+    const settle = gsap.delayedCall(0.15, () => setLean(0)).pause();
+    const trigger = ScrollTrigger.create({
+      start: 0,
+      end: "max",
+      onUpdate: (self) => {
+        setLean(gsap.utils.clamp(-1, 1, self.getVelocity() / -2500));
+        settle.restart(true);
+      },
+      onRefresh: measure,
+    });
+    return () => {
+      watcher.disconnect();
+      trigger.kill();
+      settle.kill();
+      gsap.killTweensOf(lean);
+    };
   });
-  return () => {
-    trigger.kill();
-    settle.kill();
-  };
+  return () => mm.revert();
 }
 
 /**

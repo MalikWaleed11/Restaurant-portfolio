@@ -7,9 +7,18 @@ import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { createFilm, type Film } from "./renderer";
 import { FILM_LOOKS, type FilmSceneName } from "./scenes";
 
-/** Pixels drawn per frame (before adapting to the device), phone and computer. */
-const PIXELS_PHONE = 300_000;
-const PIXELS_COMPUTER = 700_000;
+/**
+ * Pixels drawn per frame (before adapting to the device), phone and computer.
+ * The liquid is soft and glossy, so a little under the screen's own
+ * resolution doesn't show, and it leaves the graphics card room to keep the
+ * scroll itself smooth.
+ */
+const PIXELS_PHONE = 200_000;
+const PIXELS_COMPUTER = 600_000;
+/** How long frames may take on average before the film draws fewer pixels: about 50 a second. */
+const SLOW_FRAME = 1 / 50;
+/** And how quick they must be before it draws more again. */
+const FAST_FRAME = 1 / 57;
 
 /**
  * The liquid film: a scene that plays as you scroll. Black liquid with the
@@ -64,7 +73,8 @@ export function LiquidFilm({
     const captions = stepsKey.split("|");
     const look = FILM_LOOKS[scene];
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const budget = window.matchMedia("(pointer: coarse)").matches ? PIXELS_PHONE : PIXELS_COMPUTER;
+    const phone = window.matchMedia("(pointer: coarse)").matches;
+    const budget = phone ? PIXELS_PHONE : PIXELS_COMPUTER;
 
     let film: Film | null = null;
     let raf = 0;
@@ -75,9 +85,11 @@ export function LiquidFilm({
     let step = -1;
     let last = 0;
     let frame = 0;
-    // Adapting to the device: a running average of the frame time.
+    // Adapting to the device: a running average of the frame time. Phones
+    // leave out the floor's shadow and reflection, which nearly halves the
+    // work; computers do too if they struggle.
     let boost = 1;
-    let quality = 1;
+    let quality = phone ? 0 : 1;
     let average = 1 / 60;
     let sinceChange = 0;
     const started = performance.now();
@@ -120,24 +132,25 @@ export function LiquidFilm({
       // ready, it gets the graphics driver's last preparations done while the
       // page is still, rather than in the middle of a scroll.
       if (shown && (rect.bottom <= 0 || rect.top >= window.innerHeight)) return;
-      // When nothing's moving, half the frame rate is plenty for the ripples.
+      // When nothing's moving, a third of the frame rate is plenty for the
+      // slow ripples, and spares the battery (a hot phone slows down).
       frame++;
-      if (!moving && shown && frame % 2) return;
+      if (!moving && shown && frame % 3) return;
 
-      // Adapt the resolution to how fast frames come back.
-      if (shown) {
-        average += (seconds - average) * 0.08;
+      // Adapt the resolution to how fast frames come back while it plays
+      // (frames skipped while it's still would make it look quicker than it
+      // is): drop quickly when frames come late, climb back slowly.
+      if (shown && moving) {
+        average += (seconds - average) * 0.1;
         sinceChange += seconds;
-        if (sinceChange > 1.2) {
-          if (average > 1 / 38 && boost > 0.3) {
-            boost *= 0.72;
-            sinceChange = 0;
-          } else if (average < 1 / 56 && boost < 1.3) {
-            boost = Math.min(1.3, boost * 1.12);
-            sinceChange = 0;
-          }
-          quality = boost < 0.5 ? 0 : 1;
+        if (sinceChange > 0.6 && average > SLOW_FRAME && boost > 0.3) {
+          boost *= 0.75;
+          sinceChange = 0;
+        } else if (sinceChange > 1.5 && average < FAST_FRAME && boost < 1.2) {
+          boost = Math.min(1.2, boost * 1.1);
+          sinceChange = 0;
         }
+        quality = phone || boost < 0.6 ? 0 : 1;
       }
       fit();
       film.draw(filmPhases(progress), progress, (now - started) / 1000, quality);

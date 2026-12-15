@@ -48,7 +48,7 @@ export function RealtyHeader() {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
         solid
-          ? "border-b border-line bg-ink/90 py-3 text-cream backdrop-blur-xl"
+          ? "border-b border-line bg-ink/90 py-3 text-cream backdrop-blur-xl pointer-coarse:bg-ink/95 pointer-coarse:backdrop-blur-none"
           : "border-b border-transparent py-5 text-white [--roll-color:currentColor]"
       }`}
     >

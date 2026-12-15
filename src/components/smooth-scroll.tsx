@@ -6,25 +6,36 @@ import { useEffect } from "react";
 import { gsap, MOTION_OK, ScrollTrigger } from "@/lib/gsap";
 import { scrollToElement, setLenis } from "@/lib/smooth-scroll";
 
+/** A mouse or trackpad: the only place Lenis smooths anything. */
+const FINE_POINTER = "(hover: hover) and (pointer: fine)";
+
 /**
- * Smooth, weighted scrolling with Lenis on every page. It runs on GSAP's
- * clock, so ScrollTrigger animations move in step with it. Phones keep their
- * own native scrolling (Lenis only smooths the mouse wheel and trackpad),
- * and visitors who prefer reduced motion get plain scrolling.
+ * Smooth, weighted scrolling with Lenis for the mouse wheel and trackpad. It
+ * runs on GSAP's clock, so ScrollTrigger animations move in step with it.
+ *
+ * Phones and tablets don't get Lenis at all: they keep their own native
+ * scrolling, which the browser runs off the main thread. (Lenis listens to
+ * every touch in a way that makes each swipe wait for the page's scripts, so
+ * even with its smoothing off for touch, a busy page would feel sticky.)
+ * Links to a section still glide there everywhere, and visitors who prefer
+ * reduced motion get plain scrolling.
  */
 export function SmoothScroll() {
   useEffect(() => {
     const motionOk = window.matchMedia(MOTION_OK);
+    const finePointer = window.matchMedia(FINE_POINTER);
     let stop: (() => void) | undefined;
 
     const start = () => {
       stop?.();
-      stop = motionOk.matches ? run() : undefined;
+      stop = motionOk.matches ? run(finePointer.matches) : undefined;
     };
     start();
     motionOk.addEventListener("change", start);
+    finePointer.addEventListener("change", start);
     return () => {
       motionOk.removeEventListener("change", start);
+      finePointer.removeEventListener("change", start);
       stop?.();
     };
   }, []);
@@ -32,16 +43,8 @@ export function SmoothScroll() {
   return null;
 }
 
-function run() {
-  const lenis = new Lenis({
-    // A dialog scrolls on its own, natively.
-    prevent: (node) => node instanceof HTMLDialogElement,
-  });
-  lenis.on("scroll", ScrollTrigger.update);
-  const tick = (time: number) => lenis.raf(time * 1000);
-  gsap.ticker.add(tick);
-  gsap.ticker.lagSmoothing(0);
-  setLenis(lenis);
+function run(smooth: boolean) {
+  const stopLenis = smooth ? startLenis() : undefined;
 
   // Links to a section glide there instead of jumping.
   const onClick = (e: MouseEvent) => {
@@ -62,6 +65,22 @@ function run() {
 
   return () => {
     document.removeEventListener("click", onClick);
+    stopLenis?.();
+  };
+}
+
+function startLenis() {
+  const lenis = new Lenis({
+    // A dialog scrolls on its own, natively.
+    prevent: (node) => node instanceof HTMLDialogElement,
+  });
+  lenis.on("scroll", ScrollTrigger.update);
+  const tick = (time: number) => lenis.raf(time * 1000);
+  gsap.ticker.add(tick);
+  gsap.ticker.lagSmoothing(0);
+  setLenis(lenis);
+
+  return () => {
     gsap.ticker.remove(tick);
     gsap.ticker.lagSmoothing(500, 33);
     setLenis(null);

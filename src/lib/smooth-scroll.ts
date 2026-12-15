@@ -1,8 +1,9 @@
 import type Lenis from "lenis";
 
 /**
- * The page's Lenis instance while smooth scrolling is on. It's off (null) for
- * visitors who prefer reduced motion, and before the page has hydrated.
+ * The page's Lenis instance while smooth scrolling is on. It's off (null) on
+ * phones and tablets, for visitors who prefer reduced motion, and before the
+ * page has hydrated.
  */
 let lenis: Lenis | null = null;
 
@@ -10,9 +11,15 @@ export function setLenis(instance: Lenis | null) {
   lenis = instance;
 }
 
-/** Scrolls an element to the top of the screen: smoothly with Lenis, or the browser's way. */
+/**
+ * Scrolls an element to the top of the screen: smoothly with Lenis, or the
+ * browser's own way (gliding, unless the visitor prefers reduced motion).
+ */
 export function scrollToElement(el: HTMLElement) {
-  if (!lenis) return el.scrollIntoView({ block: "start" });
+  if (!lenis) {
+    const glide = window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+    return el.scrollIntoView({ block: "start", behavior: glide ? "smooth" : "auto" });
+  }
   // The page can jump natively a moment before (the browser bringing a
   // tapped button or focused field into view), and Lenis only hears about it
   // on the next scroll event. Catch up first, so the glide is measured from

@@ -64,7 +64,7 @@ export function SiteHeader() {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
         solid
-          ? "border-b border-line bg-ink/85 py-3 backdrop-blur-xl"
+          ? "border-b border-line bg-ink/85 py-3 backdrop-blur-xl pointer-coarse:bg-ink/95 pointer-coarse:backdrop-blur-none"
           : "border-b border-transparent py-6"
       }`}
     >
