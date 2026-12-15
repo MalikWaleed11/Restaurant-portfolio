@@ -14,7 +14,7 @@ export async function Reviews() {
   const { count, average } = summarize(reviews);
 
   return (
-    <section id="reviews" aria-labelledby="reviews-title" className="border-t border-line py-24 lg:py-36">
+    <section id="reviews" aria-labelledby="reviews-title" className="border-t border-line py-24 lg:py-32">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         {count === 0 ? (
           <SectionHeading

@@ -18,15 +18,32 @@ animated websites for businesses.
 
 ## The homepage
 
-- **A liquid film under the hero.** As you scroll, a pool of black liquid
-  with my "M" in it rises into a hand, opens, bursts into spikes, then pulls
-  together and builds a laptop whose screen switches on to show this site.
-  It's drawn live in WebGL (a shader in `src/components/liquid-film/`), and
-  each project site has its own version. The scroll drives it, so it plays
-  backwards too. It draws only while on screen, uses lighter lighting on
-  phones, lowers its resolution whenever a device can't keep up, and shows a
-  still picture instead for visitors who prefer reduced motion, or whose
-  browser has no WebGL or no graphics card to draw it with.
+- **A light, editorial look**, with a dark mode. Warm off-white paper, big
+  light headlines in Geist, small monospaced labels, and little pixel-art
+  icons whose squares twinkle (with a mouse; they hold still on phones).
+  The menu is numbered, and a switch in the header turns the whole site dark.
+  The choice is remembered, on the case studies and the privacy page too,
+  and it's set before the page paints, so there's no flash of the wrong one.
+  The look is one class, `.theme-studio` in `globals.css`, over the same
+  tokens as the dark original, so the dark mode is that original palette.
+- **The hero** says what I do, with three true numbers under it, and my
+  three sites take turns on a phone screen in an arch, ringed by a slowly
+  turning band of what I do. Two strips of skills and tools slide in
+  opposite directions under it, faster as you scroll.
+- **About, Services, Process.** A short intro with an "at a glance" card;
+  a dark band for the one-person pitch, then six services, each with its
+  own icon; four steps from idea to launch.
+- **A liquid film between the sections.** As you scroll, a pool of black
+  liquid with my "M" in it rises into a big drop with smaller drops
+  circling it like moons. They pour back into the pool, the liquid bursts
+  into spikes, then pulls together and builds a laptop whose screen switches
+  on to show this site. Each project site has its own version. The scroll
+  drives it, so it plays backwards too. It's 97 pictures, rendered ahead of
+  time from a WebGL shader (see [The liquid film](#the-liquid-film)), so a
+  phone only has to show pictures, not draw liquid: it stays smooth on
+  any phone or tablet. Phones get smaller pictures, they download only once
+  the page has loaded and the film is near, and visitors who prefer reduced
+  motion get a still.
 - **Project cards** pair a desktop screenshot with a phone screen recording.
   The video plays muted while it's on screen and only downloads once it's
   near. Visitors who prefer reduced motion get the poster and play controls
@@ -37,8 +54,8 @@ animated websites for businesses.
   the caption says so. Drag anywhere on the picture, tap it, or use the arrow
   keys; the handle sweeps across once when it first comes into view, unless
   the visitor prefers reduced motion.
-- **A contact form that emails me.** Every "Hire me" button jumps straight to
-  it. Messages arrive in my inbox through [Resend](https://resend.com), with
+- **A contact form that emails me.** Every "Start a project" button jumps
+  straight to it. Messages arrive in my inbox through [Resend](https://resend.com), with
   Reply-To set to the visitor, so I can answer in one tap. It works in in-app
   browsers like TikTok's, where `mailto:` links often go nowhere. Fields are
   checked on the server, a hidden field catches bots, and if sending ever
@@ -62,16 +79,15 @@ animated websites for businesses.
   under both forms. Change `UPDATED` in `src/app/privacy/page.tsx` whenever
   the text changes.
 - **The same motion system** as the projects: the headline's letters fly up
-  one after another, sections fade up as you scroll, and the skills strip
-  reacts to your scrolling. The services are solid blocks of colour that
-  slide sideways while their section holds still. On top of that, the hero's colour glows drift on their own, a
-  hand-drawn line draws itself under "remember.", and a round badge turns in
-  the corner and glides down to the work. Project screenshots tilt toward
-  the mouse (the phone floats the other way) and open the live site.
-- **A bold, modern look on every page**: big, heavy headlines in a modern
-  typeface for each site (Syne on the homepage, a condensed Bricolage
-  Grotesque for the restaurant, Anton for the gym, Inter Tight for the
-  agency), whose letters fly in one after another as they come into view.
+  one after another, sections fade up as you scroll, and a hand-drawn line
+  draws itself under "remember.". The project cards stack on top of each
+  other as you scroll on big screens. Project screenshots tilt toward the
+  mouse (the phone floats the other way) and open the live site. A round
+  button in the corner takes you back to the top, its ring filling as you
+  read down the page, and the footer ends on my name, huge and faint.
+- **A modern typeface for each site** (Geist on the homepage, a condensed
+  Bricolage Grotesque for the restaurant, Anton for the gym, Inter Tight for
+  the agency), whose letters fly in one after another as they come into view.
 - **Premium touches on every page** (the portfolio and all three projects),
   in each site's own colours:
   - a curtain between pages: following a link to another page, a band in
@@ -145,9 +161,9 @@ Bricolage Grotesque headlines in capitals, over dark, with ember orange.
 ### Features
 
 - **Born of fire**: under the hero, a pool of black liquid with the flame
-  logo in it rises into a hand, bursts into spikes, then builds a plate under
-  a cloche. The cloche lifts on a glowing flame. It's the same WebGL liquid
-  film as the homepage, in the restaurant's colours.
+  logo in it rises into a drop circled by smaller drops, bursts into spikes,
+  then builds a plate under a cloche. The cloche lifts on a glowing flame.
+  It's the same liquid film as the homepage, in the restaurant's colours.
 - **Interactive menu**: category tabs that follow the WAI-ARIA tabs pattern
   (arrow keys, Home and End), dietary filters (vegetarian, vegan,
   gluten-free) with live counts, and an empty state.
@@ -245,7 +261,7 @@ building blocks as the restaurant.
 ### Features
 
 - **Forged, not born**: the liquid film in VOLT's colours. The bolt logo
-  rises out of a black pool, becomes a hand and then spikes, and the liquid
+  rises out of a black pool, becomes circling drops and then spikes, and the liquid
   forges itself into a kettlebell with a glowing bolt.
 - **Class timetable**: 31 classes across the week, with day tabs (WAI-ARIA
   tabs, arrow keys, and a pill that slides between days with Flip), filters by
@@ -304,7 +320,7 @@ fills in the viewing form.
 ### Features
 
 - **From the ground up**: the liquid film on the agency's light page. The
-  house logo rises from the pool, becomes a hand and spikes, then the liquid
+  house logo rises from the pool, becomes circling drops and spikes, then the liquid
   builds a house piece by piece, and its windows light up at the end.
 - **Home search**: 12 homes across four neighborhoods, filtered by
   neighborhood, home type, bedrooms and price, and sorted by newest, price or
@@ -361,10 +377,10 @@ fills in the viewing form.
 
 | Area | What I did |
 | --- | --- |
-| **Performance** | Every page is prerendered as static HTML. Only interactive pieces are Client Components. Sections stay Server Components and opt in to animation with `data-` attributes, which one small client component (`page-motion.tsx`) picks up. The hero intro is plain CSS, so the main content shows at first paint, and the scroll animations are set up in small slices so the page never freezes. Images go through `next/image` with blur placeholders and responsive `sizes`. The WebGL liquid film compiles its shader without blocking the page, draws only while it's on screen, and adjusts its resolution to keep the frame rate smooth. Scroll effects touch only what's on screen, endless loops (the word strip, the map's glow) are played by the browser or paused out of sight, and finished entrance animations clear their transforms, so a phone has little to redo on each frame of a scroll. Fonts are self-hosted with `next/font`. |
+| **Performance** | Every page is prerendered as static HTML. Only interactive pieces are Client Components. Sections stay Server Components and opt in to animation with `data-` attributes, which one small client component (`page-motion.tsx`) picks up. The hero intro is plain CSS, so the main content shows at first paint, and the scroll animations are set up in small slices so the page never freezes. Images go through `next/image` with blur placeholders and responsive `sizes`. The liquid film is pictures rendered ahead of time, cached for a year, fetched after the page has loaded and decoded off the main thread, a few at a time, keeping only the ones near the current frame in memory. Scroll effects touch only what's on screen, endless loops (the word strips, the hero's ring, the map's glow) are played by the browser or paused out of sight, the reading-progress bar is filled by the browser from the scroll itself where it can, and finished entrance animations clear their transforms, so a phone has little to redo on each frame of a scroll. Fonts are self-hosted with `next/font`. |
 | **Accessibility** | Semantic landmarks, a skip link, labelled form controls with `aria-invalid` and `aria-describedby`, keyboard support for every widget, visible focus styles and `prefers-reduced-motion` support. |
 | **SEO** | Metadata API, an Open Graph image per page, `sitemap.xml`, `robots.txt`, and JSON-LD structured data with opening hours (`Restaurant`, `ExerciseGym` and `RealEstateAgent`). |
-| **Testing** | Unit tests in Vitest for the liquid film's scroll timing, the opening-hours logic, booking, the tasting menu's prices and booking note, pickup orders, newsletter, contact and review validation, menu filtering, the contact form's server action (with Resend mocked), email typo suggestions and the email domain check, which links play the page curtain, the gym's timetable booking, pricing, plan quiz and free-week validation, and the real estate site's listing filters, map, mortgage maths, home value estimate and viewing-request rules. |
+| **Testing** | Unit tests in Vitest for the liquid film's scroll timing and which picture to show, the opening-hours logic, booking, the tasting menu's prices and booking note, pickup orders, newsletter, contact and review validation, menu filtering, the contact form's server action (with Resend mocked), email typo suggestions and the email domain check, which links play the page curtain, the gym's timetable booking, pricing, plan quiz and free-week validation, and the real estate site's listing filters, map, mortgage maths, home value estimate and viewing-request rules. |
 | **Maintainability** | Content is kept apart from the UI. Restaurant details live in `src/data/site.ts` and menu items in `src/data/menu.ts`; the gym's details, classes, timetable and plans live in `src/data/gym.ts`; the agency's homes, neighborhoods and agents live in `src/data/realty.ts`. Business rules are pure functions in `src/lib`, shared by the server action and the tests. |
 
 ## Tech stack
@@ -471,7 +487,7 @@ src/
 │   ├── embers.tsx         # The sparks over the restaurant's hero
 │   ├── rising-words.tsx   # Hero titles whose letters fly in (CSS, no JavaScript needed)
 │   ├── expand-scene.tsx   # A photo that grows to fill the screen as two words slide apart
-│   ├── liquid-film/       # The WebGL liquid film: shader and scenes, renderer, and the scroll section
+│   ├── liquid-film/       # The liquid film: each site's scene and colours, and the scroll section that plays its pictures
 │   ├── smooth-scroll.tsx  # Lenis smooth scrolling (mouse and trackpad) and in-page link glides
 │   └── …                  # One file per restaurant section, shared UI and icons
 ├── data/
@@ -483,7 +499,38 @@ src/
 ├── lib/                   # Pure logic (hours, validation, filters), tests, the GSAP setup and the reviews database
 └── assets/                # Photos and screenshots (case-studies/ has the feature shots, film/ the liquid film's stills), imported statically for blur placeholders
 public/work/               # Each project's phone screen recording and its poster
+public/film/v1/            # The liquid film's pictures: <scene>/<1080 or 720>/000.webp to 096.webp
+scripts/liquid-film/       # The film's WebGL shader, and the script that renders its pictures
 ```
+
+## The liquid film
+
+The film is drawn by a WebGL shader (`scripts/liquid-film/shader.ts`): it
+traces a liquid surface through the scene for every pixel. That looks great
+but is too much work for many phones and tablets to do 60 times a second, so
+the site doesn't run it. Instead, `scripts/liquid-film/render.mts` renders
+each scene ahead of time, in a headless Chromium: 97 square pictures from
+start to finish, drawn at twice the size and scaled down so the edges are
+smooth, saved as WebP at 1080px and 720px. It also saves the last picture as
+the still in `src/assets/film/`.
+
+The section (`src/components/liquid-film/liquid-film.tsx`) then just shows
+the picture for the current scroll position on a canvas, blending into the
+next one in between.
+
+To render them again after changing the shader or a scene's colours
+(it takes a few minutes a scene; Playwright isn't a dependency of the site):
+
+```bash
+npm i -g playwright tsx
+NODE_PATH=$(npm root -g) npx tsx scripts/liquid-film/render.mts            # every scene
+NODE_PATH=$(npm root -g) npx tsx scripts/liquid-film/render.mts studio     # one scene
+NODE_PATH=$(npm root -g) npx tsx scripts/liquid-film/render.mts studio --stills 0.2,0.5 --out /tmp/film  # a few stills to look at
+```
+
+The pictures are cached for a year, so when they change, render them into a
+new folder (`v2`) and change the path in `filmFramePath` in
+`src/lib/liquid-film.ts`.
 
 ## Adding a project
 

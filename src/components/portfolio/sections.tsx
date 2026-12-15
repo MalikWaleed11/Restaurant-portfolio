@@ -1,43 +1,156 @@
 import Link from "next/link";
-import { GithubIcon } from "@/components/icons";
+import type { ReactNode } from "react";
+import {
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  BoltIcon,
+  CalendarIcon,
+  GithubIcon,
+  GridIcon,
+  MailIcon,
+  PhoneIcon,
+  PlayIcon,
+  SearchIcon,
+} from "@/components/icons";
 import { ContactForm } from "@/components/portfolio/contact-form";
-import { SectionHeading } from "@/components/ui";
-import { copyright, me, services, steps } from "@/data/portfolio";
+import { copyright, glance, hireHref, me, portfolioNav, projects, services, steps } from "@/data/portfolio";
+import { Mark } from "./header";
+import { StudioHeading } from "./heading";
+import { PixelIcon } from "./pixel-icon";
 
-// Solid blocks of colour, taking turns.
-const cardTones = ["bg-ember text-ink", "bg-cream text-ink", "border border-line bg-ash text-cream"];
+const SERVICE_ICONS: Record<(typeof services)[number]["icon"], ReactNode> = {
+  design: <GridIcon />,
+  speed: <BoltIcon />,
+  motion: <PlayIcon />,
+  phone: <PhoneIcon />,
+  booking: <CalendarIcon />,
+  search: <SearchIcon />,
+};
+
+const section = "border-t border-line px-6 py-24 lg:px-10 lg:py-32";
+
+export function About() {
+  return (
+    <section id="about" aria-labelledby="about-title" className={section}>
+      <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[1.15fr_1fr] lg:gap-20">
+        <div>
+          <PixelIcon name="face" className="reveal" />
+          <p className="chip reveal mt-5">About</p>
+          <h2
+            id="about-title"
+            data-split
+            className="mt-5 font-display text-[clamp(2.25rem,4.8vw,3.75rem)] leading-[1.04] text-balance"
+          >
+            Hi, I&apos;m Malik. I sweat the <em className="text-ember">details.</em>
+          </h2>
+          <div className="reveal mt-8 max-w-xl space-y-5 text-lg leading-relaxed text-pretty text-stone">
+            <p>
+              I care about the things that make a website feel premium: the
+              type, the motion, and how it feels under your thumb on a phone.
+            </p>
+            <p>
+              A good site should make people want to visit, book or buy.
+              That&apos;s what I design for, and the projects below are working
+              sites you can try for yourself.
+            </p>
+          </div>
+          <ul className="mt-10 max-w-xl border-t border-line">
+            {[
+              "Designed from scratch, never a template.",
+              "Phones first: that's where your customers are.",
+              "Motion that helps, and switches off for anyone who prefers less.",
+            ].map((line) => (
+              <li key={line} className="reveal flex items-center gap-4 border-b border-line py-4 text-cream/85">
+                <span aria-hidden="true" className="h-4 w-px bg-ember" />
+                {line}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="flex flex-col gap-5 lg:pt-24">
+          <div className="reveal rounded-2xl border border-line bg-coal p-6 sm:p-8">
+            <p className="label text-stone">What I bring</p>
+            <ol className="mt-5 space-y-4">
+              {services.slice(0, 4).map((service, i) => (
+                <li key={service.title} className="grid grid-cols-[2rem_1fr] gap-2">
+                  <span className="font-mono text-xs text-stone tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                  <span>
+                    <span className="block font-medium">{service.title}</span>
+                    <span className="block text-sm text-stone">{service.text.split(". ")[0]}.</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="reveal rounded-2xl border border-line bg-coal p-6 sm:p-8">
+            <p className="label text-stone">At a glance</p>
+            <dl className="mt-4">
+              {glance.map((row) => (
+                <div key={row.label} className="flex items-baseline justify-between gap-6 border-b border-line py-3 last:border-0">
+                  <dt className="text-sm text-stone">{row.label}</dt>
+                  <dd className="text-right text-sm font-medium">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export function Services() {
   return (
-    <section id="services" data-hpin aria-labelledby="services-title" className="overflow-x-clip border-y border-line bg-coal py-24 lg:py-36">
-      <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <SectionHeading
+    <section id="services" aria-labelledby="services-title" className={section}>
+      <div className="mx-auto max-w-7xl">
+        <StudioHeading
           id="services-title"
-          eyebrow="What I do"
+          icon="pointer"
+          label="Services"
           title={
             <>
-              Everything your site <em className="text-ember">needs.</em>
+              Everything your site
+              <br className="hidden sm:block" /> <em className="text-ember">needs.</em>
             </>
           }
-        >
-          From the first sketch to the live site, so you deal with one person
-          the whole way.
-        </SectionHeading>
+          note="From the first sketch to the live site, so you deal with one person the whole way."
+        />
 
-        <ul
-          data-hpin-track
-          className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 hpin:relative hpin:flex hpin:snap-x hpin:snap-mandatory hpin:overflow-x-auto hpin:gap-6"
-        >
-          {services.map((service, i) => (
+        {/* A dark band: the one-person pitch. */}
+        <div className="studio-night reveal relative mt-14 overflow-hidden rounded-3xl p-8 sm:p-12 lg:p-14">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[linear-gradient(to_right,var(--color-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-line)_1px,transparent_1px)] [mask-image:linear-gradient(to_left,black,transparent_70%)] bg-[size:2.5rem_2.5rem]"
+          />
+          <div className="relative grid items-center gap-10 lg:grid-cols-[1.4fr_1fr]">
+            <div>
+              <p className="label text-stone">One person, start to finish</p>
+              <p className="mt-5 max-w-2xl font-display text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.1] text-balance">
+                Designer, developer and the one who gets you on Google.
+              </p>
+              <p className="mt-5 max-w-xl leading-relaxed text-pretty text-stone">
+                Most businesses juggle a designer, a developer and someone for
+                search. I do all three, so nothing gets lost between them, and
+                you always know who to ask.
+              </p>
+            </div>
+            <PixelIcon name="window" className="hidden size-40 justify-self-center opacity-90 lg:block" />
+          </div>
+        </div>
+
+        <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {services.map((service) => (
             <li
               key={service.title}
-              className={`reveal flex min-h-80 flex-col rounded-[2rem] p-8 transition-transform duration-500 pointer-fine:hover:-translate-y-2 lg:p-10 hpin:min-h-[28rem] hpin:w-[clamp(22rem,34vw,30rem)] hpin:shrink-0 hpin:snap-start ${cardTones[i % cardTones.length]}`}
+              data-spotlight
+              className="reveal rounded-2xl border border-line bg-coal p-6 transition-colors duration-500 sm:p-7"
             >
-              <p className="font-display text-7xl leading-none tabular-nums hpin:text-8xl" aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
-              </p>
-              <h3 className="mt-auto pt-12 font-display text-3xl leading-tight text-balance">{service.title}</h3>
-              <p className="mt-3 leading-relaxed text-pretty opacity-80">{service.text}</p>
+              <span aria-hidden="true" className="grid size-10 place-items-center rounded-lg border border-line text-lg text-ember">
+                {SERVICE_ICONS[service.icon]}
+              </span>
+              <h3 className="mt-8 text-lg font-medium">{service.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-pretty text-stone">{service.text}</p>
             </li>
           ))}
         </ul>
@@ -46,111 +159,208 @@ export function Services() {
   );
 }
 
-export function About() {
+export function Process() {
   return (
-    <section id="about" aria-labelledby="about-title" className="py-24 lg:py-36">
-      <div className="mx-auto grid max-w-7xl gap-16 px-6 lg:grid-cols-2 lg:px-10">
-        <div>
-          <p className="eyebrow reveal">About</p>
-          <h2
-            id="about-title"
-            data-split
-            className="mt-4 font-display text-4xl leading-[1.05] text-balance sm:text-5xl"
-          >
-            Hi, I&apos;m Malik. I sweat the <em className="text-ember">details.</em>
-          </h2>
-          <div data-scrub className="mt-8 space-y-5 text-xl leading-snug text-pretty text-cream sm:text-2xl">
-            <p>
-              I care about the things that make a website feel premium: the
-              type, the motion, and how it feels under your thumb on a phone.
-            </p>
-            <p>
-              A good site should make people want to visit, book or buy. That&apos;s
-              what I design for.
+    <section id="process" aria-labelledby="process-title" className={section}>
+      <div className="mx-auto max-w-7xl">
+        <StudioHeading
+          id="process-title"
+          icon="steps"
+          label="Process"
+          title={
+            <>
+              Four steps from idea
+              <br className="hidden sm:block" /> to <em className="text-ember">launch.</em>
+            </>
+          }
+          note="You see the site at every step, so there are no surprises at the end."
+        />
+        <ol className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {steps.map((step, i) => (
+            <li key={step.title} className="reveal flex min-h-64 flex-col rounded-2xl border border-line bg-coal p-6 sm:p-7">
+              <span className="font-mono text-xs text-stone tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+              <h3 className="mt-auto pt-14 font-display text-3xl">{step.title}</h3>
+              <p className="mt-3 text-sm leading-relaxed text-pretty text-stone">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+/** A way to reach me, as a small card. */
+function Reach({ href, icon, name, detail, action }: { href: string; icon: ReactNode; name: string; detail: string; action: string }) {
+  const external = href.startsWith("http");
+  return (
+    <a
+      href={href}
+      {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+      className="group reveal flex flex-col rounded-2xl border border-line bg-coal p-5 transition hover:border-cream/30"
+    >
+      <span className="flex items-start justify-between">
+        <span aria-hidden="true" className="grid size-10 place-items-center rounded-full border border-line text-lg">
+          {icon}
+        </span>
+        <span className="flex items-center gap-1 text-xs text-stone transition group-hover:text-cream">
+          {action}
+          <ArrowUpRightIcon />
+        </span>
+      </span>
+      <span className="mt-6 font-medium">{name}</span>
+      <span className="mt-1 truncate font-mono text-xs text-stone">{detail}</span>
+    </a>
+  );
+}
+
+export function Contact() {
+  return (
+    <section id="contact" aria-labelledby="contact-title" className={section}>
+      <div className="mx-auto max-w-7xl">
+        <StudioHeading
+          id="contact-title"
+          icon="mail"
+          label="Contact"
+          title={
+            <>
+              Have a project <em className="text-ember">in mind?</em>
+            </>
+          }
+          note="Tell me a little about your business and what you need, and I'll get back to you with ideas and a quote."
+        />
+        <div className="mt-14 grid gap-5 lg:grid-cols-[1fr_1.6fr]">
+          <div className="grid content-start gap-5 sm:grid-cols-2 lg:grid-cols-1">
+            <Reach href={hireHref} icon={<MailIcon />} name="Email" detail={me.email} action="Write" />
+            <Reach href={me.github} icon={<GithubIcon />} name="GitHub" detail={me.github.replace("https://", "")} action="Visit" />
+            <p className="reveal rounded-2xl border border-dashed border-line p-5 text-sm leading-relaxed text-pretty text-stone sm:col-span-2 lg:col-span-1">
+              The form is the quickest way to reach me: it goes straight to my
+              inbox, and works in any browser, even inside apps.
             </p>
           </div>
-        </div>
-
-        <div>
-          <p className="eyebrow reveal">How it works</p>
-          <ol className="mt-6 space-y-4">
-            {steps.map((step, i) => (
-              <li
-                key={step.title}
-                data-spotlight
-                className="reveal flex gap-5 rounded-2xl border border-line bg-coal p-6 transition-colors duration-500"
-              >
-                <span
-                  aria-hidden="true"
-                  className="grid size-10 shrink-0 place-items-center rounded-full bg-ember/15 font-display text-lg text-ember"
-                >
-                  {i + 1}
-                </span>
-                <div>
-                  <h3 className="font-display text-xl">{step.title}</h3>
-                  <p className="mt-1 text-pretty text-stone">{step.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          {/* "Start a project" buttons land here, so the form is on screen straight away.
+              The jump target sits outside the card, which slides in as it
+              appears, so the slide can't throw off where the page stops. */}
+          <div id="contact-form" className="scroll-mt-6">
+            <div className="reveal rounded-3xl border border-line bg-coal p-6 sm:p-10">
+              <ContactForm />
+            </div>
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-export function Contact() {
+/** The last word before the footer: one more nudge to get in touch. */
+export function ClosingCall() {
   return (
-    <section
-      id="contact"
-      aria-labelledby="contact-title"
-      className="relative isolate overflow-hidden border-t border-line py-24 lg:py-36"
-    >
+    <section aria-labelledby="closing-title" className="relative isolate overflow-hidden border-t border-line px-6 py-28 text-center lg:py-40">
       <div
         aria-hidden="true"
-        className="absolute top-1/2 left-1/2 -z-10 size-[40rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-ember/15 blur-[130px]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,var(--color-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-line)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black_10%,transparent_65%)] bg-[size:4.5rem_4.5rem]"
       />
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 lg:grid-cols-[1fr_1.2fr] lg:gap-16 lg:px-10">
-        <div className="text-center lg:text-left">
-          <p className="eyebrow reveal">Contact</p>
-          <h2
-            id="contact-title"
-            data-split
-            className="mt-4 font-display text-5xl leading-[1.02] text-balance sm:text-6xl"
-          >
-            Have a project <em className="text-ember">in mind?</em>
-          </h2>
-          <p className="reveal mx-auto mt-6 max-w-xl text-lg leading-relaxed text-pretty text-stone lg:mx-0">
-            Tell me a little about your business and what you need, and I&apos;ll
-            get back to you with ideas and a quote.
-          </p>
-        </div>
-        {/* "Hire me" buttons land here, so the form is on screen straight away.
-            The jump target sits outside the card, which slides in as it
-            appears, so the slide can't throw off where the page stops. */}
-        <div id="contact-form" className="scroll-mt-4">
-          <div className="reveal rounded-[2rem] border border-line bg-coal/90 p-6 sm:p-10">
-            <ContactForm />
-          </div>
-        </div>
+      <PixelIcon name="window" className="reveal mx-auto" />
+      <h2 id="closing-title" data-split className="mt-8 font-display text-[clamp(2.5rem,6vw,4.75rem)] leading-[1.02] text-balance">
+        Got a business?
+        <br /> Let&apos;s give it a <em className="text-ember">great site.</em>
+      </h2>
+      <p className="reveal mx-auto mt-6 max-w-md text-lg text-pretty text-stone">
+        Tell me what you do, and I&apos;ll show you what it could look like.
+      </p>
+      <div className="reveal mt-10 flex flex-wrap justify-center gap-3">
+        <a href="#contact-form" className="btn btn-primary group px-7 py-4 text-base">
+          Start a project
+          <ArrowUpRightIcon className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </a>
+        <a href={hireHref} className="btn btn-ghost px-7 py-4 text-base">
+          <MailIcon />
+          Email me
+        </a>
       </div>
     </section>
   );
 }
 
 export function PortfolioFooter() {
+  const columns = [
+    {
+      title: "Pages",
+      links: [{ href: "/", label: "Home" }, ...portfolioNav.map((link) => ({ href: `/${link.href}`, label: link.label }))],
+    },
+    {
+      title: "Work",
+      links: [
+        ...projects.map((project) => ({ href: project.href, label: project.name })),
+        ...projects.map((project) => ({ href: `/case-studies/${project.slug}`, label: `${project.name.split(" ")[0]} case study` })),
+      ],
+    },
+  ];
   return (
     <footer className="overflow-hidden border-t border-line">
-      <div className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-10 text-sm text-stone md:flex-row md:items-center md:justify-between lg:px-10">
+      <div className="mx-auto grid max-w-7xl gap-12 px-6 pt-16 pb-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.2fr_1fr] lg:px-10">
+        <div>
+          <Link href="/" className="inline-flex items-center gap-3" aria-label={`${me.name} — home`}>
+            <Mark />
+            <span className="flex flex-col leading-tight">
+              <span className="font-medium tracking-tight">{me.name}</span>
+              <span className="label text-[0.5625rem] text-stone">{me.role}</span>
+            </span>
+          </Link>
+          <p className="mt-5 max-w-xs text-sm leading-relaxed text-pretty text-stone">
+            Fast, animated websites for businesses that want to stand out.
+          </p>
+          <div className="mt-5 flex gap-2">
+            <a href={hireHref} aria-label="Email me" className="grid size-9 place-items-center rounded-full border border-line transition hover:bg-ash">
+              <MailIcon />
+            </a>
+            <a href={me.github} aria-label="My GitHub" className="grid size-9 place-items-center rounded-full border border-line transition hover:bg-ash">
+              <GithubIcon />
+            </a>
+          </div>
+        </div>
+        {columns.map((column) => (
+          <nav key={column.title} aria-label={column.title}>
+            <p className="text-sm font-medium">{column.title}</p>
+            <ul className="mt-4 space-y-2.5 text-sm text-stone">
+              {column.links.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="transition hover:text-cream">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+        <div>
+          <p className="text-sm font-medium">Connect</p>
+          <ul className="mt-4 space-y-3 text-sm">
+            <li>
+              <span className="block text-stone">Email</span>
+              <a href={hireHref} className="inline-flex items-center gap-1 break-all transition hover:text-ember">
+                {me.email}
+              </a>
+            </li>
+            <li>
+              <span className="block text-stone">GitHub</span>
+              <a href={me.github} className="inline-flex items-center gap-1 transition hover:text-ember">
+                @{me.github.split("/").pop()}
+                <ArrowRightIcon className="-rotate-45 text-xs" />
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div className="mx-auto flex max-w-7xl flex-col gap-3 border-t border-line px-6 py-6 text-xs text-stone sm:flex-row sm:items-center sm:justify-between lg:px-10">
         <p>
-          {copyright} · {me.role}
+          {copyright}. {me.role}.
         </p>
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+        <div className="flex flex-wrap gap-x-6 gap-y-2">
           <Link href="/privacy" className="transition hover:text-cream">
             Privacy
           </Link>
-          <a href={me.repo} className="inline-flex items-center gap-2 transition hover:text-cream">
-            <GithubIcon className="text-lg" />
+          <a href={me.repo} className="inline-flex items-center gap-1.5 transition hover:text-cream">
+            <GithubIcon />
             View the source on GitHub
           </a>
         </div>
@@ -159,7 +369,7 @@ export function PortfolioFooter() {
       <p
         aria-hidden="true"
         data-wordmark
-        className="-mb-[2vw] text-center font-display text-[12.6vw] leading-none tracking-tight whitespace-nowrap text-cream/[0.07] select-none"
+        className="-mb-[3.2vw] text-center font-display text-[14.5vw] leading-none tracking-tight whitespace-nowrap text-cream/[0.06] uppercase select-none"
       >
         {me.name}
       </p>

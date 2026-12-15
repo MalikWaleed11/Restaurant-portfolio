@@ -92,7 +92,7 @@ export function BeforeAfter() {
   const shown = Math.round(pos);
 
   return (
-    <section id="before-after" aria-labelledby="before-after-title" className="py-24 lg:py-36">
+    <section id="before-after" aria-labelledby="before-after-title" className="border-t border-line py-24 lg:py-32">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <SectionHeading
           id="before-after-title"

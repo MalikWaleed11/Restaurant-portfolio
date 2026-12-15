@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChevronLeftIcon } from "@/components/icons";
 import { PageMotion } from "@/components/page-motion";
 import { PortfolioHeader } from "@/components/portfolio/header";
+import { Studio } from "@/components/portfolio/studio";
 import { PortfolioFooter } from "@/components/portfolio/sections";
 import { RisingTitle } from "@/components/rising-words";
 import { me } from "@/data/portfolio";
@@ -20,6 +21,10 @@ const updatedLabel = new Intl.DateTimeFormat("en-US", {
 
 const description =
   "What this site collects, why, which services handle it, and how to see or delete your details.";
+
+export const viewport: Viewport = {
+  themeColor: "#f4f2ed",
+};
 
 export const metadata: Metadata = {
   title: "Privacy policy",
@@ -48,8 +53,8 @@ export default function PrivacyPage() {
   );
 
   return (
-    <>
-      <PortfolioHeader onHome={false} />
+    <Studio>
+      <PortfolioHeader onHome={false} formHere={false} />
       <main id="main" className="relative isolate overflow-hidden pt-28 pb-24 lg:pt-36 lg:pb-32">
         <div
           aria-hidden="true"
@@ -153,6 +158,6 @@ export default function PrivacyPage() {
       </main>
       <PortfolioFooter />
       <PageMotion />
-    </>
+    </Studio>
   );
 }
