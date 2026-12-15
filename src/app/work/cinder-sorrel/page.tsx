@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import filmStill from "@/assets/film/hearth.jpg";
 import sharedPlates from "@/assets/images/shared-plates.jpg";
 import { Chef } from "@/components/chef";
+import { Cloche } from "@/components/cloche";
 import { Gallery } from "@/components/gallery";
 import { HearthWords } from "@/components/hearth-words";
 import { Hero, Marquee } from "@/components/hero";
@@ -94,6 +95,7 @@ export default function CinderAndSorrel() {
         />
         <Marquee />
         <Story />
+        <Cloche />
         <SignatureDishes />
         <MenuSection />
         <HearthWords />

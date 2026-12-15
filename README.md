@@ -38,7 +38,11 @@ animated websites for businesses.
 - **About, Services, Process.** A short intro with a "short version" card;
   a dark band for the one-person pitch, with design, code and Google drawn
   as three overlapping circles and me in the middle; six services, each
-  with its own icon; four steps from idea to launch.
+  with its own icon; four steps from idea to launch, joined by a road. As
+  the steps scroll up, a ribbon runs along the road with a glowing dot
+  riding its tip, and each step lights up as the dot reaches it (across the
+  top of the cards on big screens, down their side on phones;
+  `process-road.tsx`).
 - **A liquid film between the sections.** As you scroll, a pool of black
   liquid with my "M" in it rises into a big drop with smaller drops
   circling it like moons. They pour back into the pool, the liquid bursts
@@ -88,10 +92,22 @@ animated websites for businesses.
   one after another, sections fade up as you scroll, and a hand-drawn line
   draws itself under "remember.". The project cards stack on top of each
   other as you scroll on big screens. Project screenshots tilt toward the
-  mouse (the phone floats the other way) and open the live site. The
-  hand-drawn line comes back under "great site." in the last call to get in
-  touch, drawing itself as it scrolls into view, and a round button in the
-  corner takes you back to the top.
+  mouse (the phone floats the other way) and open the live site. The last
+  call to get in touch is a dark room with a lamp hanging over it: as it
+  scrolls into view the cord gives a tug, the bulb flickers on, the lamp
+  swings and settles, and a cone of warm light falls over the words. The
+  cord is a real button that switches the lamp off and on (`lamp.tsx`).
+  The hand-drawn line comes back under "great site.", drawing itself as it
+  scrolls into view, and a round button in the corner takes you back to the
+  top.
+- **A signature motion on each site**, like the small animations in good
+  apps: the lamp and the road here, the cloche at the restaurant, the pass
+  at the gym and the door at the agency. They move only transforms and
+  opacity, anything that loops stops while it's off screen, and they cost
+  phones about the same as the page did without them. Visitors who prefer
+  reduced motion get each one finished and still: the lamp on, the road
+  drawn, the dish uncovered, the pass at rest and the door shut under its
+  words.
 - **A modern typeface for each site** (Syne on the homepage, a condensed
   Bricolage Grotesque for the restaurant, Anton for the gym, Inter Tight for
   the agency), whose letters fly in one after another as they come into view.
@@ -115,7 +131,8 @@ animated websites for businesses.
     big screens (`data-hpin`), and keeps working with Tab: a card that's off
     to the side slides into view when something on it gets focus;
   - a scroll scene where a small photo grows to fill the screen while two
-    big words slide apart (`expand-scene.tsx`);
+    big words slide apart (`expand-scene.tsx`; the agency opens a door
+    instead);
   - menu links whose label rolls up on hover or keyboard focus while a copy
     in the accent colour rolls in (`roll-text.tsx`).
 
@@ -171,6 +188,11 @@ Bricolage Grotesque headlines in capitals, over dark, with ember orange.
   logo in it rises into a drop circled by smaller drops, bursts into spikes,
   then builds a plate under a cloche. The cloche lifts on a glowing flame.
   It's the same liquid film as the homepage, in the restaurant's colours.
+- **Lift the lid**: a copper cloche sits on a plate while the scene holds
+  still. As you scroll it rattles, warm light leaks from under its rim, then
+  it lifts away, steam and sparks rise, and the plate turns up to face you
+  with the dish and its name (`cloche.tsx`). The plate and lid are drawn in
+  the same perspective, and everything that moves is a transform.
 - **Interactive menu**: category tabs that follow the WAI-ARIA tabs pattern
   (arrow keys, Home and End), dietary filters (vegetarian, vegan,
   gluten-free) with live counts, and an empty state.
@@ -289,6 +311,10 @@ building blocks as the restaurant.
   run at all for visitors who prefer reduced motion.
 - **Pricing with a monthly / yearly switch**: yearly gives two months free,
   and the prices count to their new values when you switch.
+- **A free-week pass in 3D**: beside the sign-up, the free week is a member
+  pass that flies in out of the page as you scroll, then floats over slowly
+  turning charge rings while a band of light sweeps across it. With a mouse
+  it tilts toward the pointer (`gym/pass-card.tsx`).
 - **Free-week sign-up**: a Server Action checks every field (name, email,
   optional phone, goal and start date), errors appear next to each field,
   focus moves to the first problem, and a honeypot catches bots. Success shows
@@ -367,8 +393,12 @@ fills in the viewing form.
 - **Neighborhood guides and agents**: each neighborhood shows how many homes
   are for sale and from what price, worked out from the listings. Agent cards
   have photos that wipe into view and sales that count up. The
-  neighborhoods slide sideways while their section holds still, and a
-  "Welcome home." scene grows a living room to fill the screen.
+  neighborhoods slide sideways while their section holds still.
+- **Open the door**: a front door on a dark porch. As you scroll, a code
+  goes into the keypad lock, its light turns green, the handle goes down and
+  the door swings in on its hinge. Warm light spills across the step, then
+  the room grows through the doorway to fill the screen under "Welcome
+  home." (`realty/door-scene.tsx`).
 - **Flip through a home from its card**: with a mouse, sliding across a
   home's photo shows each of its photos in turn, with bars along the bottom
   showing which one is up. The extra photos only load once the pointer
@@ -494,6 +524,7 @@ src/
 │   ├── embers.tsx         # The sparks over the restaurant's hero
 │   ├── rising-words.tsx   # Hero titles whose letters fly in (CSS, no JavaScript needed)
 │   ├── expand-scene.tsx   # A photo that grows to fill the screen as two words slide apart
+│   ├── cloche.tsx         # The restaurant's lid that lifts off a dish as you scroll
 │   ├── liquid-film/       # The liquid film: each site's scene and colours, and the scroll section that plays its pictures
 │   ├── smooth-scroll.tsx  # Lenis smooth scrolling (mouse and trackpad) and in-page link glides
 │   └── …                  # One file per restaurant section, shared UI and icons
