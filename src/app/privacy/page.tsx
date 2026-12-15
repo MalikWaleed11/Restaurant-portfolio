@@ -9,7 +9,7 @@ import { RisingTitle } from "@/components/rising-words";
 import { me } from "@/data/portfolio";
 
 /** When this policy last changed. Update it with every change to the text. */
-const UPDATED = "2026-12-14";
+const UPDATED = "2026-12-15";
 
 const updatedLabel = new Intl.DateTimeFormat("en-US", {
   month: "long",
