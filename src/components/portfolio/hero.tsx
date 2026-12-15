@@ -1,7 +1,8 @@
 import { ArrowRightIcon, ArrowUpRightIcon } from "@/components/icons";
 import { RisingTitle } from "@/components/rising-words";
 import { me, skills, stats, tools } from "@/data/portfolio";
-import { ArchShowcase } from "./arch-showcase";
+import { siteUrl } from "@/lib/site-url";
+import { BrowserShowcase } from "./browser-showcase";
 
 export function PortfolioHero() {
   return (
@@ -10,11 +11,11 @@ export function PortfolioHero() {
       aria-labelledby="hero-title"
       className="relative isolate overflow-hidden pt-28 pb-16 lg:pt-36 lg:pb-24"
     >
-      {/* A faint grid behind it all, fading out toward the edges. */}
+      {/* A warm ember glow behind the work, like the light from the film. */}
       <div
         aria-hidden="true"
         data-hero-image
-        className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,var(--color-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-line)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_70%_40%,black_10%,transparent_70%)] bg-[size:4.5rem_4.5rem] opacity-60 will-change-transform"
+        className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_55%_at_78%_45%,rgb(232_135_58/0.22),transparent_70%)] will-change-transform"
       />
 
       <div
@@ -82,15 +83,19 @@ export function PortfolioHero() {
         </div>
 
         <div data-intro="2">
-          <ArchShowcase />
+          <BrowserShowcase host={new URL(siteUrl).host} />
         </div>
       </div>
     </section>
   );
 }
 
-/** A hand-drawn line under a word, which draws itself in (see .scribble). */
-function Scribble() {
+/**
+ * A hand-drawn line under a word, which draws itself in (see .scribble):
+ * after the hero's title has risen, or, lower down the page, as it scrolls
+ * into view.
+ */
+export function Scribble({ onView = false }: { onView?: boolean }) {
   return (
     <svg
       aria-hidden="true"
@@ -99,7 +104,7 @@ function Scribble() {
       className="pointer-events-none absolute -bottom-[0.06em] left-[2%] h-[0.16em] w-[94%] overflow-visible"
     >
       <path
-        className="scribble"
+        className={onView ? "scribble scribble-view" : "scribble"}
         d="M4 15 C 75 6, 160 3, 243 8 S 350 17, 396 6"
         pathLength={1}
         fill="none"

@@ -1,20 +1,17 @@
 import type { ReactNode } from "react";
-import { PixelIcon, type PixelIconName } from "./pixel-icon";
 
 /**
- * A portfolio section's heading: a pixel drawing, a small label in a box,
+ * A portfolio section's heading: an eyebrow with a short line before it,
  * the headline, and (on wide screens, to the right) a short note.
  */
 export function StudioHeading({
   id,
-  icon,
   label,
   title,
   note,
   center = false,
 }: {
   id: string;
-  icon: PixelIconName;
   label: string;
   title: ReactNode;
   note?: ReactNode;
@@ -29,12 +26,11 @@ export function StudioHeading({
       }
     >
       <div className={center ? "flex flex-col items-center" : ""}>
-        <PixelIcon name={icon} className="reveal" />
-        <p className="chip reveal mt-5">{label}</p>
+        <p className="eyebrow reveal">{label}</p>
         <h2
           id={id}
           data-split
-          className="mt-5 font-display text-[clamp(2.25rem,4.8vw,3.75rem)] leading-[1.04] text-balance"
+          className="mt-6 font-display text-[clamp(2.25rem,4.8vw,3.75rem)] leading-[1.04] text-balance"
         >
           {title}
         </h2>

@@ -13,7 +13,7 @@ import { Studio } from "@/components/portfolio/studio";
 import { Work } from "@/components/portfolio/work";
 
 export const viewport: Viewport = {
-  themeColor: "#f4f2ed",
+  themeColor: "#f4ecdd",
 };
 
 export default function Portfolio() {

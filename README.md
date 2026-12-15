@@ -18,21 +18,27 @@ animated websites for businesses.
 
 ## The homepage
 
-- **A light, editorial look**, with a dark mode. Warm off-white paper, big
-  light headlines in Geist, small monospaced labels, and little pixel-art
-  icons whose squares twinkle (with a mouse; they hold still on phones).
-  The menu is numbered, and a switch in the header turns the whole site dark.
-  The choice is remembered, on the case studies and the privacy page too,
-  and it's set before the page paints, so there's no flash of the wrong one.
-  The look is one class, `.theme-studio` in `globals.css`, over the same
-  tokens as the dark original, so the dark mode is that original palette.
-- **The hero** says what I do, with three true numbers under it, and my
-  three sites take turns on a phone screen in an arch, ringed by a slowly
-  turning band of what I do. Two strips of skills and tools slide in
-  opposite directions under it, faster as you scroll.
-- **About, Services, Process.** A short intro with an "at a glance" card;
-  a dark band for the one-person pitch, then six services, each with its
-  own icon; four steps from idea to launch.
+- **Light or dark, in my own colours.** The light look is the dark one
+  turned over: its cream type becomes the paper, its near-black background
+  becomes the type, and the ember accent goes a shade deeper so it still
+  reads at 4.5:1. Headlines are Syne, the same as the dark original, and the
+  logo is the site's icon, an "M" in one stroke with an ember dot. A switch
+  in the header turns the whole site dark. The choice is remembered, on the
+  case studies and the privacy page too, and it's set before the page
+  paints, so there's no flash of the wrong one. It's one class,
+  `.theme-studio` in `globals.css`, over the shared tokens.
+- **The hero** says what I do, with three true numbers under it. Beside it,
+  a browser window has a tab for each of my sites, with its address in the
+  bar and the phone version in front. The tabs take turns on their own, and
+  stay put once you pick one (they're real tabs: arrow keys, Home and End
+  work). They also wait while the pointer or focus is on the window, while
+  it's off screen, and for visitors who prefer reduced motion. Two strips of
+  skills and tools slide in opposite directions under it, faster as you
+  scroll.
+- **About, Services, Process.** A short intro with a "short version" card;
+  a dark band for the one-person pitch, with design, code and Google drawn
+  as three overlapping circles and me in the middle; six services, each
+  with its own icon; four steps from idea to launch.
 - **A liquid film between the sections.** As you scroll, a pool of black
   liquid with my "M" in it rises into a big drop with smaller drops
   circling it like moons. They pour back into the pool, the liquid bursts
@@ -82,10 +88,11 @@ animated websites for businesses.
   one after another, sections fade up as you scroll, and a hand-drawn line
   draws itself under "remember.". The project cards stack on top of each
   other as you scroll on big screens. Project screenshots tilt toward the
-  mouse (the phone floats the other way) and open the live site. A round
-  button in the corner takes you back to the top, its ring filling as you
-  read down the page, and the footer ends on my name, huge and faint.
-- **A modern typeface for each site** (Geist on the homepage, a condensed
+  mouse (the phone floats the other way) and open the live site. The
+  hand-drawn line comes back under "great site." in the last call to get in
+  touch, drawing itself as it scrolls into view, and a round button in the
+  corner takes you back to the top.
+- **A modern typeface for each site** (Syne on the homepage, a condensed
   Bricolage Grotesque for the restaurant, Anton for the gym, Inter Tight for
   the agency), whose letters fly in one after another as they come into view.
 - **Premium touches on every page** (the portfolio and all three projects),
@@ -377,7 +384,7 @@ fills in the viewing form.
 
 | Area | What I did |
 | --- | --- |
-| **Performance** | Every page is prerendered as static HTML. Only interactive pieces are Client Components. Sections stay Server Components and opt in to animation with `data-` attributes, which one small client component (`page-motion.tsx`) picks up. The hero intro is plain CSS, so the main content shows at first paint, and the scroll animations are set up in small slices so the page never freezes. Images go through `next/image` with blur placeholders and responsive `sizes`. The liquid film is pictures rendered ahead of time, cached for a year, fetched after the page has loaded and decoded off the main thread, a few at a time, keeping only the ones near the current frame in memory. Scroll effects touch only what's on screen, endless loops (the word strips, the hero's ring, the map's glow) are played by the browser or paused out of sight, the reading-progress bar is filled by the browser from the scroll itself where it can, and finished entrance animations clear their transforms, so a phone has little to redo on each frame of a scroll. Fonts are self-hosted with `next/font`. |
+| **Performance** | Every page is prerendered as static HTML. Only interactive pieces are Client Components. Sections stay Server Components and opt in to animation with `data-` attributes, which one small client component (`page-motion.tsx`) picks up. The hero intro is plain CSS, so the main content shows at first paint, and the scroll animations are set up in small slices so the page never freezes. Images go through `next/image` with blur placeholders and responsive `sizes`. The liquid film is pictures rendered ahead of time, cached for a year, fetched after the page has loaded and decoded off the main thread, a few at a time, keeping only the ones near the current frame in memory. Scroll effects touch only what's on screen, endless loops (the word strips, the hero's tabs, the map's glow) are played by the browser or paused out of sight, the reading-progress bar is filled by the browser from the scroll itself where it can, and finished entrance animations clear their transforms, so a phone has little to redo on each frame of a scroll. Fonts are self-hosted with `next/font`. |
 | **Accessibility** | Semantic landmarks, a skip link, labelled form controls with `aria-invalid` and `aria-describedby`, keyboard support for every widget, visible focus styles and `prefers-reduced-motion` support. |
 | **SEO** | Metadata API, an Open Graph image per page, `sitemap.xml`, `robots.txt`, and JSON-LD structured data with opening hours (`Restaurant`, `ExerciseGym` and `RealEstateAgent`). |
 | **Testing** | Unit tests in Vitest for the liquid film's scroll timing and which picture to show, the opening-hours logic, booking, the tasting menu's prices and booking note, pickup orders, newsletter, contact and review validation, menu filtering, the contact form's server action (with Resend mocked), email typo suggestions and the email domain check, which links play the page curtain, the gym's timetable booking, pricing, plan quiz and free-week validation, and the real estate site's listing filters, map, mortgage maths, home value estimate and viewing-request rules. |

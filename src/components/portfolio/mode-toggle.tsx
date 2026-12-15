@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 const KEY = "portfolio-mode";
-const PAPER = "#f4f2ed";
+const PAPER = "#f4ecdd";
 const NIGHT = "#0f0d0b";
 
 /** Follows the mode on <html> (set before the page paints, and by the toggle). */

@@ -16,7 +16,7 @@ import { ContactForm } from "@/components/portfolio/contact-form";
 import { copyright, glance, hireHref, me, portfolioNav, projects, services, steps } from "@/data/portfolio";
 import { Mark } from "./header";
 import { StudioHeading } from "./heading";
-import { PixelIcon } from "./pixel-icon";
+import { Scribble } from "./hero";
 
 const SERVICE_ICONS: Record<(typeof services)[number]["icon"], ReactNode> = {
   design: <GridIcon />,
@@ -34,12 +34,11 @@ export function About() {
     <section id="about" aria-labelledby="about-title" className={section}>
       <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[1.15fr_1fr] lg:gap-20">
         <div>
-          <PixelIcon name="face" className="reveal" />
-          <p className="chip reveal mt-5">About</p>
+          <p className="eyebrow reveal">About</p>
           <h2
             id="about-title"
             data-split
-            className="mt-5 font-display text-[clamp(2.25rem,4.8vw,3.75rem)] leading-[1.04] text-balance"
+            className="mt-6 font-display text-[clamp(2.25rem,4.8vw,3.75rem)] leading-[1.04] text-balance"
           >
             Hi, I&apos;m Malik. I sweat the <em className="text-ember">details.</em>
           </h2>
@@ -74,17 +73,17 @@ export function About() {
             <ol className="mt-5 space-y-4">
               {services.slice(0, 4).map((service, i) => (
                 <li key={service.title} className="grid grid-cols-[2rem_1fr] gap-2">
-                  <span className="font-mono text-xs text-stone tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="font-display text-sm text-ember tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                   <span>
                     <span className="block font-medium">{service.title}</span>
-                    <span className="block text-sm text-stone">{service.text.split(". ")[0]}.</span>
+                    <span className="block text-sm text-stone">{service.text.split(". ")[0].replace(/\.$/, "")}.</span>
                   </span>
                 </li>
               ))}
             </ol>
           </div>
           <div className="reveal rounded-2xl border border-line bg-coal p-6 sm:p-8">
-            <p className="label text-stone">At a glance</p>
+            <p className="label text-stone">The short version</p>
             <dl className="mt-4">
               {glance.map((row) => (
                 <div key={row.label} className="flex items-baseline justify-between gap-6 border-b border-line py-3 last:border-0">
@@ -106,7 +105,6 @@ export function Services() {
       <div className="mx-auto max-w-7xl">
         <StudioHeading
           id="services-title"
-          icon="pointer"
           label="Services"
           title={
             <>
@@ -118,11 +116,7 @@ export function Services() {
         />
 
         {/* A dark band: the one-person pitch. */}
-        <div className="studio-night reveal relative mt-14 overflow-hidden rounded-3xl p-8 sm:p-12 lg:p-14">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(to_right,var(--color-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-line)_1px,transparent_1px)] [mask-image:linear-gradient(to_left,black,transparent_70%)] bg-[size:2.5rem_2.5rem]"
-          />
+        <div className="studio-night reveal relative mt-14 overflow-hidden rounded-3xl bg-[radial-gradient(ellipse_at_80%_50%,rgb(232_135_58/0.16),transparent_60%)] p-8 sm:p-12 lg:p-14">
           <div className="relative grid items-center gap-10 lg:grid-cols-[1.4fr_1fr]">
             <div>
               <p className="label text-stone">One person, start to finish</p>
@@ -135,7 +129,7 @@ export function Services() {
                 you always know who to ask.
               </p>
             </div>
-            <PixelIcon name="window" className="hidden size-40 justify-self-center opacity-90 lg:block" />
+            <ThreeInOne />
           </div>
         </div>
 
@@ -159,13 +153,40 @@ export function Services() {
   );
 }
 
+/**
+ * Three overlapping circles, design, code and Google, with me where they
+ * meet. Decorative: the band's text says the same.
+ */
+function ThreeInOne() {
+  const circles = [
+    { cx: 92, cy: 88, label: "Design", x: 62, y: 70 },
+    { cx: 148, cy: 88, label: "Code", x: 178, y: 70 },
+    { cx: 120, cy: 136, label: "Google", x: 120, y: 178 },
+  ];
+  return (
+    <svg aria-hidden="true" viewBox="0 0 240 220" className="hidden w-64 justify-self-center lg:block">
+      {circles.map((c) => (
+        <circle key={c.label} cx={c.cx} cy={c.cy} r="58" fill="rgb(232 135 58 / 0.08)" stroke="currentColor" strokeOpacity="0.35" />
+      ))}
+      {circles.map((c) => (
+        <text key={c.label} x={c.x} y={c.y} textAnchor="middle" className="fill-stone font-display text-[13px]">
+          {c.label}
+        </text>
+      ))}
+      <circle cx="120" cy="104" r="19" className="fill-ember" />
+      <text x="120" y="109" textAnchor="middle" className="fill-ink font-display text-[13px] font-bold">
+        Me
+      </text>
+    </svg>
+  );
+}
+
 export function Process() {
   return (
     <section id="process" aria-labelledby="process-title" className={section}>
       <div className="mx-auto max-w-7xl">
         <StudioHeading
           id="process-title"
-          icon="steps"
           label="Process"
           title={
             <>
@@ -178,8 +199,8 @@ export function Process() {
         <ol className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, i) => (
             <li key={step.title} className="reveal flex min-h-64 flex-col rounded-2xl border border-line bg-coal p-6 sm:p-7">
-              <span className="font-mono text-xs text-stone tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-              <h3 className="mt-auto pt-14 font-display text-3xl">{step.title}</h3>
+              <span className="font-display text-5xl text-ember tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+              <h3 className="mt-auto pt-12 font-display text-3xl">{step.title}</h3>
               <p className="mt-3 text-sm leading-relaxed text-pretty text-stone">{step.text}</p>
             </li>
           ))}
@@ -208,7 +229,7 @@ function Reach({ href, icon, name, detail, action }: { href: string; icon: React
         </span>
       </span>
       <span className="mt-6 font-medium">{name}</span>
-      <span className="mt-1 truncate font-mono text-xs text-stone">{detail}</span>
+      <span className="mt-1 truncate text-sm text-stone">{detail}</span>
     </a>
   );
 }
@@ -219,7 +240,6 @@ export function Contact() {
       <div className="mx-auto max-w-7xl">
         <StudioHeading
           id="contact-title"
-          icon="mail"
           label="Contact"
           title={
             <>
@@ -254,15 +274,18 @@ export function Contact() {
 /** The last word before the footer: one more nudge to get in touch. */
 export function ClosingCall() {
   return (
-    <section aria-labelledby="closing-title" className="relative isolate overflow-hidden border-t border-line px-6 py-28 text-center lg:py-40">
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,var(--color-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-line)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black_10%,transparent_65%)] bg-[size:4.5rem_4.5rem]"
-      />
-      <PixelIcon name="window" className="reveal mx-auto" />
+    <section
+      aria-labelledby="closing-title"
+      className="relative isolate overflow-hidden border-t border-line bg-[radial-gradient(ellipse_at_50%_100%,rgb(232_135_58/0.18),transparent_60%)] px-6 py-28 text-center lg:py-40"
+    >
+      <p className="eyebrow reveal">Your turn</p>
       <h2 id="closing-title" data-split className="mt-8 font-display text-[clamp(2.5rem,6vw,4.75rem)] leading-[1.02] text-balance">
         Got a business?
-        <br /> Let&apos;s give it a <em className="text-ember">great site.</em>
+        <br /> Let&apos;s give it a{" "}
+        <em className="relative text-ember">
+          great site.
+          <Scribble onView />
+        </em>
       </h2>
       <p className="reveal mx-auto mt-6 max-w-md text-lg text-pretty text-stone">
         Tell me what you do, and I&apos;ll show you what it could look like.
@@ -296,7 +319,7 @@ export function PortfolioFooter() {
     },
   ];
   return (
-    <footer className="overflow-hidden border-t border-line">
+    <footer className="border-t border-line">
       <div className="mx-auto grid max-w-7xl gap-12 px-6 pt-16 pb-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.2fr_1fr] lg:px-10">
         <div>
           <Link href="/" className="inline-flex items-center gap-3" aria-label={`${me.name} — home`}>
@@ -365,14 +388,6 @@ export function PortfolioFooter() {
           </a>
         </div>
       </div>
-      {/* A big, quiet sign-off. Decorative, so screen readers skip it. */}
-      <p
-        aria-hidden="true"
-        data-wordmark
-        className="-mb-[3.2vw] text-center font-display text-[14.5vw] leading-none tracking-tight whitespace-nowrap text-cream/[0.06] uppercase select-none"
-      >
-        {me.name}
-      </p>
     </footer>
   );
 }

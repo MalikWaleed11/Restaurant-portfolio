@@ -23,7 +23,7 @@ const description =
   "What this site collects, why, which services handle it, and how to see or delete your details.";
 
 export const viewport: Viewport = {
-  themeColor: "#f4f2ed",
+  themeColor: "#f4ecdd",
 };
 
 export const metadata: Metadata = {

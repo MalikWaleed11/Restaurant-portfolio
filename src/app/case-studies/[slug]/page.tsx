@@ -19,7 +19,7 @@ import { projects } from "@/data/portfolio";
 
 /** One page per project. Any other address is a 404. */
 export const viewport: Viewport = {
-  themeColor: "#f4f2ed",
+  themeColor: "#f4ecdd",
 };
 
 export function generateStaticParams() {
