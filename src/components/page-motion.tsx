@@ -667,21 +667,26 @@ function flyIn(area: HTMLElement) {
   if (!screen) return;
   const shadow = area.querySelector("[data-fly-shadow]");
   const phone = area.querySelector("[data-fly-phone]");
+  // Set once, not tweened: a from() would shrink the depth to nothing as
+  // the screens land, warping them on the way.
+  gsap.set(screen, { transformPerspective: 1400, transformOrigin: "50% 100%" });
+  if (phone) gsap.set(phone, { transformPerspective: 900 });
   const tl = gsap.timeline({
-    defaults: { ease: "power2.out" },
+    // A gentle ease, so most of the flight happens where it can be seen.
+    defaults: { ease: "power1.out" },
     // Done before a stacking card reaches the top and sticks.
-    scrollTrigger: { trigger: area, start: "top bottom", end: "top 35%", scrub: 0.6 },
+    scrollTrigger: { trigger: area, start: "top 92%", end: "top 30%", scrub: 0.6 },
   });
   tl.from(
     screen,
-    { rotationX: 34, rotationY: -18, z: -260, yPercent: 24, opacity: 0.3, transformPerspective: 1400, transformOrigin: "50% 100%", duration: 1 },
+    { rotationX: 34, rotationY: -18, z: -260, yPercent: 24, opacity: 0.3, duration: 1 },
     0,
   );
   if (shadow) tl.from(shadow, { opacity: 0.1, scale: 1.6, duration: 1 }, 0);
   if (phone) {
     tl.from(
       phone,
-      { xPercent: 130, yPercent: 25, rotationY: -40, rotation: 12, opacity: 0, transformPerspective: 900, duration: 0.7 },
+      { xPercent: 130, yPercent: 25, rotationY: -40, rotation: 12, opacity: 0, duration: 0.7 },
       0.3,
     );
   }
