@@ -123,7 +123,7 @@ export const caseStudies: readonly CaseStudy[] = [
       "Works with a keyboard and screen readers: tabs, the photo viewer and the order panel move focus where you'd expect.",
     ],
     tests: 35,
-    scores: { performance: 100, accessibility: 100, bestPractices: 100, seo: 100, measured: "2026-12-10" },
+    scores: { performance: 88, accessibility: 100, bestPractices: 100, seo: 100, measured: "2026-12-16" },
   },
   {
     slug: "volt",
@@ -190,7 +190,7 @@ export const caseStudies: readonly CaseStudy[] = [
       "Works with a keyboard and screen readers, and the motion switches off for anyone who prefers less.",
     ],
     tests: 33,
-    scores: { performance: 90, accessibility: 100, bestPractices: 100, seo: 100, measured: "2026-12-10" },
+    scores: { performance: 77, accessibility: 100, bestPractices: 100, seo: 100, measured: "2026-12-16" },
   },
   {
     slug: "marlow-reed",
@@ -264,7 +264,7 @@ export const caseStudies: readonly CaseStudy[] = [
       "Works with a keyboard and screen readers, and the motion switches off for anyone who prefers less.",
     ],
     tests: 37,
-    scores: { performance: 90, accessibility: 100, bestPractices: 100, seo: 100, measured: "2026-12-10" },
+    scores: { performance: 77, accessibility: 100, bestPractices: 100, seo: 100, measured: "2026-12-16" },
   },
 ];
 
