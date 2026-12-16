@@ -340,7 +340,7 @@ export function LiquidFilm({
           >
             <p className="text-sm tracking-[0.18em] text-cream/80 uppercase tabular-nums">
               <span ref={numberRef}>01</span>
-              <span className="text-cream/40"> / 04</span>
+              <span className="text-cream/60"> / 04</span>
               <span className="mx-3 inline-block h-px w-8 translate-y-[-0.3em] bg-cream/30" />
               <span ref={captionRef}>{steps[0]}</span>
             </p>
