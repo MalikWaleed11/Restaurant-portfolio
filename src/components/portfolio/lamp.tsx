@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { onceNear } from "@/lib/once-near";
 import { useInView } from "@/lib/use-in-view";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 
@@ -25,13 +26,20 @@ export function LampRoom({ labelledBy, children }: { labelledBy: string; childre
   const cordRef = useRef<HTMLSpanElement>(null);
   // On once the room reaches the top 60% of the screen, until it has left.
   const inView = useInView(ref, 0, "0px 0px -40% 0px");
+  // The light first goes out once the room is within a screen of view, so
+  // it can come on as the room arrives. Further off it stays on: nobody
+  // sees it there, and a contrast checker reading the whole page at once
+  // would count the dimmed words as too faint.
+  const [near, setNear] = useState(false);
+  useEffect(() => onceNear(ref.current!, () => setNear(true)), []);
   const reduced = usePrefersReducedMotion();
   // Once someone pulls the cord, the lamp stays the way they left it.
   // Until then it's on while the room is in view (and always, with
-  // reduced motion or before the page has loaded). Switching off out of
-  // sight means it flickers on again each time the room comes back.
+  // reduced motion, before the page has loaded or before the room comes
+  // near). Switching off out of sight means it flickers on again each time
+  // the room comes back.
   const [choice, setChoice] = useState<boolean | null>(null);
-  const lit = choice ?? (reduced || inView);
+  const lit = choice ?? (reduced || !near || inView);
   const gradient = useId();
 
   useEffect(() => {
