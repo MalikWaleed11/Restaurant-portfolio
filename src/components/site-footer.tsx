@@ -1,7 +1,8 @@
-import { GithubIcon } from "@/components/icons";
+import Link from "next/link";
+import { ArrowRightIcon } from "@/components/icons";
 import { NewsletterForm } from "@/components/newsletter-form";
 import { Logo } from "@/components/ui";
-import { copyright } from "@/data/portfolio";
+import { copyright, me } from "@/data/portfolio";
 import { navLinks, site } from "@/data/site";
 
 export function SiteFooter() {
@@ -89,13 +90,10 @@ export function SiteFooter() {
               Credits
             </a>
           </p>
-          <a
-            href={site.author.repo}
-            className="inline-flex items-center gap-2 transition hover:text-cream"
-          >
-            <GithubIcon className="text-lg" />
-            Built by {site.author.handle} — view the source
-          </a>
+          <Link href="/" className="inline-flex shrink-0 items-center gap-2 transition hover:text-cream">
+            Built by {me.name}: see more work
+            <ArrowRightIcon />
+          </Link>
         </div>
       </div>
 

@@ -1,11 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
-  ArrowRightIcon,
   ArrowUpRightIcon,
   BoltIcon,
   CalendarIcon,
-  GithubIcon,
   GridIcon,
   MailIcon,
   PhoneIcon,
@@ -243,10 +241,9 @@ export function Contact() {
           note="Tell me a little about your business and what you need, and I'll get back to you with ideas and a quote."
         />
         <div className="mt-14 grid gap-5 lg:grid-cols-[1fr_1.6fr]">
-          <div className="grid content-start gap-5 sm:grid-cols-2 lg:grid-cols-1">
+          <div className="grid content-start gap-5">
             <Reach href={hireHref} icon={<MailIcon />} name="Email" detail={me.email} action="Write" />
-            <Reach href={me.github} icon={<GithubIcon />} name="GitHub" detail={me.github.replace("https://", "")} action="Visit" />
-            <p className="reveal rounded-2xl border border-dashed border-line p-5 text-sm leading-relaxed text-pretty text-stone sm:col-span-2 lg:col-span-1">
+            <p className="reveal rounded-2xl border border-dashed border-line p-5 text-sm leading-relaxed text-pretty text-stone">
               The form is the quickest way to reach me: it goes straight to my
               inbox, and works in any browser, even inside apps.
             </p>
@@ -327,9 +324,6 @@ export function PortfolioFooter() {
             <a href={hireHref} aria-label="Email me" className="grid size-9 place-items-center rounded-full border border-line transition hover:bg-ash">
               <MailIcon />
             </a>
-            <a href={me.github} aria-label="My GitHub" className="grid size-9 place-items-center rounded-full border border-line transition hover:bg-ash">
-              <GithubIcon />
-            </a>
           </div>
         </div>
         {columns.map((column) => (
@@ -355,13 +349,6 @@ export function PortfolioFooter() {
                 {me.email}
               </a>
             </li>
-            <li>
-              <span className="block text-stone">GitHub</span>
-              <a href={me.github} className="inline-flex items-center gap-1 transition hover:text-ember">
-                @{me.github.split("/").pop()}
-                <ArrowRightIcon className="-rotate-45 text-xs" />
-              </a>
-            </li>
           </ul>
         </div>
       </div>
@@ -373,10 +360,6 @@ export function PortfolioFooter() {
           <Link href="/privacy" className="transition hover:text-cream">
             Privacy
           </Link>
-          <a href={me.repo} className="inline-flex items-center gap-1.5 transition hover:text-cream">
-            <GithubIcon />
-            View the source on GitHub
-          </a>
         </div>
       </div>
     </footer>

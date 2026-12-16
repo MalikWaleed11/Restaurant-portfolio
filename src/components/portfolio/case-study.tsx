@@ -1,6 +1,6 @@
 import { Anton, Archivo, Bricolage_Grotesque, Inter_Tight, Manrope } from "next/font/google";
 import Link from "next/link";
-import { ArrowRightIcon, CheckIcon, ChevronLeftIcon, GithubIcon } from "@/components/icons";
+import { ArrowRightIcon, CheckIcon, ChevronLeftIcon } from "@/components/icons";
 import { BrowserShot } from "@/components/portfolio/browser-shot";
 import { PhoneVideo } from "@/components/portfolio/phone-video";
 import { RisingTitle } from "@/components/rising-words";
@@ -70,10 +70,6 @@ export function CaseStudyHero({ project, study }: { project: Project; study: Cas
             View live site
             <ArrowRightIcon className="transition-transform group-hover:translate-x-1" />
           </Link>
-          <a href={project.source} className="btn btn-ghost">
-            <GithubIcon className="text-base" />
-            See the code
-          </a>
         </div>
       </div>
 
@@ -270,10 +266,6 @@ export function Build({ project, study }: { project: Project; study: CaseStudy }
             ))}
           </ul>
           <div className="mt-8 flex flex-col gap-3 border-t border-line pt-8">
-            <a href={project.source} className="inline-flex items-center gap-2 text-cream transition hover:text-ember">
-              <GithubIcon className="text-lg" />
-              Read the code on GitHub
-            </a>
             <a href={pageSpeed} className="inline-flex items-center gap-2 text-cream transition hover:text-ember">
               <ArrowRightIcon />
               Test its speed with Google PageSpeed

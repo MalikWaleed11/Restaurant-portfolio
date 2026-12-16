@@ -11,8 +11,6 @@ export const me = {
   name: "Malik Waleed",
   role: "Web designer & developer",
   email: "malikwaleed.design@gmail.com",
-  github: "https://github.com/malikwaleed11",
-  repo: "https://github.com/malikwaleed11/restaurant-portfolio",
   description:
     "Malik Waleed designs and builds fast, animated websites for businesses that want to stand out. See his work and start a project.",
 } as const;
@@ -229,7 +227,6 @@ export type Project = {
   features: readonly string[];
   stack: readonly string[];
   href: string;
-  source: string;
   /** The soft glow behind the screenshots, in the project's own colour. */
   glow: string;
   /** A desktop screenshot, and a phone screen recording (files in /public). */
@@ -257,7 +254,6 @@ export const projects: readonly Project[] = [
     ],
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "GSAP"],
     href: "/work/cinder-sorrel",
-    source: "https://github.com/malikwaleed11/restaurant-portfolio",
     glow: "rgb(232 135 58 / 0.18)",
     media: {
       desktop: cinderSorrelDesktop,
@@ -283,7 +279,6 @@ export const projects: readonly Project[] = [
     ],
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "GSAP"],
     href: "/work/volt",
-    source: "https://github.com/malikwaleed11/restaurant-portfolio",
     glow: "rgb(198 244 50 / 0.14)",
     media: {
       desktop: voltDesktop,
@@ -309,7 +304,6 @@ export const projects: readonly Project[] = [
     ],
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "GSAP"],
     href: "/work/marlow-reed",
-    source: "https://github.com/malikwaleed11/restaurant-portfolio",
     glow: "rgb(156 197 179 / 0.16)",
     media: {
       desktop: marlowReedDesktop,

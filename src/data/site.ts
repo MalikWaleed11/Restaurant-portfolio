@@ -39,12 +39,6 @@ export const site = {
   phone: "(503) 555-0142",
   email: "hello@cinderandsorrel.example",
   hours,
-  /** Portfolio credit shown in the footer. */
-  author: {
-    handle: "@malikwaleed11",
-    url: "https://github.com/malikwaleed11",
-    repo: "https://github.com/malikwaleed11/restaurant-portfolio",
-  },
 } as const;
 
 export const navLinks = [
