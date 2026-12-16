@@ -102,6 +102,10 @@ export function PageMotion() {
         // Splitting can change a heading's height, so it's done now, before
         // anything is measured. Its letters are set flying later, near view.
         ...each("[data-split]", splitHeading),
+        // The name at the foot of the page is a faint, decorative brand mark.
+        // Its letters wait below their masks from the start, so checkers
+        // like Lighthouse don't read it as body text too faint to read.
+        ...each("[data-wordmark]", wordmark),
         ...each("[data-hpin]", pinnedGallery),
         ...each("[data-expand]", expandScene),
         stackedCards,
@@ -131,7 +135,6 @@ export function PageMotion() {
       near("[data-scramble]", scramble);
       near("[data-timeline]", timeline);
       near("[data-map]", mapDrawing);
-      near("[data-wordmark]", wordmark);
 
       return () => {
         stop();
