@@ -3,6 +3,7 @@ import { RisingTitle } from "@/components/rising-words";
 import { me, skills, stats, tools } from "@/data/portfolio";
 import { siteUrl } from "@/lib/site-url";
 import { BrowserShowcase } from "./browser-showcase";
+import { HeroKnot } from "./hero-knot";
 
 export function PortfolioHero() {
   return (
@@ -82,7 +83,9 @@ export function PortfolioHero() {
           </dl>
         </div>
 
-        <div data-intro="2">
+        {/* The knot floats behind the window, peeking out over its corner. */}
+        <div data-intro="2" className="relative isolate">
+          <HeroKnot />
           <BrowserShowcase host={new URL(siteUrl).host} />
         </div>
       </div>

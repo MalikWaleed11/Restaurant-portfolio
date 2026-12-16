@@ -6,6 +6,7 @@ import { BeforeAfter } from "@/components/portfolio/before-after";
 import { Faq } from "@/components/portfolio/faq";
 import { PortfolioHeader } from "@/components/portfolio/header";
 import { PortfolioHero, SkillsMarquee } from "@/components/portfolio/hero";
+import { Opening } from "@/components/portfolio/opening";
 import { Packages } from "@/components/portfolio/packages";
 import { Reviews } from "@/components/portfolio/reviews";
 import { About, ClosingCall, Contact, PortfolioFooter, Process, Services } from "@/components/portfolio/sections";
@@ -19,6 +20,7 @@ export const viewport: Viewport = {
 export default function Portfolio() {
   return (
     <Studio>
+      <Opening />
       <PortfolioHeader />
       <main id="main">
         <PortfolioHero />
