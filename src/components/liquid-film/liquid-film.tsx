@@ -92,6 +92,10 @@ export function LiquidFilm({
     let started = false;
     let missing = 0;
     let raf = 0;
+    // Whether the film is within a screen of view, and the frame it last
+    // showed: a frame that arrives far from that one waits for a scroll.
+    let near = false;
+    let shown = -1;
     let last = 0;
     let progress = -1;
     let direction = 1;
@@ -117,7 +121,8 @@ export function LiquidFilm({
             });
             if (!response.ok) throw new Error(String(response.status));
             files[i] = await response.blob();
-            schedule();
+            if (near && (shown < 0 || Math.abs(i - shown) <= AHEAD + 1))
+              schedule();
           } catch {
             if (!alive) return;
             // A few lost frames just mean the neighbours stand in; many, and the still shows.
@@ -174,6 +179,7 @@ export function LiquidFilm({
       const moving = Math.abs(target - progress) > 1e-4;
 
       const { frame, next, mix } = filmFrame(progress, FILM_FRAMES);
+      shown = frame;
       // Get the frames around this one ready (more of them ahead), and let go of the rest.
       decode(frame);
       decode(next);
@@ -239,13 +245,16 @@ export function LiquidFilm({
       { rootMargin: "200% 0px" },
     );
     observer.observe(section);
+    const nearby = new IntersectionObserver(
+      ([entry]) => {
+        near = entry.isIntersecting;
+        if (near) schedule();
+      },
+      { rootMargin: "100% 0px" },
+    );
+    nearby.observe(section);
     const onScroll = () => {
-      const rect = section.getBoundingClientRect();
-      if (
-        rect.bottom > -window.innerHeight &&
-        rect.top < window.innerHeight * 2
-      )
-        schedule();
+      if (near) schedule();
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
@@ -255,6 +264,7 @@ export function LiquidFilm({
       abort.abort();
       cancelAnimationFrame(raf);
       observer.disconnect();
+      nearby.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       window.removeEventListener("load", start);

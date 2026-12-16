@@ -22,6 +22,7 @@ import {
 } from "@/components/icons";
 import { classTypes, coaches, timetable } from "@/data/gym";
 import { formatTime } from "@/lib/hours";
+import { onceNear } from "@/lib/once-near";
 import { describeSpots, sessionsOn } from "@/lib/timetable";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 
@@ -64,9 +65,13 @@ export function GymApp() {
   const [inView, setInView] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const reduced = usePrefersReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // The tour's controls appear once the section is within a screen of view,
+  // not while the page is still opening.
+  const [near, setNear] = useState(false);
+  useEffect(() => onceNear(sectionRef.current!, () => setNear(true)), []);
+  const reduced = usePrefersReducedMotion(near);
 
   useEffect(() => {
     const el = sectionRef.current;

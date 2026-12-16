@@ -44,6 +44,11 @@ import { jumpTo } from "@/lib/smooth-scroll";
  *
  * Everything sits inside a matchMedia check, so visitors who prefer reduced
  * motion (and anyone without JavaScript) get the finished page straight away.
+ *
+ * Only what shapes the page (held sections, headings split into lines) or
+ * follows the mouse is set up when it opens. Everything else is set up as it
+ * comes within a screen of view, so a phone isn't busy setting up the whole
+ * page while it loads.
  */
 export function PageMotion() {
   const progressRef = useRef<HTMLDivElement>(null);
@@ -53,59 +58,83 @@ export function PageMotion() {
 
     mm.add(MOTION_OK, (context) => {
       const landing = keepLandingSection();
-      // What's on screen at the start comes first. Elements get a step each.
-      const steps: (() => Cleanup)[] = [
-        landing.note,
-        heroScroll,
-        () => scrollProgress(progressRef.current),
-        marquee,
-        heroPointer,
-        ...each("[data-hpin]", pinnedGallery),
-        ...each("[data-expand]", expandScene),
-        ...each("[data-split]", splitHeading),
-        ...each("[data-scrub]", scrubText),
-        reveals,
-        ...each("[data-parallax]", parallax),
-        ...each("[data-speed]", speed),
-        ...each("[data-count]", counter),
-        ...each<SVGElement>("[data-ring]", ring),
-        ...each("[data-clip]", clip),
-        ...each("[data-tilt]", tilt),
-        ...each("[data-hscroll]", sideScroll),
-        ...each("[data-scramble]", scramble),
-        ...each("[data-timeline]", timeline),
-        stackedCards,
-        mapDrawing,
-        wordmark,
-        velocitySkew,
-        magnetic,
-        remeasureOnResize,
-        // Everything is in place, so measure the whole page once, top to
-        // bottom, so the space a held section adds pushes everything below it.
-        () => {
-          ScrollTrigger.sort();
-          ScrollTrigger.refresh();
-          landing.restore();
-        },
-      ];
 
       // The steps run a few milliseconds' worth at a time, so a phone can
       // paint and respond to taps in between instead of freezing while the
       // page sets up. (The intro needs none of this: it's CSS, and is
       // already playing.)
+      const steps: (() => Cleanup)[] = [];
       const cleanups: Cleanup[] = [];
       let timer = 0;
+      let added = false;
       const next = () => {
+        timer = 0;
         const start = performance.now();
         // Inside the context, so mm.revert() undoes what the steps made.
         context.add(() => {
           while (steps.length && performance.now() - start < 8) cleanups.push(steps.shift()!());
         });
         if (steps.length) timer = window.setTimeout(next);
+        // Animations set up later still refresh in page order on a resize,
+        // so a held section's extra room pushes the ones below it down.
+        else if (added) ScrollTrigger.sort();
       };
-      timer = window.setTimeout(next);
+      const run = (more: (() => Cleanup)[]) => {
+        steps.push(...more);
+        if (steps.length && !timer) timer = window.setTimeout(next);
+      };
+
+      // Everything else is set up as it comes within a screen of view, so
+      // opening a page doesn't mean setting up the whole page at once.
+      const { near, nearTogether, stop } = whenNear((ready) => {
+        added = true;
+        run(ready);
+      });
+
+      // What shapes the page (held sections) or follows the mouse is set
+      // up straight away, in this order.
+      run([
+        landing.note,
+        heroScroll,
+        () => scrollProgress(progressRef.current),
+        marquee,
+        heroPointer,
+        // Splitting can change a heading's height, so it's done now, before
+        // anything is measured. Its letters are set flying later, near view.
+        ...each("[data-split]", splitHeading),
+        ...each("[data-hpin]", pinnedGallery),
+        ...each("[data-expand]", expandScene),
+        stackedCards,
+        revealOnFocus,
+        velocitySkew,
+        magnetic,
+        remeasureOnResize,
+        // Everything that shapes the page is in place, so measure the whole
+        // page once, top to bottom, so the space a held section adds pushes
+        // everything below it.
+        () => {
+          ScrollTrigger.sort();
+          ScrollTrigger.refresh();
+          landing.restore();
+        },
+      ]);
+      near("[data-split]", flyHeading);
+      near("[data-scrub]", scrubText);
+      nearTogether(".reveal:not([data-scrub])", reveals);
+      near("[data-parallax]", parallax);
+      near("[data-speed]", speed);
+      near("[data-count]", counter);
+      near<SVGElement>("[data-ring]", ring);
+      near("[data-clip]", clip);
+      near("[data-tilt]", tilt);
+      near("[data-hscroll]", sideScroll);
+      near("[data-scramble]", scramble);
+      near("[data-timeline]", timeline);
+      near("[data-map]", mapDrawing);
+      near("[data-wordmark]", wordmark);
 
       return () => {
+        stop();
         clearTimeout(timer);
         cleanups.forEach((cleanup) => cleanup?.());
       };
@@ -143,6 +172,52 @@ const all = <T extends Element = HTMLElement>(selector: string) =>
 /** One setup step per matching element. */
 const each = <T extends Element = HTMLElement>(selector: string, setup: (el: T) => Cleanup) =>
   all<T>(selector).map((el) => () => setup(el));
+
+/**
+ * Hands over setup steps for elements as they come within a screen of view
+ * (above or below), each element once. `near` makes a step per element;
+ * `nearTogether` makes one step for all the elements that arrive at the same
+ * moment, so they can share a stagger. Cards in a row that slides sideways
+ * are set up with their row, since they're off to the side, not below.
+ */
+function whenNear(hand: (ready: (() => Cleanup)[]) => void) {
+  type Waiting = { el: Element; setup: (els: Element[]) => Cleanup; together: boolean };
+  const waiting = new Map<Element, Waiting[]>();
+  const watcher = new IntersectionObserver(
+    (entries) => {
+      const ready: (() => Cleanup)[] = [];
+      const groups = new Map<Waiting["setup"], Element[]>();
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        watcher.unobserve(entry.target);
+        for (const { el, setup, together } of waiting.get(entry.target) ?? []) {
+          if (together) groups.set(setup, [...(groups.get(setup) ?? []), el]);
+          else ready.push(() => setup([el]));
+        }
+        waiting.delete(entry.target);
+      }
+      groups.forEach((els, setup) => ready.push(() => setup(els)));
+      if (ready.length) hand(ready);
+    },
+    { rootMargin: "100% 0px" },
+  );
+  const wait = <T extends Element>(selector: string, setup: (els: T[]) => Cleanup, together: boolean) => {
+    for (const el of all<T>(selector)) {
+      const watched = el.closest("[data-hpin-track]") ?? el;
+      const list = waiting.get(watched) ?? [];
+      list.push({ el, setup: setup as Waiting["setup"], together });
+      waiting.set(watched, list);
+      watcher.observe(watched);
+    }
+  };
+  return {
+    near: <T extends Element = HTMLElement>(selector: string, setup: (el: T) => Cleanup) =>
+      wait<T>(selector, ([el]) => setup(el), false),
+    nearTogether: <T extends Element = HTMLElement>(selector: string, setup: (els: T[]) => Cleanup) =>
+      wait<T>(selector, setup, true),
+    stop: () => watcher.disconnect(),
+  };
+}
 
 /**
  * ScrollTrigger measures where everything sits once, and again only when the
@@ -325,24 +400,52 @@ function heroPointer() {
  * line in its own mask. However long the heading, its letters all set off
  * within about 0.7 seconds. Once they've landed their moves are cleared, so
  * the browser isn't left tracking hundreds of letters that no longer move.
+ *
+ * The heading is split into lines when the page opens, since the masks can
+ * change its height and the page shouldn't shift while someone scrolls. Its
+ * letters are only set up to fly (`flyHeading`) as it comes within a screen
+ * of view.
  */
 function splitHeading(heading: HTMLElement) {
-  SplitText.create(heading, {
+  let near = false;
+  let flight: gsap.core.Tween | undefined;
+  const fly = (chars: Element[]) => {
+    // A resize splits the heading again into new letters, so the flight
+    // moves over to them, as far along as it was.
+    const time = flight?.totalTime() ?? 0;
+    flight?.revert();
+    flight = gsap.from(chars, {
+      yPercent: 120,
+      rotate: 12,
+      duration: 1,
+      stagger: Math.min(0.03, 0.7 / chars.length),
+      ease: "power4.out",
+      clearProps: "transform",
+      scrollTrigger: { trigger: heading, start: "top 88%", once: true },
+    });
+    if (time) flight.totalTime(time);
+  };
+  const split = SplitText.create(heading, {
     type: "lines, words, chars",
     mask: "lines",
     linesClass: "split-line",
     autoSplit: true,
-    onSplit: (self) =>
-      gsap.from(self.chars, {
-        yPercent: 120,
-        rotate: 12,
-        duration: 1,
-        stagger: Math.min(0.03, 0.7 / self.chars.length),
-        ease: "power4.out",
-        clearProps: "transform",
-        scrollTrigger: { trigger: heading, start: "top 88%", once: true },
-      }),
+    onSplit: (self) => {
+      if (near) fly(self.chars);
+    },
   });
+  takeOff.set(heading, () => {
+    near = true;
+    fly(split.chars);
+  });
+  return () => flight?.revert();
+}
+
+/** Each split heading's way to set its letters flying, for `flyHeading`. */
+const takeOff = new WeakMap<HTMLElement, () => void>();
+
+function flyHeading(heading: HTMLElement) {
+  takeOff.get(heading)?.();
 }
 
 /**
@@ -376,31 +479,34 @@ function scrubText(el: HTMLElement) {
 }
 
 /**
+ * Blocks fade up in staggered batches as they enter. Once a block is in
+ * place its move is cleared, like the headings' letters.
+ */
+function reveals(items: HTMLElement[]) {
+  gsap.set(items, { opacity: 0, y: 40 });
+  ScrollTrigger.batch(items, { start: "top 90%", once: true, onEnter: showBlocks });
+}
+
+const showBlocks = (targets: Element[]) =>
+  gsap.to(targets, {
+    opacity: 1,
+    y: 0,
+    duration: 0.9,
+    stagger: 0.1,
+    ease: "power3.out",
+    overwrite: "auto",
+    clearProps: "transform",
+  });
+
+/**
  * Waiting blocks are transparent, not hidden, so keyboard and screen reader
  * users can still reach everything. If focus lands in one before it has
- * scrolled far enough to appear, it's shown straight away. Once a block is
- * in place its move is cleared, like the headings' letters.
+ * scrolled far enough to appear, it's shown straight away.
  */
-function reveals() {
-  const items = all(".reveal").filter((el) => !el.hasAttribute("data-scrub"));
-  if (!items.length) return;
-  const show = (targets: Element[]) =>
-    gsap.to(targets, {
-      opacity: 1,
-      y: 0,
-      duration: 0.9,
-      stagger: 0.1,
-      ease: "power3.out",
-      overwrite: "auto",
-      clearProps: "transform",
-    });
-
-  gsap.set(items, { opacity: 0, y: 40 });
-  ScrollTrigger.batch(items, { start: "top 90%", once: true, onEnter: show });
-
+function revealOnFocus() {
   const onFocus = (e: FocusEvent) => {
     const block = (e.target as Element).closest?.(".reveal");
-    if (block && Number(getComputedStyle(block).opacity) < 1) show([block]);
+    if (block && Number(getComputedStyle(block).opacity) < 1) showBlocks([block]);
   };
   document.addEventListener("focusin", onFocus);
   return () => document.removeEventListener("focusin", onFocus);
@@ -737,9 +843,7 @@ function stackedCards() {
   return () => mm.revert();
 }
 
-function mapDrawing() {
-  const map = document.querySelector("[data-map]");
-  if (!map) return;
+function mapDrawing(map: HTMLElement) {
   const tl = gsap.timeline({ scrollTrigger: { trigger: map, start: "top 80%", once: true } });
   tl.from(map.querySelectorAll("[data-draw]"), {
     drawSVG: 0,
@@ -774,9 +878,7 @@ function mapDrawing() {
 }
 
 /** The big name at the foot of the page rises in letter by letter. */
-function wordmark() {
-  const mark = document.querySelector<HTMLElement>("[data-wordmark]");
-  if (!mark) return;
+function wordmark(mark: HTMLElement) {
   SplitText.create(mark, {
     type: "chars",
     mask: "chars",

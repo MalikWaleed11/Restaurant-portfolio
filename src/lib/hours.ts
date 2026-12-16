@@ -45,22 +45,33 @@ export function formatTime(time: string): string {
     : `${hour12}:${String(m).padStart(2, "0")} ${suffix}`;
 }
 
+/** Making a formatter is slow next to using one, so each zone's is kept. */
+const zonedFormats = new Map<string, Intl.DateTimeFormat>();
+function zonedFormat(timeZone: string) {
+  let format = zonedFormats.get(timeZone);
+  if (!format) {
+    format = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      weekday: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    });
+    zonedFormats.set(timeZone, format);
+  }
+  return format;
+}
+
 /**
  * The wall-clock date and time at `now` in the given IANA time zone.
  * Computing this explicitly means "open now" is correct for every visitor,
  * wherever they happen to be browsing from.
  */
 export function zonedParts(now: Date, timeZone: string) {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    weekday: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(now);
+  const parts = zonedFormat(timeZone).formatToParts(now);
 
   const get = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((p) => p.type === type)?.value ?? "";
