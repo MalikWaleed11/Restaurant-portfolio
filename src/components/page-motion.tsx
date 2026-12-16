@@ -346,10 +346,17 @@ function marqueeRow(row: HTMLElement) {
     end: "bottom top",
     onToggle: (self) => (self.isActive ? loop.play() : loop.pause()),
     onUpdate: (self) => {
-      const boost = Math.min(Math.abs(self.getVelocity()) / 250, 8);
-      speed.rate = way * self.direction * (1 + boost);
+      // Only scrolling changes the pace. ScrollTrigger also gets here when
+      // setting up a section that has just come near makes it measure again,
+      // with no speed and sometimes the wrong direction, which left the strip
+      // running backwards after a flick on a phone.
+      const velocity = self.getVelocity();
+      if (!velocity) return;
+      const direction = Math.sign(velocity);
+      const boost = Math.min(Math.abs(velocity) / 250, 8);
+      speed.rate = way * direction * (1 + boost);
       apply();
-      settle(way * self.direction);
+      settle(way * direction);
     },
   });
   return () => {
