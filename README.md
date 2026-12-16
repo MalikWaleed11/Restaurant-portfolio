@@ -27,14 +27,26 @@ animated websites for businesses.
   case studies and the privacy page too, and it's set before the page
   paints, so there's no flash of the wrong one. It's one class,
   `.theme-studio` in `globals.css`, over the shared tokens.
+- **An opening, once a visit.** The first time someone opens the homepage
+  in a tab, my name builds itself letter by letter on a dark screen while a
+  counter runs to 100, then the screen splits in two and opens onto the
+  page, whose top section settles into place as it parts. It's plain CSS
+  and takes 2.4 seconds. Reloads, links straight to a section and visitors
+  who prefer reduced motion skip it, and the page underneath is drawn from
+  the first moment, only covered (`opening.tsx`).
 - **The hero** says what I do, with three true numbers under it. Beside it,
   a browser window has a tab for each of my sites, with its address in the
   bar and the phone version in front. The tabs take turns on their own, and
   stay put once you pick one (they're real tabs: arrow keys, Home and End
   work). They also wait while the pointer or focus is on the window, while
-  it's off screen, and for visitors who prefer reduced motion. Two strips of
-  skills and tools slide in opposite directions under it, faster as you
-  scroll.
+  it's off screen, and for visitors who prefer reduced motion. A glossy
+  copper knot floats behind the window, peeking out over its corner: it
+  turns on its own, faster as you scroll, and leans toward the mouse, or
+  toward your finger on a phone. Its 48 frames are rendered ahead of time
+  with three.js (`scripts/hero-knot`), so a phone only shows pictures; they
+  download once the page has loaded, and until then (or with reduced motion
+  or data saver) it's a still (`hero-knot.tsx`). Two strips of skills and
+  tools slide in opposite directions under it, faster as you scroll.
 - **About, Services, Process.** A short intro with a "short version" card;
   a dark band for the one-person pitch, with design, code and Google drawn
   as three overlapping circles and me in the middle; six services, each
@@ -55,9 +67,13 @@ animated websites for businesses.
   the page has loaded and the film is near, and visitors who prefer reduced
   motion get a still.
 - **Project cards** pair a desktop screenshot with a phone screen recording.
-  The video plays muted while it's on screen and only downloads once it's
-  near. Visitors who prefer reduced motion get the poster and play controls
-  instead.
+  As a card scrolls up, its screens fly in: the browser window swings up
+  from far back, tipped away, and lands flat while its shadow tightens
+  under it, then the phone sweeps in from the side and bobs gently once it
+  has landed. The scroll drives it, so it plays backwards too (`flyIn` in
+  `page-motion.tsx`). The video plays muted while it's on screen and only
+  downloads once it's near. Visitors who prefer reduced motion get the
+  screens in place, the poster and play controls instead.
 - **Template vs. custom.** A before-and-after slider puts a plain template
   homepage over the real Cinder & Sorrel homepage. The template is a mock-up
   made for the comparison (`src/assets/portfolio/template-before.jpg`), and
@@ -120,7 +136,11 @@ animated websites for businesses.
   - a soft ring that trails the mouse, grows over links, and turns into a
     "View" or "Visit" bubble over photos and cards that open something
     (`cursor.tsx`; the normal pointer stays);
-  - buttons that fill with colour from below, like liquid, on hover;
+  - buttons that fill with colour from below, like liquid, on hover, and
+    lean toward the mouse with their arrow drifting a little further;
+  - a big soft light in the site's accent colour that trails the mouse, and
+    on phones a glow where your finger taps, with buttons that press in
+    under it and spring back (`pointer-glow.tsx`);
   - cards that light up softly where the pointer is (`data-spotlight`).
 
   Each project also has:
@@ -414,11 +434,11 @@ fills in the viewing form.
 
 | Area | What I did |
 | --- | --- |
-| **Performance** | Every page is prerendered as static HTML. Only interactive pieces are Client Components. Sections stay Server Components and opt in to animation with `data-` attributes, which one small client component (`page-motion.tsx`) picks up. The hero intro is plain CSS, so the main content shows at first paint, and the scroll animations are set up in small slices so the page never freezes: only what shapes the page (held sections, headings split into lines) is set up as it opens, and everything else, the door and pass-card scenes included, as it comes within a screen of view. Images go through `next/image` with blur placeholders and responsive `sizes`. The liquid film is pictures rendered ahead of time, cached for a year, fetched after the page has loaded and decoded off the main thread, a few at a time, keeping only the ones near the current frame in memory, and drawing only while the film is within a screen of view. Scroll effects touch only what's on screen, endless loops (the word strips, the hero's tabs, the map's glow) are played by the browser or paused out of sight, the reading-progress bar is filled by the browser from the scroll itself where it can, and finished entrance animations clear their transforms, so a phone has little to redo on each frame of a scroll. Fonts are self-hosted with `next/font`. |
+| **Performance** | Every page is prerendered as static HTML. Only interactive pieces are Client Components. Sections stay Server Components and opt in to animation with `data-` attributes, which one small client component (`page-motion.tsx`) picks up. The hero intro is plain CSS, so the main content shows at first paint, and the scroll animations are set up in small slices so the page never freezes: only what shapes the page (held sections, headings split into lines) is set up as it opens, and everything else, the door and pass-card scenes included, as it comes within a screen of view. Images go through `next/image` with blur placeholders and responsive `sizes`. The liquid film and the hero's knot are pictures rendered ahead of time, cached for a year, fetched after the page has loaded and decoded off the main thread, a few at a time, keeping only the ones near the current frame in memory, and drawing only while the film is within a screen of view. Scroll effects touch only what's on screen, endless loops (the word strips, the hero's tabs, the map's glow) are played by the browser or paused out of sight, the reading-progress bar is filled by the browser from the scroll itself where it can, and finished entrance animations clear their transforms, so a phone has little to redo on each frame of a scroll. Fonts are self-hosted with `next/font`. |
 | **Accessibility** | Semantic landmarks, a skip link, labelled form controls with `aria-invalid` and `aria-describedby`, keyboard support for every widget, visible focus styles and `prefers-reduced-motion` support. |
 | **SEO** | Metadata API, an Open Graph image per page, `sitemap.xml`, `robots.txt`, and JSON-LD structured data with opening hours (`Restaurant`, `ExerciseGym` and `RealEstateAgent`). |
 | **Security** | Every page is sent with security headers (`next.config.ts`): a Content Security Policy that only lets in scripts, styles, fonts and pictures from the site itself, sends forms only to the site and stops other sites showing it in a frame, plus `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` and a `Permissions-Policy` that turns off the camera, microphone and location. Keys and the database connection stay on the server, queries are parameterised, forms are validated on the server with a honeypot for bots, and the review approval link holds a random token whose hash is all the database keeps. |
-| **Testing** | Unit tests in Vitest for the liquid film's scroll timing and which picture to show, the opening-hours logic, booking, the tasting menu's prices and booking note, pickup orders, newsletter, contact and review validation, menu filtering, the contact form's server action (with Resend mocked), email typo suggestions and the email domain check, which links play the page curtain, the gym's timetable booking, pricing, plan quiz and free-week validation, and the real estate site's listing filters, map, mortgage maths, home value estimate and viewing-request rules. |
+| **Testing** | Unit tests in Vitest for the liquid film's scroll timing and which picture to show, which frame the hero's knot shows as it turns and scrolls, the opening-hours logic, booking, the tasting menu's prices and booking note, pickup orders, newsletter, contact and review validation, menu filtering, the contact form's server action (with Resend mocked), email typo suggestions and the email domain check, which links play the page curtain, the gym's timetable booking, pricing, plan quiz and free-week validation, and the real estate site's listing filters, map, mortgage maths, home value estimate and viewing-request rules. |
 | **Maintainability** | Content is kept apart from the UI. Restaurant details live in `src/data/site.ts` and menu items in `src/data/menu.ts`; the gym's details, classes, timetable and plans live in `src/data/gym.ts`; the agency's homes, neighborhoods and agents live in `src/data/realty.ts`. Business rules are pure functions in `src/lib`, shared by the server action and the tests. |
 
 ## Tech stack
@@ -524,6 +544,7 @@ src/
 │   ├── page-motion.tsx    # GSAP scroll animation, shared by every page
 │   ├── page-curtain.tsx   # The curtain between pages (colours and names in lib/curtain.ts)
 │   ├── cursor.tsx         # The ring that trails the mouse, and the card spotlights
+│   ├── pointer-glow.tsx   # The light that trails the mouse, and the tap glow and button press on phones
 │   ├── type-band.tsx      # Giant words and photos that slide with the scroll (each project picks its own)
 │   ├── roll-text.tsx      # Menu link labels that roll on hover
 │   ├── embers.tsx         # The sparks over the restaurant's hero
@@ -543,7 +564,9 @@ src/
 └── assets/                # Photos and screenshots (case-studies/ has the feature shots, film/ the liquid film's stills), imported statically for blur placeholders
 public/work/               # Each project's phone screen recording and its poster
 public/film/v1/            # The liquid film's pictures: <scene>/<1080 or 720>/000.webp to 096.webp
+public/orb/v1/             # The hero knot's pictures: <800 or 480>/000.webp to 047.webp
 scripts/liquid-film/       # The film's WebGL shader, and the script that renders its pictures
+scripts/hero-knot/         # The hero knot's three.js scene, and the script that renders its pictures
 ```
 
 ## The liquid film
@@ -574,6 +597,19 @@ NODE_PATH=$(npm root -g) npx tsx scripts/liquid-film/render.mts studio --stills 
 The pictures are cached for a year, so when they change, render them into a
 new folder (`v2`) and change the path in `filmFramePath` in
 `src/lib/liquid-film.ts`.
+
+The hero's knot works the same way: `scripts/hero-knot/scene.js` is a
+three.js scene (a polished copper knot in a dark studio of soft lights), and
+`render.mts` draws one loop of it, 48 frames with see-through backgrounds,
+into `public/orb/v1`, and the first frame as the still in
+`src/assets/hero/knot.webp`. It takes about a minute:
+
+```bash
+npm i --no-save three esbuild
+NODE_PATH=$(npm root -g) npx tsx scripts/hero-knot/render.mts
+```
+
+When they change, bump the folder in `knotFramePath` in `src/lib/hero-knot.ts`.
 
 ## Adding a project
 

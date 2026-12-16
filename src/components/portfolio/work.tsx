@@ -86,27 +86,43 @@ function ProjectCard({ project, number }: { project: Project; number: number }) 
         </div>
       </div>
 
+      {/* As the card scrolls in, its screens fly in and land (see flyIn). */}
       <div
         data-tilt-area
+        data-fly
         style={{ backgroundImage: `radial-gradient(ellipse at 45% 45%, ${project.glow}, transparent 70%)` }}
         className="relative border-t border-line bg-ash/50 px-5 pt-8 pb-20 sm:px-10 sm:pt-12 sm:pb-24 lg:border-t-0 lg:border-l lg:py-14 lg:pr-24"
       >
-        {/* A browser window with the desktop site, which tilts toward the
-            mouse and opens the site. (The "View live site" button is the
-            same link, so this copy stays out of the tab order.) */}
-        <div data-tilt>
-          <Link href={project.href} tabIndex={-1} aria-hidden="true" data-cursor="Visit" className="block">
-            <BrowserShot
-              image={shots.desktop}
-              alt={shots.desktopAlt}
-              sizes="(min-width: 1280px) 600px, (min-width: 1024px) 50vw, 92vw"
-            />
-          </Link>
+        <div className="relative">
+          {/* The shadow the window casts on the card, tightening as it lands. */}
+          <div
+            data-fly-shadow
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-[8%] -bottom-5 h-14 rounded-[50%] bg-black/55 blur-2xl"
+          />
+          {/* A browser window with the desktop site, which tilts toward the
+              mouse and opens the site. (The "View live site" button is the
+              same link, so this copy stays out of the tab order.) */}
+          <div data-fly-screen>
+            <div data-tilt>
+              <Link href={project.href} tabIndex={-1} aria-hidden="true" data-cursor="Visit" className="block">
+                <BrowserShot
+                  image={shots.desktop}
+                  alt={shots.desktopAlt}
+                  sizes="(min-width: 1280px) 600px, (min-width: 1024px) 50vw, 92vw"
+                />
+              </Link>
+            </div>
+          </div>
         </div>
 
-        {/* And the phone version, playing. */}
+        {/* And the phone version, playing, bobbing gently once it's landed. */}
         <div className="absolute right-3 -bottom-2 w-[34%] max-w-[14rem] sm:right-6 lg:right-5 lg:-bottom-4 lg:w-[36%]">
-          <PhoneVideo src={shots.video} poster={shots.poster} label={shots.videoLabel} />
+          <div data-fly-phone>
+            <div className="screen-float">
+              <PhoneVideo src={shots.video} poster={shots.poster} label={shots.videoLabel} />
+            </div>
+          </div>
         </div>
       </div>
 

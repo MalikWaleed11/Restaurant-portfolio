@@ -131,6 +131,7 @@ export function PageMotion() {
       near<SVGElement>("[data-ring]", ring);
       near("[data-clip]", clip);
       near("[data-tilt]", tilt);
+      near("[data-fly]", flyIn);
       near("[data-hscroll]", sideScroll);
       near("[data-scramble]", scramble);
       near("[data-timeline]", timeline);
@@ -655,6 +656,38 @@ function tilt(el: HTMLElement) {
 }
 
 /**
+ * A project's screens fly in as its card scrolls up: the browser window
+ * swings up from far back, tipped away, and lands flat while the shadow under
+ * it tightens and darkens; then the phone sweeps in from the side. It's tied
+ * to the scroll, so it plays backwards on the way up. Only transforms and
+ * opacity change, so it stays smooth on phones.
+ */
+function flyIn(area: HTMLElement) {
+  const screen = area.querySelector("[data-fly-screen]");
+  if (!screen) return;
+  const shadow = area.querySelector("[data-fly-shadow]");
+  const phone = area.querySelector("[data-fly-phone]");
+  const tl = gsap.timeline({
+    defaults: { ease: "power2.out" },
+    // Done before a stacking card reaches the top and sticks.
+    scrollTrigger: { trigger: area, start: "top bottom", end: "top 35%", scrub: 0.6 },
+  });
+  tl.from(
+    screen,
+    { rotationX: 34, rotationY: -18, z: -260, yPercent: 24, opacity: 0.3, transformPerspective: 1400, transformOrigin: "50% 100%", duration: 1 },
+    0,
+  );
+  if (shadow) tl.from(shadow, { opacity: 0.1, scale: 1.6, duration: 1 }, 0);
+  if (phone) {
+    tl.from(
+      phone,
+      { xPercent: 130, yPercent: 25, rotationY: -40, rotation: 12, opacity: 0, transformPerspective: 900, duration: 0.7 },
+      0.3,
+    );
+  }
+}
+
+/**
  * A row of big type slides sideways while it crosses the screen: "left" rows
  * travel left as the page scrolls down, "right" rows the other way. Each
  * moves by however much of it overflows the screen, so its far end has come
@@ -968,14 +1001,17 @@ function velocitySkew() {
 }
 
 /**
- * Buttons lean toward the cursor and spring back when it leaves. It listens
- * on the whole page, so buttons that appear later (like "Book another") join
- * in. Mouse and trackpad only.
+ * Buttons lean toward the cursor and spring back when it leaves, and the
+ * arrow inside drifts a little further, so it seems to float above the
+ * button. It listens on the whole page, so buttons that appear later (like
+ * "Book another") join in. Mouse and trackpad only (on touch screens,
+ * PointerGlow makes buttons press in and spring back).
  */
 function magnetic() {
   const mm = gsap.matchMedia();
   mm.add("(hover: hover) and (pointer: fine)", () => {
-    const pulls = new Map<HTMLElement, { x: gsap.QuickToFunc; y: gsap.QuickToFunc; transition: string }>();
+    type Pull = { x: gsap.QuickToFunc; y: gsap.QuickToFunc; transition: string };
+    const pulls = new Map<HTMLElement, Pull & { icon?: Pull & { el: SVGElement } }>();
     let current: HTMLElement | null = null;
 
     const pullOf = (el: HTMLElement) => {
@@ -989,6 +1025,17 @@ function magnetic() {
         // The button's CSS transition would drag behind GSAP, so leave
         // movement out of it.
         el.style.transitionProperty = "color, background-color, border-color, box-shadow, opacity, translate, scale";
+        const icon = el.querySelector<SVGElement>(":scope > svg");
+        if (icon) {
+          pull.icon = {
+            el: icon,
+            x: gsap.quickTo(icon, "x", { duration: 0.6, ease: "power3" }),
+            y: gsap.quickTo(icon, "y", { duration: 0.6, ease: "power3" }),
+            transition: icon.style.transitionProperty,
+          };
+          // Its hover nudge uses translate, so that can stay.
+          icon.style.transitionProperty = "translate";
+        }
         pulls.set(el, pull);
       }
       return pull;
@@ -998,6 +1045,8 @@ function magnetic() {
       const pull = pullOf(current);
       pull.x(0);
       pull.y(0);
+      pull.icon?.x(0);
+      pull.icon?.y(0);
       current = null;
     };
     const onMove = (e: PointerEvent) => {
@@ -1007,8 +1056,12 @@ function magnetic() {
       current = el;
       const pull = pullOf(el);
       const box = el.getBoundingClientRect();
-      pull.x((e.clientX - box.left - box.width / 2) * 0.3);
-      pull.y((e.clientY - box.top - box.height / 2) * 0.4);
+      const dx = e.clientX - box.left - box.width / 2;
+      const dy = e.clientY - box.top - box.height / 2;
+      pull.x(dx * 0.3);
+      pull.y(dy * 0.4);
+      pull.icon?.x(dx * 0.12);
+      pull.icon?.y(dy * 0.18);
     };
     const onOut = (e: PointerEvent) => {
       if (!e.relatedTarget) release();
@@ -1022,6 +1075,11 @@ function magnetic() {
         gsap.killTweensOf(el, "x,y");
         gsap.set(el, { x: 0, y: 0 });
         el.style.transitionProperty = pull.transition;
+        if (pull.icon) {
+          gsap.killTweensOf(pull.icon.el, "x,y");
+          gsap.set(pull.icon.el, { x: 0, y: 0 });
+          pull.icon.el.style.transitionProperty = pull.icon.transition;
+        }
       }
     };
   });

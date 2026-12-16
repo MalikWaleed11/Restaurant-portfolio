@@ -361,10 +361,19 @@
       border-radius 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .btn-primary:is(:hover, :focus-visible):not(:disabled)::before,
-  .btn-ghost:is(:hover, :focus-visible):not(:disabled)::before {
+  .btn-primary:focus-visible:not(:disabled)::before,
+  .btn-ghost:focus-visible:not(:disabled)::before {
     translate: 0 0;
     border-radius: 0;
+  }
+
+  /* Only for a mouse: on a touch screen, hover sticks after a tap. */
+  @media (hover: hover) {
+    .btn-primary:hover:not(:disabled)::before,
+    .btn-ghost:hover:not(:disabled)::before {
+      translate: 0 0;
+      border-radius: 0;
+    }
   }
 
   .btn-ghost:focus-visible:not(:disabled) {
@@ -628,6 +637,21 @@
     animation: knot-float 7s ease-in-out infinite alternate;
   }
 
+  /* PointerGlow's light: the site's accent, brightened so it reads as light. */
+  .pointer-glow {
+    --light: color-mix(in oklab, var(--glow, #e8873a), white 30%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--light) 32%, transparent), transparent 64%);
+  }
+
+  .pointer-glow-tap {
+    background: radial-gradient(circle, color-mix(in srgb, var(--light) 45%, transparent), transparent 66%);
+  }
+
+  /* The phones on the project cards bob gently, as if floating. */
+  .screen-float {
+    animation: screen-float 5s ease-in-out infinite alternate;
+  }
+
   /* The hero's colour glows drift slowly on their own. (Transform, so it
      doesn't clash with the translate that centres them.) */
   .aurora {
@@ -849,6 +873,15 @@
       animation-timeline: view();
       animation-range: entry 30% cover 45%;
     }
+  }
+}
+
+@keyframes screen-float {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -10px;
   }
 }
 
