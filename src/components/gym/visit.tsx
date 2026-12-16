@@ -1,6 +1,7 @@
 import Image from "next/image";
+import Link from "next/link";
 import racks from "@/assets/gym/space-racks.jpg";
-import { ClockIcon, GithubIcon, MailIcon, PhoneIcon, PinIcon } from "@/components/icons";
+import { ArrowRightIcon, ClockIcon, MailIcon, PhoneIcon, PinIcon } from "@/components/icons";
 import { GymHeading, GymLogo } from "@/components/gym/ui";
 import { HoursTable, OpenStatusBadge } from "@/components/open-status";
 import { gym, gymNav } from "@/data/gym";
@@ -195,10 +196,10 @@ export function GymFooter() {
               Credits
             </a>
           </p>
-          <a href={me.repo} className="inline-flex items-center gap-2 transition hover:text-cream">
-            <GithubIcon className="text-lg" />
-            Built by {me.name} — view the source
-          </a>
+          <Link href="/" className="inline-flex shrink-0 items-center gap-2 transition hover:text-cream">
+            Built by {me.name}: see more work
+            <ArrowRightIcon />
+          </Link>
         </div>
       </div>
 

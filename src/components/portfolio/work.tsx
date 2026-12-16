@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRightIcon, ArrowUpRightIcon, GithubIcon } from "@/components/icons";
+import { ArrowRightIcon, ArrowUpRightIcon } from "@/components/icons";
 import { BrowserShot } from "@/components/portfolio/browser-shot";
 import { PhoneVideo } from "@/components/portfolio/phone-video";
 import { projects, type Project } from "@/data/portfolio";
@@ -83,13 +83,6 @@ function ProjectCard({ project, number }: { project: Project; number: number }) 
             Case study
             <ArrowRightIcon className="text-ember transition-transform group-hover:translate-x-1" />
           </Link>
-          <a
-            href={project.source}
-            className="ml-auto grid size-11 place-items-center rounded-full border border-line transition hover:bg-ash"
-            aria-label={`Code for ${project.name} on GitHub`}
-          >
-            <GithubIcon />
-          </a>
         </div>
       </div>
 

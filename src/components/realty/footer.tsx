@@ -1,4 +1,5 @@
-import { GithubIcon } from "@/components/icons";
+import Link from "next/link";
+import { ArrowRightIcon } from "@/components/icons";
 import { RealtyLogo } from "@/components/realty/ui";
 import { agency, AREA_ORDER, areas, realtyNav } from "@/data/realty";
 import { copyright, me } from "@/data/portfolio";
@@ -73,10 +74,10 @@ export function RealtyFooter() {
               Credits
             </a>
           </p>
-          <a href={me.repo} className="inline-flex shrink-0 items-center gap-2 transition hover:text-cream">
-            <GithubIcon className="text-lg" />
-            Built by {me.name} — view the source
-          </a>
+          <Link href="/" className="inline-flex shrink-0 items-center gap-2 transition hover:text-cream">
+            Built by {me.name}: see more work
+            <ArrowRightIcon />
+          </Link>
         </div>
       </div>
 
