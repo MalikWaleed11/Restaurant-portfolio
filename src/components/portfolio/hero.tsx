@@ -21,7 +21,7 @@ export function PortfolioHero() {
 
       <div
         data-hero-content
-        className="mx-auto grid will-change-[transform,opacity] max-w-7xl items-center gap-14 px-6 lg:grid-cols-[1.15fr_1fr] lg:gap-10 lg:px-10"
+        className="mx-auto grid will-change-[transform,opacity] max-w-7xl grid-cols-1 items-center gap-14 px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-10 lg:px-10"
       >
         <div>
           <p data-intro="1" className="flex items-center gap-4 text-stone">
