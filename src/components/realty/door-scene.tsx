@@ -76,9 +76,16 @@ export function DoorScene({ image, words: [first, second] }: { image: StaticImag
           .fromTo(q("[data-door-panel]"), { rotateY: 0 }, { rotateY: 82, duration: 0.3, ease: "power2.inOut" }, 0.25)
           .fromTo(q("[data-door-dim]"), { opacity: 0.55 }, { opacity: 0, duration: 0.3 }, 0.26)
           .fromTo(q("[data-door-spill]"), { opacity: 0, scaleY: 0.3 }, { opacity: 1, scaleY: 1, duration: 0.28, ease: "power2.out" }, 0.28)
-          // Then the room grows to fill the screen.
+          // Then the room grows to fill the screen. (It says where it starts:
+          // read back from the browser, a centred doorway comes as two sides
+          // instead of four, and the edges jump as they're matched up wrong.)
           .to(q("[data-door-porch], [data-door-panel]"), { opacity: 0, duration: 0.12 }, 0.56)
-          .to(room, { clipPath: "inset(0px 0px 0px 0px round 0px)", duration: 0.3, ease: "power2.inOut" }, 0.56)
+          .fromTo(
+            room,
+            { clipPath: doorway },
+            { clipPath: "inset(0px 0px 0px 0px round 0px)", duration: 0.3, ease: "power2.inOut", immediateRender: false },
+            0.56,
+          )
           .fromTo(room.querySelector("img"), { scale: 1.35 }, { scale: 1, duration: 0.3, ease: "power2.inOut" }, 0.56)
           .to({}, { duration: 0.08 }, 0.92);
 
